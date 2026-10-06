@@ -76,3 +76,11 @@ Foto transparente facilitada por el usuario añadida a `public/brand/leymar-port
 Supabase local levantado mediante CLI en Docker (`leymar-official`), API 56321, PostgreSQL 56322, Studio 56323 y correo local 56324; no se alteraron otros proyectos. Migraciones inicial, English y snapshots de galería aplicadas. `.env.local` conectado y superadministrador `admin@leymar.local` creado; contraseña aleatoria en `.local/ACCESO-ADMIN.txt`, excluida de Git. Login, guardado de traducción, preview privado, publicación, Storage y persistencia de contacto verificados contra Docker. Los pendientes históricos de conexión local quedan resueltos; despliegue remoto sigue pendiente.
 
 Selector ES/EN con cookie persistente, renderizado de servidor, HTML lang, traducciones de interfaz/contenido inicial y campos English editables en bloques, entidades, ajustes y apariencia. Se mantienen URLs compartidas; fallback español para nuevo contenido sin traducción. Instrucciones en `docs/DOCKER-LOCAL.md`. Pruebas de navegador usan dos workers para evitar saturar el equipo con varios proyectos Docker en ejecución.
+
+### Biografía oficial — 2026-10-06
+
+Historia íntegra facilitada por Leydi Marcela Satizabal Campo incorporada en `/leymar`, en primera persona, organizada en seis bloques editables con traducción inglesa completa. Incluye identidad Ley Mar, música y DJ, fe e historia personal, servicio y valores, bienestar y «Tómate tu tiempo», y SATY PRODUCTIONS LLC (Texas, USA). Home Depot se menciona únicamente como valores con los que la artista se identifica, sin atribuir afiliación.
+
+Resumen con retrato oficial y frase actualizados en Inicio. Contenido fuente en `lib/biography.ts`, defaults y seed sincronizados. Ambas páginas publicadas mediante `cms_write` autenticado en Docker; respaldo previo excluido de Git en `.local/biography-before.json`. La página biográfica ya no está marcada como demostración; otras colecciones mantienen contenido de ejemplo.
+
+Validación: TypeScript, ESLint y comprobación del snapshot publicado; navegador ES/EN a 1440 y 390 px, sin desbordamiento horizontal, texto completo y home verificados. Capturas locales en `test-results/biography-*.png`. Publicación remota pendiente.

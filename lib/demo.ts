@@ -1,3 +1,9 @@
+import {
+  biographySections,
+  biographyIntro,
+  biographyQuote,
+  biographySeo,
+} from "./biography";
 import type { Block, PageData, RecordData, Theme } from "@/types/cms";
 import { homeBlockNames } from "@/lib/blocks";
 export const defaultTheme: Theme = {
@@ -103,11 +109,7 @@ export const homeSections: Block[] = [
   block(
     "image_text",
     {
-      title: "La voz.\nEl sentimiento.\nLa salsa.",
-      eyebrow: "LEYMAR",
-      body: "<p>Cantante y compositora. Salsa, pop y ritmos colombianos.</p><p>Contenido de demostración editable: aquí podrás contar la historia de Leymar con sus palabras y fotografías oficiales.</p>",
-      cta_label: "CONOCE MÁS",
-      cta_url: "/leymar",
+      ...biographyIntro,
     },
     "intro",
   ),
@@ -134,9 +136,7 @@ export const homeSections: Block[] = [
   block(
     "quote",
     {
-      title: "Tu voz también cuenta una historia.",
-      subtitle:
-        "Texto de demostración editable; reemplazar por una frase autorizada.",
+      ...biographyQuote,
     },
     "manifesto",
   ),
@@ -175,24 +175,17 @@ export const demoPages: PageData[] = publicNav.map((item, index) => ({
   title: item.label,
   slug: item.url === "/" ? "inicio" : item.url.slice(1),
   status: "published",
-  is_demo: true,
+  is_demo: index !== 1,
   seo_title: `${item.label} · LEYMAR`,
   seo_description: "LEYMAR · La psicóloga de la salsa.",
+  ...(index === 1
+    ? { ...biographySeo, title: "Ley Mar", title_en: "Ley Mar" }
+    : {}),
   sections:
     index === 0
       ? homeSections
       : index === 1
-        ? [
-            block(
-              "image_text",
-              {
-                title: "LEYMAR",
-                subtitle: "LA PSICÓLOGA DE LA SALSA",
-                body: "<p>Cantante y compositora. Salsa, pop y ritmos colombianos.</p><p>Biografía de demostración editable. Añade la historia oficial de Leymar desde Páginas.</p>",
-              },
-              "about",
-            ),
-          ]
+        ? biographySections
         : index === 7
           ? [
               block(
