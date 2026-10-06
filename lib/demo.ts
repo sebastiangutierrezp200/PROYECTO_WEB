@@ -2,7 +2,7 @@ import type { Block, PageData, RecordData, Theme } from "@/types/cms";
 import { homeBlockNames } from "@/lib/blocks";
 export const defaultTheme: Theme = {
   display_mode: "dark",
-  sidebar_image: "",
+  sidebar_image: "/brand/leymar-portrait.png",
   sidebar_image_alt: "Retrato de Leymar",
   sidebar_badge: "Salsa · Colombia",
   sidebar_eyebrow: "LA MÚSICA SE SIENTE",

@@ -30,21 +30,22 @@ export function IsakFrame({
       style={style}
     >
       <aside className="isak-profile" aria-label="Perfil de la artista">
-        {photo ? (
-          <Image
-            src={photo}
-            alt={theme.sidebar_image_alt || name}
-            fill
-            priority
-            sizes="(min-width: 1100px) 30vw, 90vw"
-            className="isak-portrait"
-          />
-        ) : (
-          <div className="isak-art" aria-hidden="true">
-            <div className="isak-record">
-              <Disc3 strokeWidth={0.5} />
-            </div>
-            <span className="isak-art-letter">L</span>
+        <div className="isak-art" aria-hidden="true">
+          <div className="isak-record">
+            <Disc3 strokeWidth={0.5} />
+          </div>
+          <span className="isak-art-letter">L</span>
+        </div>
+        {photo && (
+          <div className="isak-portrait-layer">
+            <Image
+              src={photo}
+              alt={theme.sidebar_image_alt || name}
+              fill
+              priority
+              sizes="(min-width: 1100px) 30vw, 90vw"
+              className="isak-portrait"
+            />
           </div>
         )}
         <div className="isak-profile-shade" />

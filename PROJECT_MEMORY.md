@@ -66,3 +66,7 @@ Bloques con nombres editoriales configurables (`content.admin_label`), acciones 
 2. Aplicar migración, seed opcional y primer superadministrador.
 3. Verificar el checklist conectado de `docs/QA.md`.
 4. Añadir contenido real y desplegar mediante `docs/VERCEL.md`.
+
+### Fotografía oficial — 2026-10-06
+
+Foto transparente facilitada por el usuario añadida a `public/brand/leymar-portrait.png` y al token `sidebar_image`. La tarjeta conserva el vinilo detrás del retrato y un degradado inferior para los textos, como en la referencia. Imagen original sin modificaciones; composición mediante CSS, editable en Apariencia. Seed actualizado.

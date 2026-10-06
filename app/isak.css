@@ -62,9 +62,19 @@
   box-shadow: 0 8px 30px #0002;
   z-index: 12;
 }
+.isak-portrait-layer {
+  position: absolute;
+  top: 13%;
+  right: 0;
+  width: 90%;
+  bottom: 12%;
+  z-index: -1;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%);
+}
 .isak-portrait {
-  object-fit: cover;
-  z-index: -3;
+  object-fit: contain;
+  object-position: center top;
 }
 .isak-profile-shade {
   position: absolute;
