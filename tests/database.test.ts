@@ -2,6 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
+import { homeSections } from "../lib/demo";
+import { moveBlock } from "../lib/blocks";
+import { validateEntity } from "../lib/validators";
+import type { PageData } from "../types/cms";
 test("PostgreSQL: migration, role restrictions, atomic publishing, revisions, scheduling and forms", async (t) => {
   const db = new PGlite();
   t.after(async () => {
@@ -42,6 +46,55 @@ test("PostgreSQL: migration, role restrictions, atomic publishing, revisions, sc
       }>("select public_content()")
     ).rows[0].public_content;
   await as(superId);
+  const editorPage = await write(
+    "pages",
+    {
+      title: "Editor roundtrip",
+      slug: "editor-roundtrip",
+      sections: homeSections,
+    },
+    "publish",
+  );
+  const edited = moveBlock(structuredClone(homeSections), "hero", 2);
+  edited[2].content.title = "Título editado desde CMS";
+  edited[2].styles.overlay = 0.65;
+  edited[2].styles.height = "100vh";
+  edited[0].enabled = false;
+  const editorPayload = validateEntity("pages", {
+    id: editorPage,
+    title: "Editor roundtrip",
+    slug: "editor-roundtrip",
+    sections: edited,
+  });
+  await write("pages", editorPayload);
+  const readPublishedPage = async () =>
+    (
+      await db.query<{ public_content: { pages: PageData[] } }>(
+        "select public_content()",
+      )
+    ).rows[0].public_content.pages.find((p) => p.id === editorPage)!;
+  assert.equal((await readPublishedPage()).sections[0].content.title, "LEYMAR");
+  const saved = (
+    await db.query<{ sections: PageData["sections"] }>(
+      "select sections from pages where id=$1",
+      [editorPage],
+    )
+  ).rows[0].sections;
+  assert.deepEqual(saved, edited);
+  const sectionRows = (
+    await db.query<{
+      type: string;
+      position: number;
+      styles: { overlay?: number };
+    }>(
+      "select type,position,styles from page_sections where page_id=$1 order by position",
+      [editorPage],
+    )
+  ).rows;
+  assert.equal(sectionRows[2].type, "hero_video");
+  assert.equal(sectionRows[2].styles.overlay, 0.65);
+  await write("pages", editorPayload, "publish");
+  assert.deepEqual((await readPublishedPage()).sections, edited);
   const pageId = await write(
     "pages",
     { title: "Original", slug: "test-page", sections: [] },

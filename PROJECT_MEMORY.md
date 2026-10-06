@@ -20,7 +20,7 @@
 | LEY-002 | Clientes Supabase, SQL, RLS, Storage, seed | Migración/seed ejecutados en PGlite; falta proyecto real |
 | LEY-003 | Login/logout, roles, rutas protegidas, invitaciones | Redirecciones verificadas; Auth real pendiente |
 | LEY-004 | Dashboard, CRUD, estados, snapshots, revisiones | SQL de guardado/publicación validado |
-| LEY-005 | 28 tipos de bloque, edición, DnD, visibilidad y preview | Compila; interacción autenticada pendiente |
+| LEY-005 | 28 tipos de bloque, edición, DnD, visibilidad y preview | Editor aislado verificado en desktop/móvil; interacción autenticada pendiente |
 | LEY-006 | Media, subidas firmadas, filtros, metadatos, reemplazo/borrado | Compila; Storage real pendiente |
 | LEY-007 | Releases, canciones, enlaces, letras, créditos | Snapshot de tracklist verificado en PostgreSQL |
 | LEY-008 | Conciertos, fechas, entradas, agotado | Publicación SQL y frontend verificados |
@@ -29,10 +29,14 @@
 | LEY-011 | Apariencia y preview instantáneo | Controles conectados a tokens públicos |
 | LEY-012 | Metadata, SEO por entidad, sitemap, robots, JSON-LD | Canonical y rutas verificados; no schema factual de demos |
 | LEY-013 | Saneamiento, permisos, límites, MIME/tamaño | Pruebas de seguridad y SQL pasan |
-| LEY-014 | 7 pruebas de código/SQL y 4 pruebas de navegador | Flujos Auth/Storage reales pendientes, ver docs/QA.md |
+| LEY-014 | 7 pruebas de código/SQL y 8 pruebas de navegador | Flujos Auth/Storage reales pendientes, ver docs/QA.md |
 | LEY-015 | README, Supabase, Vercel y QA documentados | Código compilable; despliegue no realizado |
 
 ## Migraciones
+
+### Ajuste del editor — 2026-10-06
+
+Bloques con nombres editoriales configurables (`content.admin_label`), acciones visibles Editar/Duplicar/Ocultar/Mover/Eliminar, posición alternativa al arrastre y Hero con Cambiar video, overlay en porcentaje y altura. El renderer respeta el tipo de fondo elegido. Seed actualizado; sin cambios de esquema. Verificación SQL de guardado y publicación del orden/contenido; pruebas aisladas de interacción desktop/móvil. Las capturas visuales aportadas se mantienen como referencia: no se sustituyó la identidad de LEYMAR por el retrato de referencia ni se aplicó la composición lateral, cuya preferencia quedó consultada.
 
 - `supabase/migrations/202610060001_initial.sql`: esquema completo, `cms_role`, `cms_write`, `public_content`, `submit_form`, políticas y buckets.
 - `supabase/seed.sql`: ocho páginas y datos de demostración opcionales.

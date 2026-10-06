@@ -1,4 +1,86 @@
 @import "tailwindcss";
+.builder-help {
+  font-size: 13px;
+  color: #687991;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+.block-actions {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  padding: 0 15px 12px 50px;
+}
+.block-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: #526580;
+  font-size: 12px;
+  min-height: 38px;
+}
+.block-action:hover {
+  background: #eef3fb;
+  border-color: #dbe4f2;
+  color: #174f9f;
+}
+.block-move {
+  padding: 10px 22px 20px;
+}
+.block-move label {
+  font-size: 13px;
+  display: grid;
+  gap: 7px;
+  max-width: 220px;
+}
+.hero-editor-settings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+  margin-top: 25px;
+  padding: 22px;
+  background: #edf3fd;
+  border: 1px solid #dbe6f8;
+  border-radius: 8px;
+}
+.overlay-control {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #263c5f;
+}
+.overlay-control input {
+  width: 100%;
+  accent-color: #3178ff;
+  min-height: 24px;
+}
+.overlay-control span {
+  font-size: 12px;
+  font-weight: 400;
+  color: #637895;
+}
+.block-actions .block-action:focus-visible {
+  outline: 2px solid #3178ff;
+  outline-offset: 2px;
+}
+@media (max-width: 600px) {
+  .hero-editor-settings {
+    grid-template-columns: 1fr;
+  }
+  .block-actions {
+    padding-left: 12px;
+  }
+  .block-action {
+    padding: 7px;
+    font-size: 12px;
+  }
+}
 .nav-group {
   position: relative;
   font-size: 12px;

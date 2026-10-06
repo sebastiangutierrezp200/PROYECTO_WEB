@@ -6,7 +6,9 @@
 - `npm run typecheck`: TypeScript estricto sin errores.
 - `npm run build`: compilación de producción Next.js correcta.
 - `npm run test`: 7 pruebas, incluida una integración PostgreSQL/PGlite que aplica migración y seed.
-- `npm run test:e2e`: 4 pruebas Playwright, escritorio 1440 px y móvil 390 px.
+- `npm run test:e2e`: 8 pruebas Playwright, escritorio 1440 px y móvil 390 px.
+
+El editor se prueba con sus componentes reales en un servidor efímero exclusivo de tests, sin añadir rutas ni omitir autenticación en la aplicación. Se comprueban nombres, edición de Hero, selección de video, overlay porcentual, altura, ocultar/mostrar, duplicar/eliminar y reordenar por posición y teclado. Este entorno modifica estado en memoria. Por separado, la integración PostgreSQL verifica que las secciones editadas se guardan, se reflejan en `page_sections` y solo cambian el contenido público al publicar. No sustituye el recorrido autenticado contra Supabase real.
 
 La integración SQL comprueba: creación de contenido, música con tracklist publicado, conciertos, aislamiento de borradores, revisiones, bloqueo de publicación y escalado de rol de un editor, denegación de escrituras directas, programación, protección frente a modificar la fecha programada sin permiso, despublicación, tablas privadas inaccesibles a anónimos y límite transaccional de formularios.
 

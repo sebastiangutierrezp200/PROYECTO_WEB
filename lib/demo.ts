@@ -1,4 +1,5 @@
 import type { Block, PageData, RecordData, Theme } from "@/types/cms";
+import { homeBlockNames } from "@/lib/blocks";
 export const defaultTheme: Theme = {
   primary: "#071A3D",
   secondary: "#FFD21F",
@@ -45,7 +46,10 @@ export function block(
     id,
     type,
     enabled: true,
-    content,
+    content: {
+      ...content,
+      ...(homeBlockNames[id] ? { admin_label: homeBlockNames[id] } : {}),
+    },
     styles: { alignment: "left", padding: 96 },
   };
 }

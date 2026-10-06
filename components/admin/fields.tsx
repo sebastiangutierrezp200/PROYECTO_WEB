@@ -59,7 +59,7 @@ export function FieldControl({
         {type === "select"
           ? field.options?.map((o) => (
               <option key={o} value={o}>
-                {o}
+                {field.optionLabels?.[o] || o}
               </option>
             ))
           : (options[field.relation || ""] || []).map((o) => (
@@ -135,7 +135,7 @@ export function FieldControl({
             size="sm"
             onClick={() => setPicker(true)}
           >
-            Biblioteca
+            {field.pickerLabel || "Biblioteca"}
           </Button>
         )}
       </div>

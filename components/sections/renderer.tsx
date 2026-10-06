@@ -176,7 +176,13 @@ export function SectionRenderer({
                 key={b.id}
                 block={
                   t === "hero_image"
-                    ? { ...b, content: { ...c, background_type: "image" } }
+                    ? {
+                        ...b,
+                        content: {
+                          ...c,
+                          background_type: c.background_type || "image",
+                        },
+                      }
                     : b
                 }
                 theme={theme}

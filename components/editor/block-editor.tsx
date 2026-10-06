@@ -12,12 +12,21 @@ import {
   SortableContext,
   useSortable,
   verticalListSortingStrategy,
-  arrayMove,
   sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Copy, Eye, EyeOff, GripVertical, Trash2, Plus } from "lucide-react";
-import { useState } from "react";
+import {
+  Copy,
+  Eye,
+  EyeOff,
+  GripVertical,
+  Trash2,
+  Plus,
+  Pencil,
+  MoveVertical,
+} from "lucide-react";
+import { useState, useId } from "react";
+import { blockName, moveBlock, duplicateBlock } from "@/lib/blocks";
 import { blockLabels, blockTypes } from "@/lib/registry";
 import { FieldControl } from "@/components/admin/fields";
 import { Button } from "@/components/ui/button";
@@ -49,15 +58,20 @@ export function BlockEditor({
     const { active, over } = event;
     if (over && active.id !== over.id)
       onChange(
-        arrayMove(
+        moveBlock(
           value,
-          value.findIndex((b) => b.id === active.id),
+          String(active.id),
           value.findIndex((b) => b.id === over.id),
         ),
       );
   };
   return (
     <div className="block-builder">
+      <p className="builder-help">
+        Arrastra el asa para cambiar el orden. También puedes usar «Mover» y
+        elegir una posición. Guarda el borrador y pulsa «Publicar» para
+        actualizar la web.
+      </p>
       <div className="builder-add">
         <select
           aria-label="Tipo de bloque"
@@ -104,6 +118,8 @@ export function BlockEditor({
               key={b.id}
               block={b}
               index={index}
+              total={value.length}
+              onMove={(to) => onChange(moveBlock(value, b.id, to))}
               options={options}
               onChange={(next) =>
                 onChange(value.map((item) => (item.id === b.id ? next : item)))
@@ -113,10 +129,11 @@ export function BlockEditor({
               }
               onCopy={() => {
                 const next = [...value];
-                next.splice(index + 1, 0, {
-                  ...structuredClone(b),
-                  id: crypto.randomUUID(),
-                });
+                next.splice(
+                  index + 1,
+                  0,
+                  duplicateBlock(b, crypto.randomUUID()),
+                );
                 onChange(next);
               }}
             />
@@ -132,6 +149,8 @@ export function BlockEditor({
 function SortableBlock({
   block: b,
   index,
+  total,
+  onMove,
   onChange,
   onDelete,
   onCopy,
@@ -139,6 +158,8 @@ function SortableBlock({
 }: {
   block: Block;
   index: number;
+  total: number;
+  onMove: (to: number) => void;
   onChange: (b: Block) => void;
   onDelete: () => void;
   onCopy: () => void;
@@ -147,8 +168,16 @@ function SortableBlock({
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: b.id });
   const [open, setOpen] = useState(false);
-  const fields = [...common];
-  if (b.type.startsWith("hero"))
+  const [moving, setMoving] = useState(false);
+  const panelId = useId();
+  const isHero = b.type.startsWith("hero");
+  const background =
+    b.content.background_type || (b.type === "hero_image" ? "image" : "video");
+  const fields: Field[] = [
+    { key: "admin_label", label: "Nombre del bloque en el editor" },
+    ...(isHero ? common.filter((f) => f.key !== "body") : common),
+  ];
+  if (isHero)
     fields.push(
       { key: "eyebrow", label: "Antetítulo" },
       {
@@ -156,6 +185,12 @@ function SortableBlock({
         label: "Tipo de fondo",
         type: "select",
         options: ["gradient", "solid", "image", "video"],
+        optionLabels: {
+          gradient: "Degradado",
+          solid: "Color sólido",
+          image: "Imagen",
+          video: "Video",
+        },
       },
       { key: "secondary_label", label: "Botón secundario" },
       { key: "secondary_url", label: "Destino secundario", type: "url" },
@@ -173,13 +208,28 @@ function SortableBlock({
     )
   )
     fields.push(
-      { key: "image", label: "Imagen / poster", type: "image" },
+      {
+        key: "image",
+        label: "Imagen / poster",
+        type: "image",
+        pickerLabel: "Cambiar imagen",
+      },
       { key: "alt", label: "Descripción de la imagen" },
     );
-  if (["hero_video", "video"].includes(b.type))
+  if ((isHero && background === "video") || b.type === "video")
     fields.push(
-      { key: "video", label: "Video", type: "video" },
-      { key: "mobile_video", label: "Video móvil", type: "video" },
+      {
+        key: "video",
+        label: "Video",
+        type: "video",
+        pickerLabel: "Cambiar video",
+      },
+      {
+        key: "mobile_video",
+        label: "Video móvil",
+        type: "video",
+        pickerLabel: "Cambiar video móvil",
+      },
     );
   if (b.type === "video")
     fields.push({
@@ -227,6 +277,7 @@ function SortableBlock({
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={`block-card ${!b.enabled ? "disabled-block" : ""}`}
+      aria-label={blockName(b)}
     >
       <div className="block-bar">
         <button
@@ -243,44 +294,96 @@ function SortableBlock({
           className="block-title"
           onClick={() => setOpen(!open)}
           aria-expanded={open}
+          aria-controls={panelId}
         >
           <small>{String(index + 1).padStart(2, "0")}</small>
-          {blockLabels[b.type]}
+          {blockName(b)}
           <span>{b.content.title}</span>
+        </button>
+      </div>
+      <div className="block-actions">
+        <button
+          type="button"
+          className="block-action"
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+          aria-controls={panelId}
+        >
+          <Pencil size={15} />
+          {open ? "Cerrar edición" : "Editar"}
         </button>
         <button
           type="button"
-          className="icon-button"
+          className="block-action"
           aria-label={b.enabled ? "Ocultar bloque" : "Activar bloque"}
           onClick={() => onChange({ ...b, enabled: !b.enabled })}
         >
           {b.enabled ? <Eye size={17} /> : <EyeOff size={17} />}
+          {b.enabled ? "Ocultar" : "Mostrar"}
         </button>
         <button
           type="button"
-          className="icon-button"
+          className="block-action"
           onClick={onCopy}
           aria-label="Duplicar bloque"
         >
           <Copy size={17} />
+          Duplicar
         </button>
         <button
           type="button"
-          className="icon-button"
+          className="block-action"
+          onClick={() => setMoving(!moving)}
+          aria-expanded={moving}
+        >
+          <MoveVertical size={16} />
+          Mover
+        </button>
+        <button
+          type="button"
+          className="block-action"
           onClick={onDelete}
           aria-label="Eliminar bloque"
         >
           <Trash2 size={17} />
+          Eliminar
         </button>
       </div>
+      {moving && (
+        <div className="block-move">
+          <label>
+            Mover a posición
+            <select
+              className="input"
+              value={index}
+              onChange={(event) => {
+                onMove(Number(event.target.value));
+                setMoving(false);
+              }}
+            >
+              {Array.from({ length: total }, (_, i) => (
+                <option key={i} value={i}>
+                  {i + 1} de {total}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
       {open && (
-        <div className="block-body">
+        <div className="block-body" id={panelId}>
           <div className="form-grid">
             {fields.map((f) => (
               <FieldControl
                 key={f.key}
                 field={f}
-                value={b.content[f.key]}
+                value={
+                  f.key === "admin_label"
+                    ? blockName(b)
+                    : f.key === "background_type"
+                      ? background
+                      : b.content[f.key]
+                }
                 options={options}
                 onChange={(v) =>
                   onChange({
@@ -291,6 +394,38 @@ function SortableBlock({
               />
             ))}
           </div>
+          {isHero && (
+            <div className="hero-editor-settings">
+              <label className="overlay-control">
+                Overlay: {Math.round((b.styles.overlay ?? 0.45) * 100)}%
+                <input
+                  aria-label="Overlay (%)"
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={Math.round((b.styles.overlay ?? 0.45) * 100)}
+                  onChange={(event) =>
+                    onChange({
+                      ...b,
+                      styles: {
+                        ...b.styles,
+                        overlay: Number(event.target.value) / 100,
+                      },
+                    })
+                  }
+                />
+                <span>Oscurece el fondo para mantener legible el texto.</span>
+              </label>
+              <FieldControl
+                field={{ key: "height", label: "Altura (ej. 100vh)" }}
+                value={b.styles.height || "100vh"}
+                onChange={(v) =>
+                  onChange({ ...b, styles: { ...b.styles, height: String(v) } })
+                }
+              />
+            </div>
+          )}
           <details>
             <summary>Diseño y visibilidad</summary>
             <div className="form-grid">
@@ -322,16 +457,20 @@ function SortableBlock({
                     options: ["wide", "narrow"],
                   },
                 ] as Field[]
-              ).map((f) => (
-                <FieldControl
-                  key={f.key}
-                  field={f}
-                  value={b.styles[f.key as keyof Block["styles"]]}
-                  onChange={(v) =>
-                    onChange({ ...b, styles: { ...b.styles, [f.key]: v } })
-                  }
-                />
-              ))}
+              )
+                .filter(
+                  (f) => !isHero || !["overlay", "height"].includes(f.key),
+                )
+                .map((f) => (
+                  <FieldControl
+                    key={f.key}
+                    field={f}
+                    value={b.styles[f.key as keyof Block["styles"]]}
+                    onChange={(v) =>
+                      onChange({ ...b, styles: { ...b.styles, [f.key]: v } })
+                    }
+                  />
+                ))}
               <FieldControl
                 field={{
                   key: "starts_at",

@@ -10,10 +10,12 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
-  const [failed, setFailed] = useState(false);
+  const [failedSource, setFailedSource] = useState("");
   const video = safeUrl(c.video || theme.hero_video);
   const poster = safeUrl(c.image || theme.hero_poster);
   const background = c.background_type || theme.background_style;
+  const failed = failedSource === video && !!video;
+  const showVideo = background === "video" && !!video && !failed;
   useEffect(() => {
     const element = videoRef.current;
     if (!element) return;
@@ -24,7 +26,7 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
     };
     reduced.addEventListener("change", stop);
     return () => reduced.removeEventListener("change", stop);
-  }, [video]);
+  }, [video, background]);
   return (
     <section
       className={`artist-hero hero-${background}`}
@@ -35,17 +37,19 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
         color: block.styles.color,
       }}
     >
-      {poster && (!video || failed || background === "image") && (
-        <Image
-          src={poster}
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="hero-background"
-        />
-      )}
-      {video && !failed && background !== "image" && background !== "solid" && (
+      {poster &&
+        (background === "image" ||
+          (background === "video" && (!video || failed))) && (
+          <Image
+            src={poster}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="hero-background"
+          />
+        )}
+      {showVideo && (
         <video
           ref={videoRef}
           className="hero-background"
@@ -56,7 +60,7 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
           poster={poster || undefined}
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
-          onError={() => setFailed(true)}
+          onError={() => setFailedSource(video)}
         >
           {(c.mobile_video || theme.hero_mobile_video) && (
             <source
@@ -91,7 +95,7 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
       </div>
       <div className="hero-bottom">
         <span>{c.bottom_label || "SALSA · POP · RITMOS COLOMBIANOS"}</span>
-        {video && !failed && (
+        {showVideo && (
           <div className="row">
             <button
               className="icon-button"

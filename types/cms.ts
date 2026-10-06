@@ -24,6 +24,8 @@ export type Field = {
     | "relation"
     | "color";
   options?: string[];
+  optionLabels?: Record<string, string>;
+  pickerLabel?: string;
   relation?: string;
   required?: boolean;
 };
