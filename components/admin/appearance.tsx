@@ -40,7 +40,7 @@ const appearanceFields: Field[] = [
   ...["primary", "secondary", "background", "light", "accent"].map(
     (key, i) => ({
       key,
-      label: ["Azul principal", "Color secundario", "Fondo", "Texto", "Acento"][
+      label: ["Color principal", "Color secundario", "Fondo", "Texto", "Acento"][
         i
       ],
       type: "color" as const,

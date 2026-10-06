@@ -34,6 +34,10 @@
 
 ## Migraciones
 
+### Identidad oficial — 2026-10-06
+
+Logo PNG transparente aportado por el usuario, conservado en `public/brand/leymar-logo.png`. Aplicado en cabecera, tarjeta, Hero LEYMAR y pie. Paleta extraída del archivo: fucsia #FE2CFE, carbón #282829, blanco y acento rosa #F5A1FF. Tokens predeterminados y seed actualizados, decoración Isak recoloreada y modo claro con fondo rosa tenue. Continúa editable en Apariencia. Lint, TypeScript y cuatro pruebas públicas desktop/móvil verificados.
+
 ### Integración Isak — 2026-10-06
 
 El usuario aportó `isak-nextjs.rar` y autorizó aplicar la plantilla. Se adaptó v1 a la web pública y a la vista previa del CMS: tarjeta fija, navegación vertical, tipografías originales, fondo y trazo decorativo, temas claro/oscuro, disposición móvil. Nuevos tokens editables de tarjeta/tema inicial en Apariencia. Se conservan rutas, bloques y flujos Supabase; no se copia el retrato de demostración. Recursos y mapa de edición documentados en `docs/ISAK.md`. Sin nueva migración SQL; seed actualizado. Esta implementación sustituye la preferencia visual pendiente descrita anteriormente.

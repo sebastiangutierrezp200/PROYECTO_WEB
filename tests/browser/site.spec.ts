@@ -15,7 +15,7 @@ test("public navigation, layout, metadata and honest demo forms", async ({
   );
   await expect(page.locator(".site-header > .brand")).toHaveCSS(
     "color",
-    "rgb(22, 30, 42)",
+    "rgb(40, 40, 41)",
   );
   await page.screenshot({
     path: `test-results/isak-light-${testInfo.project.name}.png`,

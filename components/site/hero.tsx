@@ -79,7 +79,21 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
       />
       <div className="hero-copy">
         <p className="eyebrow">{c.eyebrow}</p>
-        <h1>{c.title}</h1>
+        <h1>
+          {theme.logo && c.title?.toUpperCase() === "LEYMAR" ? (
+            <Image
+              className="hero-brand-logo"
+              src={safeUrl(theme.logo)}
+              alt={c.title}
+              width={2813}
+              height={999}
+              priority
+              sizes="(min-width: 1100px) 50vw, 88vw"
+            />
+          ) : (
+            c.title
+          )}
+        </h1>
         <p className="hero-subtitle">{c.subtitle}</p>
         {(background === "gradient" || background === "solid") && (
           <div className="isak-hero-art" aria-hidden="true">

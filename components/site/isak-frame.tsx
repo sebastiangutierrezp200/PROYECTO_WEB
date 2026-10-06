@@ -52,8 +52,9 @@ export function IsakFrame({
           {safeUrl(theme.logo) ? (
             <Image
               src={safeUrl(theme.logo)}
-              width={100}
-              height={50}
+              width={420}
+              height={149}
+              sizes="210px"
               alt={name}
             />
           ) : (
