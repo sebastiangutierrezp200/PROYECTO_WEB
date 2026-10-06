@@ -40,9 +40,13 @@ const appearanceFields: Field[] = [
   ...["primary", "secondary", "background", "light", "accent"].map(
     (key, i) => ({
       key,
-      label: ["Color principal", "Color secundario", "Fondo", "Texto", "Acento"][
-        i
-      ],
+      label: [
+        "Color principal",
+        "Color secundario",
+        "Fondo",
+        "Texto",
+        "Acento",
+      ][i],
       type: "color" as const,
     }),
   ),
@@ -122,6 +126,25 @@ const settingsFields: Field[] = [
     type: "boolean",
   },
 ];
+appearanceFields.push(
+  ...appearanceFields
+    .filter((f) =>
+      [
+        "sidebar_badge",
+        "sidebar_eyebrow",
+        "sidebar_description",
+        "sidebar_cta_label",
+        "sidebar_secondary_label",
+        "footer_text",
+      ].includes(f.key),
+    )
+    .map((f) => ({ ...f, key: `${f.key}_en`, label: `${f.label} · English` })),
+);
+settingsFields.push(
+  ...settingsFields
+    .filter((f) => f.type !== "boolean" && f.key !== "name")
+    .map((f) => ({ ...f, key: `${f.key}_en`, label: `${f.label} · English` })),
+);
 export function SettingsEditor({
   kind,
   initial,

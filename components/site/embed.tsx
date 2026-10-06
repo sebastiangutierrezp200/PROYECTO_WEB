@@ -1,3 +1,4 @@
+import { T } from "@/components/site/language";
 import { safeUrl } from "@/lib/utils";
 export function embedUrl(raw: string) {
   try {
@@ -45,7 +46,8 @@ export function Embed({ url, title }: { url: string; title: string }) {
         target="_blank"
         rel="noopener noreferrer"
       >
-        Abrir {title}
+        <T text={"Abrir"} />
+        {title}
       </a>
     ) : null;
   return (

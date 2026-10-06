@@ -1,12 +1,15 @@
 import "server-only";
 import { cache } from "react";
+import { getLocale } from "@/lib/locale-server";
+import { localize } from "@/lib/i18n";
 import { createClient } from "@supabase/supabase-js";
 import { configured } from "@/lib/supabase/server";
 import { defaultTheme, demoData } from "@/lib/demo";
 import type { RecordData, Theme, PageData } from "@/types/cms";
 export const getPublicData = cache(
   async (): Promise<Record<string, RecordData[]>> => {
-    if (!configured()) return demoData;
+    const locale = await getLocale();
+    if (!configured()) return localize(demoData, locale);
     const db = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
@@ -17,7 +20,7 @@ export const getPublicData = cache(
       throw new Error(
         "No se pudo cargar el contenido publicado. Comprueba las migraciones de Supabase.",
       );
-    return data as Record<string, RecordData[]>;
+    return localize(data as Record<string, RecordData[]>, locale);
   },
 );
 export async function getTheme(): Promise<Theme> {

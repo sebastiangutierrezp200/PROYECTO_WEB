@@ -21,11 +21,13 @@ export function slugify(value: string) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 }
-export function formatDate(value: unknown) {
+export function formatDate(value: unknown, locale = "es") {
   const d = new Date(str(value));
   return Number.isNaN(d.getTime())
-    ? "Fecha por confirmar"
-    : new Intl.DateTimeFormat("es-CO", {
+    ? locale === "en"
+      ? "Date to be confirmed"
+      : "Fecha por confirmar"
+    : new Intl.DateTimeFormat(locale === "en" ? "en-US" : "es-CO", {
         dateStyle: "long",
         timeZone: "America/Bogota",
       }).format(d);

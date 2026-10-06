@@ -1,4 +1,6 @@
 import { test, expect } from "@playwright/test";
+import { existsSync } from "node:fs";
+const connected = existsSync(".local/admin-access.json");
 test("public navigation, layout, metadata and honest demo forms", async ({
   page,
 }, testInfo) => {
@@ -82,9 +84,14 @@ test("public navigation, layout, metadata and honest demo forms", async ({
       ),
     ).toBe(true);
   }
-  await expect(
-    page.getByRole("button", { name: "ENVIAR MENSAJE" }),
-  ).toBeDisabled();
+  if (connected)
+    await expect(
+      page.getByRole("button", { name: "ENVIAR MENSAJE" }),
+    ).toBeEnabled();
+  else
+    await expect(
+      page.getByRole("button", { name: "ENVIAR MENSAJE" }),
+    ).toBeDisabled();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
     /contacto$/,
@@ -92,7 +99,11 @@ test("public navigation, layout, metadata and honest demo forms", async ({
   await page.goto("/admin");
   await expect(page).toHaveURL(/admin\/login$/);
   await expect(
-    page.getByRole("heading", { name: "Conecta Supabase para empezar." }),
+    page.getByRole("heading", {
+      name: connected
+        ? "Bienvenida al estudio."
+        : "Conecta Supabase para empezar.",
+    }),
   ).toBeVisible();
   await page.goto("/preview/10000000-0000-4000-8000-000000000001");
   await expect(page).toHaveURL(/admin\/login$/);
@@ -116,6 +127,7 @@ test("invalid forms and unavailable service do not claim success", async ({
     data: { kind: "contact", email: "bad" },
   });
   expect(invalid.status()).toBe(400);
+  if (connected) return;
   const valid = await request.post("/api/forms", {
     data: {
       kind: "contact",

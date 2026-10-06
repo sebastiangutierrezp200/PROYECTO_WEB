@@ -6,3 +6,7 @@ node_modules/
 test-results/
 playwright-report/
 .vercel/
+
+.local/
+supabase/.temp/
+supabase/.branches/

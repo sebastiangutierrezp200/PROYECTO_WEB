@@ -1,3 +1,4 @@
+import { T, LocalDate } from "@/components/site/language";
 /* This is a request-rendered Server Component: visibility is evaluated against server time. */
 /* eslint-disable react-hooks/purity */
 import Link from "next/link";
@@ -5,7 +6,7 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 import { Play, Disc3, Music2 } from "lucide-react";
 import type { Block, RecordData, Theme } from "@/types/cms";
-import { str, safeUrl, formatDate } from "@/lib/utils";
+import { str, safeUrl } from "@/lib/utils";
 import { cleanHtml } from "@/lib/utils/sanitize";
 import { Hero } from "@/components/site/hero";
 import { Reveal } from "@/components/site/motion";
@@ -21,7 +22,9 @@ export function Rich({ html }: { html: unknown }) {
 }
 export function DemoTag({ record }: { record: RecordData }) {
   return record.is_demo ? (
-    <span className="demo-tag">DEMOSTRACIÓN EDITABLE</span>
+    <span className="demo-tag">
+      <T text={"DEMOSTRACIÓN EDITABLE"} />
+    </span>
   ) : null;
 }
 function Cover({ src, alt }: { src: unknown; alt: string }) {
@@ -51,7 +54,7 @@ export function MusicCards({ records }: { records: RecordData[] }) {
           <Link href={`/musica/${r.slug}`}>
             <Cover src={r.cover_url} alt={str(r.title)} />
             <div className="card-meta">
-              <span>{str(r.release_type) || "MÚSICA"}</span>
+              <span>{str(r.release_type) || <T text="MÚSICA" />}</span>
               <Play size={18} />
             </div>
             <h3>{str(r.title)}</h3>
@@ -80,7 +83,7 @@ function EventList({
     items.map((r) => (
       <article className="event-row" key={str(r.id)}>
         <div>
-          <time>{formatDate(r.start_at)}</time>
+          <time>{<LocalDate value={r.start_at} />}</time>
           <h3>
             <Link href={`/conciertos/${r.slug}`}>{str(r.title)}</Link>
           </h3>
@@ -88,7 +91,9 @@ function EventList({
           <DemoTag record={r} />
         </div>
         {r.sold_out ? (
-          <span className="badge">AGOTADO</span>
+          <span className="badge">
+            <T text={"AGOTADO"} />
+          </span>
         ) : safeUrl(r.ticket_url) ? (
           <a
             className="button button-outline"
@@ -96,11 +101,11 @@ function EventList({
             target="_blank"
             rel="noopener noreferrer"
           >
-            {str(r.ticket_label) || "ENTRADAS"}
+            {str(r.ticket_label) || <T text="ENTRADAS" />}
           </a>
         ) : (
           <Link className="text-link" href={`/conciertos/${r.slug}`}>
-            VER DETALLES
+            <T text={"VER DETALLES"} />
           </Link>
         )}
       </article>
@@ -114,7 +119,9 @@ function EventList({
       )}
       {previous.length > 0 && (
         <details className="past-events">
-          <summary>Conciertos anteriores ({previous.length})</summary>
+          <summary>
+            <T text="Conciertos anteriores" /> ({previous.length})
+          </summary>
           {render(previous)}
         </details>
       )}
@@ -230,7 +237,7 @@ export function SectionRenderer({
                   <Rich html={r.description} />
                   <Link className="button" href={`/musica/${r.slug}`}>
                     <Music2 size={16} />
-                    EXPLORAR LANZAMIENTO
+                    <T text={"EXPLORAR LANZAMIENTO"} />
                   </Link>
                 </div>
               </div>
@@ -372,7 +379,7 @@ export function SectionRenderer({
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        LEER PUBLICACIÓN
+                        <T text={"LEER PUBLICACIÓN"} />
                       </a>
                     )}
                   </article>
@@ -430,7 +437,7 @@ export function SectionRenderer({
                 ))}
                 {!data.social_links?.length && (
                   <p className="muted">
-                    Los enlaces oficiales se publicarán aquí.
+                    <T text={"Los enlaces oficiales se publicarán aquí."} />
                   </p>
                 )}
               </div>

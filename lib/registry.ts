@@ -288,6 +288,49 @@ export const navigation = [
   { key: "users", label: "Usuarios" },
   { key: "settings", label: "Configuración" },
 ];
+// English editorial fields use the same publication and permission rules.
+for (const entity of Object.values(entities)) {
+  if (
+    ![
+      "pages",
+      "releases",
+      "tracks",
+      "videos",
+      "events",
+      "galleries",
+      "gallery_items",
+      "press_items",
+      "testimonials",
+      "social_links",
+      "navigation_items",
+    ].includes(entity.table)
+  )
+    continue;
+  entity.fields.push(
+    ...entity.fields
+      .filter((field) =>
+        [
+          "title",
+          "description",
+          "excerpt",
+          "seo_title",
+          "seo_description",
+          "label",
+          "quote",
+          "caption",
+          "ticket_label",
+          "credits_text",
+          "lyrics",
+        ].includes(field.key),
+      )
+      .map((field) => ({
+        ...field,
+        key: `${field.key}_en`,
+        label: `${field.label} · English`,
+        required: false,
+      })),
+  );
+}
 export const blockTypes = [
   "hero_video",
   "hero_image",

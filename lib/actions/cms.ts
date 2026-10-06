@@ -47,6 +47,12 @@ export async function saveEntity(
             ...b.content,
             ...(b.content.body ? { body: cleanHtml(b.content.body) } : {}),
             ...(b.content.html ? { html: cleanHtml(b.content.html) } : {}),
+            ...(b.content.body_en
+              ? { body_en: cleanHtml(b.content.body_en) }
+              : {}),
+            ...(b.content.html_en
+              ? { html_en: cleanHtml(b.content.html_en) }
+              : {}),
           },
         }));
       if (entity.readOnly) {
@@ -157,6 +163,12 @@ export async function saveTheme(input: RecordData): Promise<ActionResult> {
         sidebar_cta_url: z.string().max(2048),
         sidebar_secondary_label: z.string().max(80),
         sidebar_secondary_url: z.string().max(2048),
+        sidebar_badge_en: z.string().max(80).optional(),
+        sidebar_eyebrow_en: z.string().max(100).optional(),
+        sidebar_description_en: z.string().max(500).optional(),
+        sidebar_cta_label_en: z.string().max(80).optional(),
+        sidebar_secondary_label_en: z.string().max(80).optional(),
+        footer_text_en: z.string().max(500).optional(),
         base_size: z.number().min(16).max(24),
         radius: z.number().min(0).max(40),
         spacing: z.number().min(32).max(160),

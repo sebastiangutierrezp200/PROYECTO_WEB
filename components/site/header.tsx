@@ -18,6 +18,7 @@ import {
 import { Modal } from "@/components/ui/dialog";
 import { safeUrl, str } from "@/lib/utils";
 import type { RecordData } from "@/types/cms";
+import { useTranslation } from "./language";
 export function Header({
   items,
   logo,
@@ -30,6 +31,7 @@ export function Header({
   sticky: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const t = useTranslation();
   const pathname = usePathname();
   const links = items.filter((n) => !n.parent_id);
   const icons: Record<string, typeof Home> = {
@@ -52,7 +54,7 @@ export function Header({
         )}
         <span className="brand-dot">®</span>
       </Link>
-      <nav className="desktop-nav" aria-label="Navegación principal">
+      <nav className="desktop-nav" aria-label={t("Navegación principal")}>
         {links.map((n, i) =>
           items.some((child) => child.parent_id === n.id) ? (
             <details className="nav-group" key={str(n.id) || i}>
@@ -102,12 +104,12 @@ export function Header({
       <button
         className="mobile-menu-button icon-button"
         onClick={() => setOpen(true)}
-        aria-label="Abrir menú"
+        aria-label={t("Abrir menú")}
       >
         <Menu />
       </button>
       <Modal open={open} onOpenChange={setOpen} title="LEYMAR">
-        <nav className="mobile-nav" aria-label="Navegación móvil">
+        <nav className="mobile-nav" aria-label={t("Navegación móvil")}>
           {items.map((n, i) => (
             <Link
               href={safeUrl(n.url, "/")}

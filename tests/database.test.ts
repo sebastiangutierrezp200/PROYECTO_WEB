@@ -21,6 +21,18 @@ test("PostgreSQL: migration, role restrictions, atomic publishing, revisions, sc
     ).replace("create extension if not exists pgcrypto;", ""),
   );
   await db.exec(readFileSync("supabase/seed.sql", "utf8"));
+  await db.exec(
+    readFileSync(
+      "supabase/migrations/202610060002_english_content.sql",
+      "utf8",
+    ),
+  );
+  await db.exec(
+    readFileSync(
+      "supabase/migrations/202610060003_gallery_english_snapshot.sql",
+      "utf8",
+    ),
+  );
   const superId = "90000000-0000-4000-8000-000000000001",
     editorId = "90000000-0000-4000-8000-000000000002",
     adminId = "90000000-0000-4000-8000-000000000003";

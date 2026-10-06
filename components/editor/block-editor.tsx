@@ -394,6 +394,49 @@ function SortableBlock({
               />
             ))}
           </div>
+          <details className="translation-fields">
+            <summary>English · Traducción del bloque</summary>
+            <p>
+              Si un campo queda vacío, se usa la traducción incluida o el texto
+              original. Los enlaces y el diseño se comparten.
+            </p>
+            <div className="form-grid">
+              {fields
+                .filter((f) =>
+                  [
+                    "title",
+                    "subtitle",
+                    "body",
+                    "eyebrow",
+                    "cta_label",
+                    "secondary_label",
+                    "bottom_label",
+                    "alt",
+                    "html",
+                    "items",
+                    "labels",
+                  ].includes(f.key),
+                )
+                .map((f) => (
+                  <FieldControl
+                    key={`${f.key}_en`}
+                    field={{
+                      ...f,
+                      key: `${f.key}_en`,
+                      label: `${f.label} · English`,
+                    }}
+                    value={b.content[`${f.key}_en`] || ""}
+                    options={options}
+                    onChange={(v) =>
+                      onChange({
+                        ...b,
+                        content: { ...b.content, [`${f.key}_en`]: String(v) },
+                      })
+                    }
+                  />
+                ))}
+            </div>
+          </details>
           {isHero && (
             <div className="hero-editor-settings">
               <label className="overlay-control">

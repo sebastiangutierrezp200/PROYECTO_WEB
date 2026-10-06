@@ -48,7 +48,7 @@ begin
    execute format('select to_jsonb(t) from public.%I t where id=$1',p_table) into result using target;
    result:=result-'published_data'-'scheduled_data';
    if p_table='releases' then result:=result||jsonb_build_object('tracks',(select coalesce(jsonb_agg(to_jsonb(t) order by track_number),'[]') from tracks t where release_id=target)); end if;
-   if p_table='galleries' then result:=result||jsonb_build_object('items',(select coalesce(jsonb_agg(jsonb_build_object('url',m.url,'alt_text',m.alt_text,'caption',g.caption) order by g.position),'[]') from gallery_items g join media m on m.id=g.media_id where g.gallery_id=target)); end if;
+   if p_table='galleries' then result:=result||jsonb_build_object('items',(select coalesce(jsonb_agg(jsonb_build_object('url',m.url,'alt_text',m.alt_text,'caption',g.caption,'caption_en',g.caption_en) order by g.position),'[]') from gallery_items g join media m on m.id=g.media_id where g.gallery_id=target)); end if;
    publishing:=p_table in ('pages','releases','videos','events','galleries','press_items','testimonials');
    if publishing then
      -- Promote a due scheduled snapshot before any later editing changes the schedule.

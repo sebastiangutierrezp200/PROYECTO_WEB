@@ -2,12 +2,12 @@ project_id = "leymar-official"
 
 [api]
 enabled = true
-port = 54321
+port = 56321
 schemas = ["public", "graphql_public"]
 extra_search_path = ["public", "extensions"]
 
 [db]
-port = 54322
+port = 56322
 major_version = 17
 
 [db.seed]
@@ -16,10 +16,21 @@ sql_paths = ["./seed.sql"]
 
 [auth]
 enabled = true
-site_url = "http://localhost:3000"
-additional_redirect_urls = ["http://localhost:3000/admin/set-password"]
+site_url = "http://127.0.0.1:3000"
+additional_redirect_urls = ["http://127.0.0.1:3000/admin/set-password"]
 enable_signup = false
 
 [storage]
 enabled = true
 file_size_limit = "100MiB"
+
+[studio]
+enabled = true
+port = 56323
+
+[inbucket]
+enabled = true
+port = 56324
+
+[analytics]
+enabled = false

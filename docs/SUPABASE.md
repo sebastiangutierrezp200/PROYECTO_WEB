@@ -1,5 +1,7 @@
 # Configuración de Supabase
 
+La instalación local Docker ya está preparada: ver [DOCKER-LOCAL.md](DOCKER-LOCAL.md). Esta guía describe la configuración de un proyecto remoto.
+
 ## 1. Crear el proyecto
 
 En Supabase crea un proyecto PostgreSQL. Guarda la contraseña de la base de datos en tu gestor de contraseñas. En **Project Settings → API** copia la URL y la clave publicable. La clave `service_role` es privada y solo debe usarse desde el servidor.
@@ -10,13 +12,13 @@ Completa `.env.local` a partir de `.env.example`. No pegues claves privadas en c
 
 En un proyecto vacío, abre el **SQL Editor** y ejecuta completo:
 
-`supabase/migrations/202610060001_initial.sql`
+Todos los archivos de `supabase/migrations/` en orden, empezando por `202610060001_initial.sql`.
 
 Después, si deseas ver la demostración, ejecuta:
 
 `supabase/seed.sql`
 
-El seed crea ocho páginas, enlaces de navegación, el tema azul/amarillo y registros identificados como demostración. No crea usuarios, eventos ficticios ni enlaces musicales reales.
+El seed crea ocho páginas, enlaces de navegación, el tema fucsia/negro y registros identificados como demostración. No crea usuarios, eventos ficticios ni enlaces musicales reales.
 
 Alternativa con Supabase CLI ya instalado:
 

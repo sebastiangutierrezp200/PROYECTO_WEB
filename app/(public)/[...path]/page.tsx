@@ -1,3 +1,4 @@
+import { T, LocalDate } from "@/components/site/language";
 import { notFound, redirect, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -5,7 +6,7 @@ import { getPublicData, getSettings, getTheme } from "@/lib/queries/public";
 import { SectionRenderer, Rich, DemoTag } from "@/components/sections/renderer";
 import { Embed } from "@/components/site/embed";
 import { pageMetadata, jsonLd } from "@/lib/seo";
-import { str, safeUrl, formatDate } from "@/lib/utils";
+import { str, safeUrl } from "@/lib/utils";
 import { configured } from "@/lib/supabase/server";
 import type { PageData, RecordData } from "@/types/cms";
 type Props = { params: Promise<{ path: string[] }> };
@@ -68,7 +69,18 @@ export default async function PublicPage({ params }: Props) {
   return (
     <article className="detail-page site-section">
       <Link className="text-link" href={`/${path[0]}`}>
-        VOLVER A {path[0].toUpperCase()}
+        <T text="VOLVER A" />{" "}
+        <T
+          text={
+            (
+              {
+                musica: "Música",
+                conciertos: "Conciertos",
+                galeria: "Galería",
+              } as Record<string, string>
+            )[path[0]] || path[0]
+          }
+        />
       </Link>
       <DemoTag record={record} />
       <h1>{str(record.title)}</h1>
@@ -124,7 +136,9 @@ export default async function PublicPage({ params }: Props) {
               <p>{str(t.credits_text)}</p>
               {!!t.lyrics && (
                 <details>
-                  <summary>Letra</summary>
+                  <summary>
+                    <T text={"Letra"} />
+                  </summary>
                   <Rich html={t.lyrics} />
                 </details>
               )}
@@ -156,7 +170,7 @@ export default async function PublicPage({ params }: Props) {
       )}
       {table === "events" && (
         <>
-          <p className="event-date">{formatDate(record.start_at)}</p>
+          <p className="event-date">{<LocalDate value={record.start_at} />}</p>
           <p>
             {[record.venue, record.city, record.country]
               .filter(Boolean)
@@ -164,7 +178,9 @@ export default async function PublicPage({ params }: Props) {
           </p>
           <p>{str(record.address)}</p>
           {record.sold_out ? (
-            <strong>AGOTADO</strong>
+            <strong>
+              <T text={"AGOTADO"} />
+            </strong>
           ) : (
             safeUrl(record.ticket_url) && (
               <a
@@ -173,7 +189,7 @@ export default async function PublicPage({ params }: Props) {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {str(record.ticket_label) || "ENTRADAS"}
+                {str(record.ticket_label) || <T text="ENTRADAS" />}
               </a>
             )
           )}

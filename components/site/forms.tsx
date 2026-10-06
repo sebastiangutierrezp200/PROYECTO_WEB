@@ -1,4 +1,5 @@
 "use client";
+import { T, useTranslation } from "@/components/site/language";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -22,6 +23,7 @@ export function ContactForm({
   success?: string;
   available?: boolean;
 }) {
+  const t = useTranslation();
   const [notice, setNotice] = useState("");
   const {
     register,
@@ -52,7 +54,7 @@ export function ContactForm({
           ["subject", "Asunto", "text"],
         ].map(([key, label, type]) => (
           <label key={key}>
-            {label}
+            {t(label)}
             <Input
               type={type}
               autoComplete={
@@ -67,36 +69,47 @@ export function ContactForm({
               {...register(key as "name")}
             />
             {errors[key as "name"] && (
-              <small role="alert">{errors[key as "name"]?.message}</small>
+              <small role="alert">
+                {t(errors[key as "name"]?.message || "")}
+              </small>
             )}
           </label>
         ))}
       </div>
       <label>
-        Mensaje
+        <T text={"Mensaje"} />
         <Textarea rows={5} {...register("message")} />
-        {errors.message && <small role="alert">{errors.message.message}</small>}
+        {errors.message && (
+          <small role="alert">{t(errors.message.message || "")}</small>
+        )}
       </label>
       <label className="honeypot" aria-hidden="true">
-        Sitio web
+        <T text={"Sitio web"} />
         <Input tabIndex={-1} autoComplete="off" {...register("website")} />
       </label>
       <label className="check-label">
         <input type="checkbox" {...register("consent")} />
-        Autorizo el uso de estos datos para responder a mi solicitud.
+        <T
+          text={"Autorizo el uso de estos datos para responder a mi solicitud."}
+        />
       </label>
-      {errors.consent && <small role="alert">{errors.consent.message}</small>}
+      {errors.consent && (
+        <small role="alert">{t(errors.consent.message || "")}</small>
+      )}
       <Button disabled={isSubmitting || !available}>
-        {isSubmitting ? "ENVIANDO…" : "ENVIAR MENSAJE"}
+        {t(isSubmitting ? "ENVIANDO…" : "ENVIAR MENSAJE")}
       </Button>
       {!available && (
         <p className="muted">
-          Formulario de demostración. El envío estará disponible al conectar
-          Supabase.
+          <T
+            text={
+              "Formulario de demostración. El envío estará disponible al conectar Supabase."
+            }
+          />
         </p>
       )}
       <p role="status" className="form-notice">
-        {notice}
+        {t(notice)}
       </p>
     </form>
   );
@@ -108,6 +121,7 @@ export function NewsletterForm({
   success?: string;
   available?: boolean;
 }) {
+  const t = useTranslation();
   const [notice, setNotice] = useState("");
   const {
     register,
@@ -131,34 +145,45 @@ export function NewsletterForm({
       })}
     >
       <label>
-        Tu correo electrónico
+        <T text={"Tu correo electrónico"} />
         <Input
           type="email"
           autoComplete="email"
-          placeholder="tu@correo.com"
+          placeholder={t("tu@correo.com")}
           {...register("email")}
         />
       </label>
-      {errors.email && <small role="alert">{errors.email.message}</small>}
+      {errors.email && (
+        <small role="alert">{t(errors.email.message || "")}</small>
+      )}
       <label className="honeypot" aria-hidden="true">
-        Sitio web
+        <T text={"Sitio web"} />
         <Input tabIndex={-1} autoComplete="off" {...register("website")} />
       </label>
       <label className="check-label">
         <input type="checkbox" {...register("consent")} />
-        Quiero recibir novedades y autorizo guardar mi correo. Podré solicitar
-        mi baja desde Contacto.
+        <T
+          text={
+            "Quiero recibir novedades y autorizo guardar mi correo. Podré solicitar mi baja desde Contacto."
+          }
+        />
       </label>
-      {errors.consent && <small role="alert">{errors.consent.message}</small>}
+      {errors.consent && (
+        <small role="alert">{t(errors.consent.message || "")}</small>
+      )}
       <Button disabled={isSubmitting || !available}>
-        {isSubmitting ? "ENVIANDO…" : "SUSCRIBIRME"}
+        {t(isSubmitting ? "ENVIANDO…" : "SUSCRIBIRME")}
       </Button>
       {!available && (
         <p className="muted">
-          Suscripción de demostración. Disponible al conectar Supabase.
+          <T
+            text={
+              "Suscripción de demostración. Disponible al conectar Supabase."
+            }
+          />
         </p>
       )}
-      <p role="status">{notice}</p>
+      <p role="status">{t(notice)}</p>
     </form>
   );
 }

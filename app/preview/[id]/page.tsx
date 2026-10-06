@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import type { Block } from "@/types/cms";
 import type { CSSProperties } from "react";
 import { IsakFrame } from "@/components/site/isak-frame";
+import { getLocale } from "@/lib/locale-server";
+import { localize } from "@/lib/i18n";
 export const metadata = {
   title: "Vista previa privada",
   robots: { index: false, follow: false },
@@ -23,6 +25,7 @@ export default async function Preview({
     .eq("id", id)
     .maybeSingle();
   if (!page) notFound();
+  const locale = await getLocale();
   const [data, theme, settings] = await Promise.all([
     getPublicData(),
     getTheme(),
@@ -30,6 +33,7 @@ export default async function Preview({
   ]);
   return (
     <IsakFrame
+      locale={locale}
       theme={theme}
       settings={settings}
       socials={data.social_links || []}
@@ -51,7 +55,7 @@ export default async function Preview({
         Vista previa privada · cambios guardados sin publicar
       </div>
       <SectionRenderer
-        blocks={page.sections as Block[]}
+        blocks={localize(page.sections as Block[], locale)}
         data={data}
         theme={theme}
         settings={settings}

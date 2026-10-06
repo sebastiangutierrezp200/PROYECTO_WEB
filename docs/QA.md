@@ -8,7 +8,7 @@ Integración Isak: comprobación visual en escritorio/móvil, controles claro/os
 - `npm run typecheck`: TypeScript estricto sin errores.
 - `npm run build`: compilación de producción Next.js correcta.
 - `npm run test`: 7 pruebas, incluida una integración PostgreSQL/PGlite que aplica migración y seed.
-- `npm run test:e2e`: 8 pruebas Playwright, escritorio 1440 px y móvil 390 px.
+- `npm run test:e2e`: 11 pruebas Playwright aprobadas y una repetición móvil del login omitida intencionalmente, escritorio 1440 px y móvil 390 px.
 
 El editor se prueba con sus componentes reales en un servidor efímero exclusivo de tests, sin añadir rutas ni omitir autenticación en la aplicación. Se comprueban nombres, edición de Hero, selección de video, overlay porcentual, altura, ocultar/mostrar, duplicar/eliminar y reordenar por posición y teclado. Este entorno modifica estado en memoria. Por separado, la integración PostgreSQL verifica que las secciones editadas se guardan, se reflejan en `page_sections` y solo cambian el contenido público al publicar. No sustituye el recorrido autenticado contra Supabase real.
 
@@ -20,9 +20,9 @@ Las pruebas de navegador comprueban: navegación principal y móvil, rutas públ
 
 `npm audit --omit=dev`: sin vulnerabilidades reportadas en dependencias de producción al verificar. La auditoría completa informa cinco entradas de severidad alta en la cadena de desarrollo `eslint-config-next → fast-glob → micromatch → braces` (una vulnerabilidad subyacente de agotamiento de pila). No existe una actualización compatible propuesta por npm en esta instalación; su solución automática implica bajar Next ESLint a otra versión principal. No se aplicó ese downgrade incompatible. Esto no forma parte del bundle de producción; revisar la actualización del proveedor antes de procesar patrones externos no confiables con las herramientas de desarrollo.
 
-## Pendiente de Supabase real
+## Docker real y pendientes remotos
 
-La cuenta de Supabase todavía no existe según la indicación del usuario. La migración se ejecutó **solo en PostgreSQL local de prueba**, no contra un proyecto remoto. Auth y Storage del test SQL son esquemas simulados; no se presenta esa prueba como una validación del servicio completo.
+Supabase real está funcionando en Docker. Se verificaron login, guardado autenticado, publicación bilingüe, vista previa ES/EN, Storage y contacto persistido. Las pruebas PGlite siguen usando stubs; son independientes de estas comprobaciones reales. El proyecto remoto y los siguientes flujos de producción continúan pendientes.
 
 - [ ] Aplicar migración/seed en el proyecto elegido.
 - [ ] Crear el primer superadministrador y comprobar login/logout.

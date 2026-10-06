@@ -70,3 +70,9 @@ Bloques con nombres editoriales configurables (`content.admin_label`), acciones 
 ### Fotografía oficial — 2026-10-06
 
 Foto transparente facilitada por el usuario añadida a `public/brand/leymar-portrait.png` y al token `sidebar_image`. La tarjeta conserva el vinilo detrás del retrato y un degradado inferior para los textos, como en la referencia. Imagen original sin modificaciones; composición mediante CSS, editable en Apariencia. Seed actualizado.
+
+### Docker e idiomas — 2026-10-06
+
+Supabase local levantado mediante CLI en Docker (`leymar-official`), API 56321, PostgreSQL 56322, Studio 56323 y correo local 56324; no se alteraron otros proyectos. Migraciones inicial, English y snapshots de galería aplicadas. `.env.local` conectado y superadministrador `admin@leymar.local` creado; contraseña aleatoria en `.local/ACCESO-ADMIN.txt`, excluida de Git. Login, guardado de traducción, preview privado, publicación, Storage y persistencia de contacto verificados contra Docker. Los pendientes históricos de conexión local quedan resueltos; despliegue remoto sigue pendiente.
+
+Selector ES/EN con cookie persistente, renderizado de servidor, HTML lang, traducciones de interfaz/contenido inicial y campos English editables en bloques, entidades, ajustes y apariencia. Se mantienen URLs compartidas; fallback español para nuevo contenido sin traducción. Instrucciones en `docs/DOCKER-LOCAL.md`. Pruebas de navegador usan dos workers para evitar saturar el equipo con varios proyectos Docker en ejecución.

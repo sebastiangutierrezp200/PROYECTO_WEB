@@ -1,6 +1,7 @@
 "use client";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
+import { useTranslation } from "@/components/site/language";
 export function Modal({
   open,
   onOpenChange,
@@ -12,6 +13,7 @@ export function Modal({
   title: string;
   children: React.ReactNode;
 }) {
+  const t = useTranslation();
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -19,9 +21,12 @@ export function Modal({
         <Dialog.Content className="modal-content">
           <Dialog.Title>{title}</Dialog.Title>
           <Dialog.Description className="sr-only">
-            {title}. Selecciona una opción o cierra esta ventana.
+            {title}. {t("Selecciona una opción o cierra esta ventana.")}
           </Dialog.Description>
-          <Dialog.Close className="icon-button modal-close" aria-label="Cerrar">
+          <Dialog.Close
+            className="icon-button modal-close"
+            aria-label={t("Cerrar")}
+          >
             <X size={20} />
           </Dialog.Close>
           {children}

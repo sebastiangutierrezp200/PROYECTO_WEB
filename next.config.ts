@@ -1,13 +1,18 @@
 import type { NextConfig } from "next";
 const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const storageOrigin = supabase ? new URL(supabase) : null;
+const localStorage = storageOrigin?.origin === "http://127.0.0.1:56321";
 const config: NextConfig = {
   devIndicators: false,
   images: {
+    dangerouslyAllowLocalIP: localStorage,
+    maximumRedirects: 0,
     remotePatterns: supabase
       ? [
           {
-            protocol: "https",
+            protocol: localStorage ? "http" : "https",
             hostname: new URL(supabase).hostname,
+            port: new URL(supabase).port,
             pathname: "/storage/v1/object/public/**",
           },
         ]

@@ -1,4 +1,5 @@
 "use client";
+import { T, useTranslation } from "@/components/site/language";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -8,6 +9,7 @@ import { safeUrl } from "@/lib/utils";
 import { useId } from "react";
 export function Hero({ block, theme }: { block: Block; theme: Theme }) {
   const c = block.content;
+  const t = useTranslation();
   const gradientId = useId();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -141,12 +143,12 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
         </div>
       </div>
       <div className="hero-bottom">
-        <span>{c.bottom_label || "SALSA · POP · RITMOS COLOMBIANOS"}</span>
+        <span>{c.bottom_label || t("SALSA · POP · RITMOS COLOMBIANOS")}</span>
         {showVideo && (
           <div className="row">
             <button
               className="icon-button"
-              aria-label={playing ? "Pausar video" : "Reproducir video"}
+              aria-label={t(playing ? "Pausar video" : "Reproducir video")}
               onClick={() => {
                 if (playing) videoRef.current?.pause();
                 else videoRef.current?.play().catch(() => {});
@@ -157,7 +159,7 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
             {c.audio_control === "true" && (
               <button
                 className="icon-button"
-                aria-label={muted ? "Activar sonido" : "Silenciar"}
+                aria-label={t(muted ? "Activar sonido" : "Silenciar")}
                 onClick={() => {
                   if (videoRef.current) {
                     videoRef.current.muted = !muted;
@@ -173,10 +175,10 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
         <a
           href="#after-hero"
           className="scroll-indicator"
-          aria-label="Explorar la página"
+          aria-label={t("Explorar la página")}
         >
           <span />
-          EXPLORA
+          <T text={"EXPLORA"} />
         </a>
       </div>
     </section>

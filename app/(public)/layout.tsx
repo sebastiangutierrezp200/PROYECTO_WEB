@@ -9,6 +9,8 @@ import { IsakFrame } from "@/components/site/isak-frame";
 import { SmoothScroll } from "@/components/site/motion";
 import { getPublicData, getTheme, getSettings } from "@/lib/queries/public";
 import { str, safeUrl } from "@/lib/utils";
+import { getLocale } from "@/lib/locale-server";
+import { translate } from "@/lib/i18n";
 export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   const theme = await getTheme();
@@ -25,6 +27,7 @@ export default async function PublicLayout({
     getSettings(),
   ]);
   const items = data.navigation_items || [];
+  const locale = await getLocale();
   const footerItems = items.filter((n) => n.location === "footer");
   const style = {
     "--primary": theme.primary,
@@ -40,13 +43,14 @@ export default async function PublicLayout({
   } as CSSProperties;
   return (
     <IsakFrame
+      locale={locale}
       theme={theme}
       settings={settings}
       socials={data.social_links || []}
       style={style}
     >
       <a href="#main" className="skip-link">
-        Ir al contenido
+        {translate("Ir al contenido", locale)}
       </a>
       <Header
         items={items.filter((n) => n.location === "header")}

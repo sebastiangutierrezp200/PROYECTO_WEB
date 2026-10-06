@@ -2,13 +2,19 @@
 
 Sitio oficial editable con Next.js App Router, React, TypeScript estricto, Supabase PostgreSQL/Auth/Storage y Tailwind. El panel `/admin` incluye páginas, bloques, música, canciones, videos, conciertos, galerías, prensa, testimonios, biblioteca multimedia, menús, redes, SEO, apariencia, usuarios, mensajes y newsletter.
 
+## Docker local y administrador
+
+La base de datos, Auth y Storage están configurados en Docker. Acceso: `http://127.0.0.1:3000/admin`, usuario `admin@leymar.local`; contraseña en `.local/ACCESO-ADMIN.txt`. Consulta [Docker e idiomas](docs/DOCKER-LOCAL.md) para arrancar/parar servicios y editar textos ES/EN.
+
 ## Arranque local
 
 Requiere Node.js 22.14 o superior compatible con Next.js y npm.
 
 ```powershell
 npm ci
-Copy-Item .env.example .env.local
+npm run db:start
+# Solo en la primera instalación:
+npm run db:setup-local
 npm run dev
 ```
 
@@ -115,7 +121,7 @@ La plantilla Isak suministrada está adaptada al proyecto: tarjeta lateral, nave
 
 En Inicio → Editar, cada bloque muestra su nombre y las acciones Editar, Duplicar, Ocultar, Mover y Eliminar. Puedes arrastrar el asa o elegir una posición. El Hero permite seleccionar video/imagen, cambiar títulos y enlaces, ajustar el overlay en porcentaje y definir la altura. Guarda el borrador y publica para actualizar el contenido público; los cambios del borrador permanecen separados de la versión publicada.
 
-La aplicación y la migración están implementadas; **no se ha creado ni conectado un proyecto Supabase ni desplegado en Vercel**. Faltan el video, las fotografías, las canciones, las fechas y los enlaces oficiales. No se inventaron datos de Leymar.
+La aplicación está conectada a Supabase local en Docker, con administrador real. **No se ha creado un proyecto Supabase remoto ni desplegado en Vercel**. Faltan el video, las fotografías, las canciones, las fechas y los enlaces oficiales. No se inventaron datos de Leymar.
 
 El dashboard muestra recuentos reales de la base de datos. Las visitas indican «Analítica no conectada» hasta conectar un proveedor. No se han medido puntuaciones Lighthouse y no se garantiza un objetivo sin el contenido final. La conexión Auth/Storage, las invitaciones, la edición completa autenticada y el despliegue deben verificarse con la cuenta real según [docs/QA.md](docs/QA.md).
 
