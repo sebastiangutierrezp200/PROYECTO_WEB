@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const config: NextConfig = {
+  devIndicators: false,
   images: {
     remotePatterns: supabase
       ? [

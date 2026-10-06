@@ -2,6 +2,8 @@
 
 ## Comprobado localmente
 
+Integración Isak: comprobación visual en escritorio/móvil, controles claro/oscuro, tarjeta lateral y navegación adaptativa. Las pruebas públicas comprueban también el color resultante de la cabecera tras el cambio de tema.
+
 - `npm run lint`: sin errores ni avisos del código.
 - `npm run typecheck`: TypeScript estricto sin errores.
 - `npm run build`: compilación de producción Next.js correcta.

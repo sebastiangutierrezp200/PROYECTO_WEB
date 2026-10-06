@@ -6,7 +6,31 @@ test("public navigation, layout, metadata and honest demo forms", async ({
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "LEYMAR", exact: true }),
+    page.getByRole("complementary", { name: "Perfil de la artista" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Activar tema claro" }).click();
+  await expect(page.locator(".isak-site")).toHaveAttribute(
+    "data-mode",
+    "light",
+  );
+  await expect(page.locator(".site-header > .brand")).toHaveCSS(
+    "color",
+    "rgb(22, 30, 42)",
+  );
+  await page.screenshot({
+    path: `test-results/isak-light-${testInfo.project.name}.png`,
+  });
+  await page.getByRole("button", { name: "Activar tema oscuro" }).click();
+  await expect(page.locator(".isak-site")).toHaveAttribute("data-mode", "dark");
+  await expect(page.locator(".site-header > .brand")).toHaveCSS(
+    "color",
+    "rgb(255, 255, 255)",
+  );
+  await page.screenshot({
+    path: `test-results/isak-dark-${testInfo.project.name}.png`,
+  });
+  await expect(
+    page.getByRole("heading", { name: "LEYMAR", exact: true, level: 1 }),
   ).toBeVisible();
   await expect(
     page.getByRole("link", { name: "ESCUCHAR AHORA" }),

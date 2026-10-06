@@ -5,6 +5,7 @@ import { SiteEffects } from "@/components/site/effects";
 import { NewsletterForm } from "@/components/site/forms";
 import { configured } from "@/lib/supabase/server";
 import { Header } from "@/components/site/header";
+import { IsakFrame } from "@/components/site/isak-frame";
 import { SmoothScroll } from "@/components/site/motion";
 import { getPublicData, getTheme, getSettings } from "@/lib/queries/public";
 import { str, safeUrl } from "@/lib/utils";
@@ -38,7 +39,12 @@ export default async function PublicLayout({
     fontSize: `${theme.base_size}px`,
   } as CSSProperties;
   return (
-    <div className={`public-site buttons-${theme.button_style}`} style={style}>
+    <IsakFrame
+      theme={theme}
+      settings={settings}
+      socials={data.social_links || []}
+      style={style}
+    >
       <a href="#main" className="skip-link">
         Ir al contenido
       </a>
@@ -107,6 +113,6 @@ export default async function PublicLayout({
           )}
         </div>
       </footer>
-    </div>
+    </IsakFrame>
   );
 }

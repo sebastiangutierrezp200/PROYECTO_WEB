@@ -3,7 +3,18 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Menu } from "lucide-react";
+import {
+  Menu,
+  Home,
+  UserRound,
+  Disc3,
+  Clapperboard,
+  CalendarDays,
+  Images,
+  Newspaper,
+  Send,
+  Link2,
+} from "lucide-react";
 import { Modal } from "@/components/ui/dialog";
 import { safeUrl, str } from "@/lib/utils";
 import type { RecordData } from "@/types/cms";
@@ -21,6 +32,16 @@ export function Header({
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const links = items.filter((n) => !n.parent_id);
+  const icons: Record<string, typeof Home> = {
+    "/": Home,
+    "/leymar": UserRound,
+    "/musica": Disc3,
+    "/videos": Clapperboard,
+    "/conciertos": CalendarDays,
+    "/galeria": Images,
+    "/prensa": Newspaper,
+    "/contacto": Send,
+  };
   return (
     <header className={`site-header ${sticky ? "sticky" : ""}`}>
       <Link className="brand" href="/" aria-label={`${name}, inicio`}>
@@ -56,11 +77,24 @@ export function Header({
             <Link
               key={str(n.id) || i}
               className={pathname === n.url ? "active" : ""}
+              aria-label={str(n.label)}
+              aria-current={pathname === n.url ? "page" : undefined}
+              title={str(n.label)}
               href={safeUrl(n.url, "/")}
               target={str(n.target) || undefined}
               rel={n.target === "_blank" ? "noopener noreferrer" : undefined}
             >
-              {str(n.label)}
+              {(() => {
+                const Icon = icons[str(n.url)] || Link2;
+                return (
+                  <Icon
+                    className="isak-nav-icon"
+                    size={19}
+                    aria-hidden="true"
+                  />
+                );
+              })()}
+              <span className="isak-nav-label">{str(n.label)}</span>
             </Link>
           ),
         )}

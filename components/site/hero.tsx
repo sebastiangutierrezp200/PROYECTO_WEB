@@ -5,8 +5,10 @@ import Image from "next/image";
 import { Pause, Play, Volume2, VolumeX } from "lucide-react";
 import type { Block, Theme } from "@/types/cms";
 import { safeUrl } from "@/lib/utils";
+import { useId } from "react";
 export function Hero({ block, theme }: { block: Block; theme: Theme }) {
   const c = block.content;
+  const gradientId = useId();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
@@ -79,6 +81,37 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
         <p className="eyebrow">{c.eyebrow}</p>
         <h1>{c.title}</h1>
         <p className="hero-subtitle">{c.subtitle}</p>
+        {(background === "gradient" || background === "solid") && (
+          <div className="isak-hero-art" aria-hidden="true">
+            <svg viewBox="0 0 772 320" fill="none">
+              <defs>
+                <linearGradient
+                  id={gradientId}
+                  x1="12"
+                  y1="107"
+                  x2="752"
+                  y2="66"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop stopColor="var(--primary)" />
+                  <stop offset=".46" stopColor="var(--yellow)" />
+                  <stop offset="1" stopColor="var(--primary)" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M12 104.315C34.6667 116.269 92.8 137.913 144 128.853C208 117.528 317 33.5324 356 27.8698C395 22.2072 502 20 530 79.1463C557.711 137.682 582 217 477 281.743C423.902 314.483 308 281.433 365 188C422 94.5672 544 65.6205 597 81.6645C650 97.7085 732 88.2708 752 64.6767"
+                stroke={`url(#${gradientId})`}
+                strokeWidth="48"
+                strokeLinecap="round"
+              />
+            </svg>
+            <div className="isak-music-seal">
+              <span>{c.title}</span>
+              <DiscIcon />
+              <span>{c.eyebrow}</span>
+            </div>
+          </div>
+        )}
         <div className="hero-actions">
           {c.cta_label && safeUrl(c.cta_url) && (
             <Link className="button" href={safeUrl(c.cta_url)}>
@@ -133,5 +166,28 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
         </a>
       </div>
     </section>
+  );
+}
+function DiscIcon() {
+  return (
+    <svg viewBox="0 0 64 64" fill="none">
+      <ellipse cx="32" cy="32" rx="12" ry="27" stroke="currentColor" />
+      <ellipse
+        cx="32"
+        cy="32"
+        rx="20"
+        ry="27"
+        stroke="currentColor"
+        transform="rotate(-25 32 32)"
+      />
+      <ellipse
+        cx="32"
+        cy="32"
+        rx="20"
+        ry="27"
+        stroke="currentColor"
+        transform="rotate(25 32 32)"
+      />
+    </svg>
   );
 }

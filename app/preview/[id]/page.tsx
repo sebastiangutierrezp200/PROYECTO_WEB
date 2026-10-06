@@ -4,6 +4,7 @@ import { SectionRenderer } from "@/components/sections/renderer";
 import { notFound } from "next/navigation";
 import type { Block } from "@/types/cms";
 import type { CSSProperties } from "react";
+import { IsakFrame } from "@/components/site/isak-frame";
 export const metadata = {
   title: "Vista previa privada",
   robots: { index: false, follow: false },
@@ -28,8 +29,10 @@ export default async function Preview({
     getSettings(),
   ]);
   return (
-    <div
-      className="public-site"
+    <IsakFrame
+      theme={theme}
+      settings={settings}
+      socials={data.social_links || []}
       style={
         {
           "--primary": theme.primary,
@@ -44,7 +47,7 @@ export default async function Preview({
         } as CSSProperties
       }
     >
-      <div className="preview-banner">
+      <div className="preview-banner" id="main">
         Vista previa privada · cambios guardados sin publicar
       </div>
       <SectionRenderer
@@ -54,6 +57,6 @@ export default async function Preview({
         settings={settings}
         formsAvailable={false}
       />
-    </div>
+    </IsakFrame>
   );
 }

@@ -111,6 +111,8 @@ Consulta [docs/VERCEL.md](docs/VERCEL.md). El proyecto usa el preset Next.js y n
 
 ## Estado y límites actuales
 
+La plantilla Isak suministrada está adaptada al proyecto: tarjeta lateral, navegación vertical, modos claro/oscuro y responsive. Configuración y procedencia en [docs/ISAK.md](docs/ISAK.md). Los campos nuevos se editan en Apariencia y siguen guardándose en Supabase.
+
 En Inicio → Editar, cada bloque muestra su nombre y las acciones Editar, Duplicar, Ocultar, Mover y Eliminar. Puedes arrastrar el asa o elegir una posición. El Hero permite seleccionar video/imagen, cambiar títulos y enlaces, ajustar el overlay en porcentaje y definir la altura. Guarda el borrador y publica para actualizar el contenido público; los cambios del borrador permanecen separados de la versión publicada.
 
 La aplicación y la migración están implementadas; **no se ha creado ni conectado un proyecto Supabase ni desplegado en Vercel**. Faltan el video, las fotografías, las canciones, las fechas y los enlaces oficiales. No se inventaron datos de Leymar.

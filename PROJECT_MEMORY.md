@@ -34,6 +34,10 @@
 
 ## Migraciones
 
+### Integración Isak — 2026-10-06
+
+El usuario aportó `isak-nextjs.rar` y autorizó aplicar la plantilla. Se adaptó v1 a la web pública y a la vista previa del CMS: tarjeta fija, navegación vertical, tipografías originales, fondo y trazo decorativo, temas claro/oscuro, disposición móvil. Nuevos tokens editables de tarjeta/tema inicial en Apariencia. Se conservan rutas, bloques y flujos Supabase; no se copia el retrato de demostración. Recursos y mapa de edición documentados en `docs/ISAK.md`. Sin nueva migración SQL; seed actualizado. Esta implementación sustituye la preferencia visual pendiente descrita anteriormente.
+
 ### Ajuste del editor — 2026-10-06
 
 Bloques con nombres editoriales configurables (`content.admin_label`), acciones visibles Editar/Duplicar/Ocultar/Mover/Eliminar, posición alternativa al arrastre y Hero con Cambiar video, overlay en porcentaje y altura. El renderer respeta el tipo de fondo elegido. Seed actualizado; sin cambios de esquema. Verificación SQL de guardado y publicación del orden/contenido; pruebas aisladas de interacción desktop/móvil. Las capturas visuales aportadas se mantienen como referencia: no se sustituyó la identidad de LEYMAR por el retrato de referencia ni se aplicó la composición lateral, cuya preferencia quedó consultada.

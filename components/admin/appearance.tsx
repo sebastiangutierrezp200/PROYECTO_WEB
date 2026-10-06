@@ -5,6 +5,38 @@ import { FieldControl } from "./fields";
 import { Button } from "@/components/ui/button";
 import type { Field, RecordData } from "@/types/cms";
 const appearanceFields: Field[] = [
+  {
+    key: "display_mode",
+    label: "Isak · Tema inicial",
+    type: "select",
+    options: ["dark", "light"],
+    optionLabels: { dark: "Oscuro", light: "Claro" },
+  },
+  {
+    key: "sidebar_image",
+    label: "Tarjeta lateral · Fotografía",
+    type: "image",
+  },
+  { key: "sidebar_image_alt", label: "Descripción de la fotografía" },
+  { key: "sidebar_badge", label: "Tarjeta lateral · Etiqueta vertical" },
+  { key: "sidebar_eyebrow", label: "Tarjeta lateral · Antetítulo" },
+  {
+    key: "sidebar_description",
+    label: "Tarjeta lateral · Descripción",
+    type: "textarea",
+  },
+  { key: "sidebar_cta_label", label: "Tarjeta lateral · Botón principal" },
+  {
+    key: "sidebar_cta_url",
+    label: "Tarjeta lateral · Enlace principal",
+    type: "url",
+  },
+  { key: "sidebar_secondary_label", label: "Tarjeta lateral · Segundo enlace" },
+  {
+    key: "sidebar_secondary_url",
+    label: "Tarjeta lateral · Destino secundario",
+    type: "url",
+  },
   ...["primary", "secondary", "background", "light", "accent"].map(
     (key, i) => ({
       key,
@@ -18,13 +50,27 @@ const appearanceFields: Field[] = [
     key: "heading_font",
     label: "Tipografía de títulos",
     type: "select",
-    options: ["Arial", "Georgia", "Verdana", "Trebuchet MS"],
+    options: [
+      "Apfel Grotezk",
+      "Inter",
+      "Arial",
+      "Georgia",
+      "Verdana",
+      "Trebuchet MS",
+    ],
   },
   {
     key: "body_font",
     label: "Tipografía de texto",
     type: "select",
-    options: ["Arial", "Georgia", "Verdana", "Trebuchet MS"],
+    options: [
+      "Apfel Grotezk",
+      "Inter",
+      "Arial",
+      "Georgia",
+      "Verdana",
+      "Trebuchet MS",
+    ],
   },
   { key: "base_size", label: "Tamaño base (16–24 px)", type: "number" },
   { key: "radius", label: "Radio de bordes (0–40 px)", type: "number" },

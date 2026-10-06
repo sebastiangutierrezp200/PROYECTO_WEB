@@ -69,6 +69,16 @@ export type PageData = RecordData & {
   sections: Block[];
 };
 export type Theme = {
+  display_mode: "dark" | "light";
+  sidebar_image: string;
+  sidebar_image_alt: string;
+  sidebar_badge: string;
+  sidebar_eyebrow: string;
+  sidebar_description: string;
+  sidebar_cta_label: string;
+  sidebar_cta_url: string;
+  sidebar_secondary_label: string;
+  sidebar_secondary_url: string;
   primary: string;
   secondary: string;
   background: string;

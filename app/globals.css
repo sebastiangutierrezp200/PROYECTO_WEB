@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./isak.css";
 .builder-help {
   font-size: 13px;
   color: #687991;

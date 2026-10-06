@@ -10,6 +10,7 @@ test.beforeAll(async () => {
     entryPoints: ["tests/fixtures/block-editor.tsx"],
     bundle: true,
     conditions: ["style"],
+    external: ["/template/*"],
     write: false,
     outdir: "test-results/editor-bundle",
     entryNames: "fixture",
