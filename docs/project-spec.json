@@ -1,0 +1,1290 @@
+{
+  "project": {
+    "id": "LEYMAR-WEB-001",
+    "name": "LEYMAR Official",
+    "brand": "LEYMAR",
+    "slogan": "LA PSICÓLOGA DE LA SALSA",
+    "type": "Artist Website + Custom CMS",
+    "language": "es",
+    "objective": "Construir desde cero una web oficial premium, experimental, moderna, inmersiva y completamente editable para la artista LEYMAR. Debe funcionar como un CMS tipo WordPress pero construido de forma nativa con Next.js, permitiendo que una persona no técnica pueda administrar absolutamente todo el contenido desde /admin sin editar código.",
+    "reference": {
+      "url": "https://tfisak.vercel.app/bg-video",
+      "instruction": "Usar únicamente como referencia conceptual de calidad visual, composición, animaciones, navegación y experiencia. No copiar código, textos, diseño exacto ni assets.",
+      "adaptation": "Transformar el concepto de portfolio creativo en una experiencia musical premium para cantante, compositora y artista."
+    }
+  },
+
+  "codex_behavior": {
+    "mode": "autonomous",
+    "instruction": "Ejecuta el proyecto completo de principio a fin. No te limites a generar ejemplos o pseudocódigo.",
+    "rules": [
+      "Analiza primero el repositorio existente si existe.",
+      "No elimines código funcional sin necesidad.",
+      "Crea commits lógicos si Git está disponible.",
+      "Usa TypeScript estricto.",
+      "No uses datos sensibles hardcodeados.",
+      "Usa variables de entorno.",
+      "Crea migraciones reproducibles.",
+      "Implementa todas las pantallas indicadas.",
+      "No dejes botones falsos.",
+      "No dejes formularios sin implementar.",
+      "No uses lorem ipsum en la versión final.",
+      "No inventes biografía, discografía, fechas de conciertos o enlaces reales de LEYMAR.",
+      "Cuando falte contenido real utiliza contenido de demostración claramente identificado como editable.",
+      "Todo contenido visible debe poder modificarse desde /admin cuando tenga sentido.",
+      "Prioriza componentes reutilizables.",
+      "Mantén frontend público y CMS desacoplados.",
+      "Antes de finalizar ejecuta lint, typecheck y build.",
+      "Corrige todos los errores encontrados.",
+      "Genera README completo.",
+      "Genera .env.example.",
+      "Documenta configuración de Supabase.",
+      "El proyecto debe quedar listo para desplegar en Vercel."
+    ]
+  },
+
+  "technology": {
+    "frontend": "Next.js App Router",
+    "language": "TypeScript",
+    "react": "latest stable compatible with Next.js",
+    "database": "Supabase PostgreSQL",
+    "authentication": "Supabase Auth",
+    "storage": "Supabase Storage",
+    "styling": "Tailwind CSS",
+    "ui": "shadcn/ui",
+    "animations": "Framer Motion",
+    "smooth_scroll": "Lenis or equivalent lightweight solution",
+    "forms": "React Hook Form + Zod",
+    "validation": "Zod",
+    "icons": "Lucide React",
+    "rich_text_editor": "Tiptap",
+    "drag_and_drop": "dnd-kit",
+    "charts": "Recharts",
+    "deployment": "Vercel",
+    "image_component": "next/image",
+    "database_client": "@supabase/supabase-js",
+    "supabase_ssr": "@supabase/ssr"
+  },
+
+  "architecture": {
+    "principles": [
+      "Server Components por defecto",
+      "Client Components únicamente cuando exista interacción de navegador",
+      "Separación entre dominio, UI, data-access y CMS",
+      "Componentes modulares",
+      "No realizar consultas innecesarias desde el cliente",
+      "SEO server-rendered",
+      "Optimización de imágenes",
+      "Carga progresiva de videos",
+      "Mobile first",
+      "Accesibilidad WCAG",
+      "RLS activo",
+      "Editor por bloques"
+    ],
+    "folders": [
+      "app/(public)",
+      "app/admin",
+      "app/api",
+      "components/ui",
+      "components/site",
+      "components/sections",
+      "components/admin",
+      "components/editor",
+      "lib/supabase",
+      "lib/queries",
+      "lib/actions",
+      "lib/validators",
+      "lib/seo",
+      "lib/utils",
+      "types",
+      "supabase/migrations",
+      "public"
+    ]
+  },
+
+  "brand": {
+    "artist": "LEYMAR",
+    "profession": [
+      "Cantante",
+      "Compositora"
+    ],
+    "genres": [
+      "Salsa",
+      "Pop",
+      "Ritmos colombianos"
+    ],
+    "positioning": "Artista contemporánea con identidad premium, humana, poderosa, elegante y cercana.",
+    "slogan": "LA PSICÓLOGA DE LA SALSA",
+    "visual_attributes": [
+      "musical",
+      "elegante",
+      "auténtica",
+      "emocional",
+      "femenina",
+      "premium",
+      "contemporánea",
+      "colombiana"
+    ],
+    "colors": {
+      "primary": {
+        "name": "Azul profundo",
+        "hex": "#071A3D"
+      },
+      "secondary": {
+        "name": "Amarillo vibrante",
+        "hex": "#FFD21F"
+      },
+      "background": {
+        "name": "Azul noche",
+        "hex": "#030A18"
+      },
+      "light": {
+        "name": "Blanco",
+        "hex": "#FFFFFF"
+      },
+      "accent": {
+        "name": "Azul eléctrico",
+        "hex": "#3178FF"
+      }
+    },
+    "theme_requirement": "Todos los colores, fuentes, radios, espaciados globales, logo, favicon y estilos principales deben poder cambiarse desde Apariencia en /admin."
+  },
+
+  "experience": {
+    "direction": "Crear una experiencia cinematográfica e inmersiva que se sienta como la página oficial de una artista internacional.",
+    "hero": {
+      "type": "fullscreen",
+      "background_options": [
+        "video",
+        "image",
+        "gradient",
+        "solid"
+      ],
+      "editable": true,
+      "elements": [
+        "video o imagen",
+        "overlay",
+        "logo LEYMAR",
+        "headline",
+        "subheadline",
+        "CTA principal",
+        "CTA secundario",
+        "redes sociales",
+        "indicador scroll",
+        "control de audio opcional"
+      ]
+    },
+    "effects": [
+      "reveal al hacer scroll",
+      "parallax moderado",
+      "mask transitions",
+      "marquee musical",
+      "texto cinético",
+      "hover cinematográfico",
+      "blur transitions",
+      "scale de imágenes",
+      "page transitions",
+      "microinteracciones",
+      "cursor especial únicamente en escritorio si no perjudica UX"
+    ],
+    "rules": [
+      "Las animaciones deben sentirse elegantes y no excesivas.",
+      "Respetar prefers-reduced-motion.",
+      "Evitar efectos que disminuyan legibilidad.",
+      "No reproducir audio automáticamente.",
+      "Video hero puede reproducirse muted."
+    ]
+  },
+
+  "public_navigation": [
+    {
+      "label": "Inicio",
+      "path": "/"
+    },
+    {
+      "label": "Leymar",
+      "path": "/leymar"
+    },
+    {
+      "label": "Música",
+      "path": "/musica"
+    },
+    {
+      "label": "Videos",
+      "path": "/videos"
+    },
+    {
+      "label": "Conciertos",
+      "path": "/conciertos"
+    },
+    {
+      "label": "Galería",
+      "path": "/galeria"
+    },
+    {
+      "label": "Prensa",
+      "path": "/prensa"
+    },
+    {
+      "label": "Contacto",
+      "path": "/contacto"
+    }
+  ],
+
+  "homepage": {
+    "editable_order": true,
+    "sections": [
+      {
+        "type": "hero_video",
+        "required": true
+      },
+      {
+        "type": "announcement_bar",
+        "required": false
+      },
+      {
+        "type": "latest_release",
+        "required": false
+      },
+      {
+        "type": "artist_intro",
+        "required": true
+      },
+      {
+        "type": "music_marquee",
+        "required": false
+      },
+      {
+        "type": "featured_music",
+        "required": true
+      },
+      {
+        "type": "featured_video",
+        "required": false
+      },
+      {
+        "type": "upcoming_events",
+        "required": true
+      },
+      {
+        "type": "visual_manifesto",
+        "required": false
+      },
+      {
+        "type": "gallery_masonry",
+        "required": false
+      },
+      {
+        "type": "press_highlights",
+        "required": false
+      },
+      {
+        "type": "social_wall",
+        "required": false
+      },
+      {
+        "type": "newsletter",
+        "required": false
+      },
+      {
+        "type": "contact_cta",
+        "required": true
+      }
+    ]
+  },
+
+  "cms": {
+    "concept": "CMS visual propio inspirado funcionalmente en WordPress, pero construido con Next.js.",
+    "admin_base_path": "/admin",
+    "authentication_required": true,
+    "features": [
+      "Dashboard",
+      "Editor visual por bloques",
+      "Drag and drop",
+      "Páginas",
+      "Secciones",
+      "Biblioteca multimedia",
+      "Música",
+      "Álbumes",
+      "Singles",
+      "Videos",
+      "Conciertos",
+      "Galerías",
+      "Prensa",
+      "Testimonios",
+      "Newsletter",
+      "Mensajes de contacto",
+      "Menús",
+      "Redes sociales",
+      "SEO",
+      "Apariencia",
+      "Usuarios",
+      "Configuración",
+      "Borradores",
+      "Publicar",
+      "Despublicar",
+      "Duplicar",
+      "Historial de revisiones",
+      "Previsualización",
+      "Programación de publicación"
+    ]
+  },
+
+  "admin_sidebar": [
+    "Dashboard",
+    "Sitio",
+    "Páginas",
+    "Inicio",
+    "Música",
+    "Videos",
+    "Conciertos",
+    "Galerías",
+    "Prensa",
+    "Media",
+    "Mensajes",
+    "Newsletter",
+    "Menús",
+    "SEO",
+    "Apariencia",
+    "Usuarios",
+    "Configuración"
+  ],
+
+  "page_builder": {
+    "required": true,
+    "description": "Editor visual mediante bloques reutilizables. El administrador podrá añadir, borrar, duplicar, activar, desactivar y ordenar secciones.",
+    "controls": [
+      "drag and drop",
+      "duplicar bloque",
+      "ocultar bloque",
+      "eliminar bloque",
+      "editar bloque",
+      "cambiar fondo",
+      "cambiar color",
+      "cambiar alineación",
+      "cambiar padding",
+      "cambiar layout",
+      "programar visibilidad",
+      "vista desktop",
+      "vista tablet",
+      "vista móvil"
+    ],
+    "block_types": [
+      "hero_video",
+      "hero_image",
+      "heading",
+      "rich_text",
+      "image",
+      "video",
+      "image_text",
+      "gallery",
+      "masonry_gallery",
+      "music_release",
+      "music_grid",
+      "spotify_embed",
+      "youtube_embed",
+      "apple_music_embed",
+      "events",
+      "event_featured",
+      "quote",
+      "press_grid",
+      "logo_cloud",
+      "marquee",
+      "stats",
+      "social_links",
+      "newsletter",
+      "contact",
+      "cta",
+      "spacer",
+      "divider",
+      "custom_html"
+    ]
+  },
+
+  "content_statuses": [
+    "draft",
+    "scheduled",
+    "published",
+    "archived"
+  ],
+
+  "roles": {
+    "super_admin": {
+      "permissions": "*"
+    },
+    "admin": {
+      "permissions": [
+        "content.*",
+        "media.*",
+        "appearance.*",
+        "seo.*",
+        "messages.read",
+        "newsletter.*"
+      ]
+    },
+    "editor": {
+      "permissions": [
+        "content.read",
+        "content.create",
+        "content.update",
+        "media.read",
+        "media.create"
+      ]
+    }
+  },
+
+  "database": {
+    "provider": "Supabase",
+    "enable_rls": true,
+    "tables": {
+      "profiles": [
+        "id uuid pk references auth.users",
+        "display_name text",
+        "avatar_url text",
+        "role text",
+        "created_at timestamptz",
+        "updated_at timestamptz"
+      ],
+      "site_settings": [
+        "id uuid pk",
+        "key text unique",
+        "value jsonb",
+        "updated_at timestamptz"
+      ],
+      "theme_settings": [
+        "id uuid pk",
+        "name text",
+        "tokens jsonb",
+        "is_active boolean",
+        "updated_at timestamptz"
+      ],
+      "pages": [
+        "id uuid pk",
+        "title text",
+        "slug text unique",
+        "excerpt text",
+        "status text",
+        "template text",
+        "seo_title text",
+        "seo_description text",
+        "og_image text",
+        "published_at timestamptz",
+        "scheduled_at timestamptz",
+        "created_by uuid",
+        "created_at timestamptz",
+        "updated_at timestamptz"
+      ],
+      "page_sections": [
+        "id uuid pk",
+        "page_id uuid fk pages",
+        "type text",
+        "position integer",
+        "enabled boolean",
+        "content jsonb",
+        "styles jsonb",
+        "created_at timestamptz",
+        "updated_at timestamptz"
+      ],
+      "page_revisions": [
+        "id uuid pk",
+        "page_id uuid",
+        "snapshot jsonb",
+        "created_by uuid",
+        "created_at timestamptz"
+      ],
+      "media": [
+        "id uuid pk",
+        "file_name text",
+        "original_name text",
+        "mime_type text",
+        "url text",
+        "storage_path text",
+        "alt_text text",
+        "title text",
+        "caption text",
+        "width integer",
+        "height integer",
+        "file_size bigint",
+        "created_by uuid",
+        "created_at timestamptz"
+      ],
+      "releases": [
+        "id uuid pk",
+        "title text",
+        "slug text unique",
+        "release_type text",
+        "description text",
+        "cover_url text",
+        "release_date date",
+        "spotify_url text",
+        "apple_music_url text",
+        "youtube_url text",
+        "deezer_url text",
+        "external_url text",
+        "featured boolean",
+        "status text",
+        "created_at timestamptz",
+        "updated_at timestamptz"
+      ],
+      "tracks": [
+        "id uuid pk",
+        "release_id uuid",
+        "title text",
+        "track_number integer",
+        "duration text",
+        "audio_preview_url text",
+        "lyrics text",
+        "credits jsonb",
+        "created_at timestamptz"
+      ],
+      "videos": [
+        "id uuid pk",
+        "title text",
+        "slug text unique",
+        "description text",
+        "platform text",
+        "video_url text",
+        "embed_url text",
+        "thumbnail_url text",
+        "featured boolean",
+        "published_at timestamptz",
+        "status text"
+      ],
+      "events": [
+        "id uuid pk",
+        "title text",
+        "slug text unique",
+        "description text",
+        "venue text",
+        "city text",
+        "country text",
+        "address text",
+        "latitude numeric",
+        "longitude numeric",
+        "start_at timestamptz",
+        "end_at timestamptz",
+        "poster_url text",
+        "ticket_url text",
+        "ticket_label text",
+        "sold_out boolean",
+        "featured boolean",
+        "status text",
+        "created_at timestamptz",
+        "updated_at timestamptz"
+      ],
+      "galleries": [
+        "id uuid pk",
+        "title text",
+        "slug text unique",
+        "description text",
+        "cover_url text",
+        "event_date date",
+        "status text",
+        "created_at timestamptz"
+      ],
+      "gallery_items": [
+        "id uuid pk",
+        "gallery_id uuid",
+        "media_id uuid",
+        "position integer",
+        "caption text"
+      ],
+      "press_items": [
+        "id uuid pk",
+        "title text",
+        "publication text",
+        "excerpt text",
+        "url text",
+        "image_url text",
+        "publication_date date",
+        "featured boolean",
+        "status text"
+      ],
+      "social_links": [
+        "id uuid pk",
+        "platform text",
+        "label text",
+        "url text",
+        "icon text",
+        "position integer",
+        "enabled boolean"
+      ],
+      "navigation_menus": [
+        "id uuid pk",
+        "name text",
+        "location text",
+        "created_at timestamptz"
+      ],
+      "navigation_items": [
+        "id uuid pk",
+        "menu_id uuid",
+        "parent_id uuid",
+        "label text",
+        "url text",
+        "target text",
+        "position integer",
+        "enabled boolean"
+      ],
+      "contact_messages": [
+        "id uuid pk",
+        "name text",
+        "email text",
+        "phone text",
+        "subject text",
+        "message text",
+        "status text",
+        "created_at timestamptz"
+      ],
+      "newsletter_subscribers": [
+        "id uuid pk",
+        "email text unique",
+        "name text",
+        "status text",
+        "source text",
+        "created_at timestamptz"
+      ],
+      "redirects": [
+        "id uuid pk",
+        "source_path text unique",
+        "destination_path text",
+        "status_code integer",
+        "enabled boolean"
+      ],
+      "activity_logs": [
+        "id uuid pk",
+        "user_id uuid",
+        "action text",
+        "entity_type text",
+        "entity_id uuid",
+        "metadata jsonb",
+        "created_at timestamptz"
+      ]
+    }
+  },
+
+  "storage": {
+    "provider": "Supabase Storage",
+    "buckets": [
+      {
+        "name": "images",
+        "public": true
+      },
+      {
+        "name": "videos",
+        "public": true
+      },
+      {
+        "name": "audio",
+        "public": true
+      },
+      {
+        "name": "documents",
+        "public": true
+      }
+    ],
+    "admin_features": [
+      "upload",
+      "drag_and_drop",
+      "multiple_upload",
+      "delete",
+      "rename metadata",
+      "copy URL",
+      "alt text",
+      "preview",
+      "filter",
+      "search",
+      "grid/list view"
+    ]
+  },
+
+  "admin_dashboard": {
+    "widgets": [
+      "Visitas del sitio",
+      "Próximos conciertos",
+      "Últimos mensajes",
+      "Suscriptores newsletter",
+      "Contenido publicado",
+      "Contenido en borrador",
+      "Archivos recientes",
+      "Acciones rápidas"
+    ],
+    "quick_actions": [
+      "Nuevo concierto",
+      "Nueva canción",
+      "Subir fotografías",
+      "Editar inicio",
+      "Nuevo video",
+      "Nueva noticia"
+    ]
+  },
+
+  "music": {
+    "features": [
+      "discografía",
+      "singles",
+      "EP",
+      "álbumes",
+      "portadas",
+      "tracklist",
+      "créditos",
+      "letras opcionales",
+      "embeds",
+      "links a plataformas",
+      "release destacado",
+      "orden manual"
+    ],
+    "platforms": [
+      "Spotify",
+      "Apple Music",
+      "YouTube",
+      "Deezer",
+      "Amazon Music"
+    ]
+  },
+
+  "events": {
+    "public": {
+      "views": [
+        "próximos eventos",
+        "eventos anteriores",
+        "detalle del evento"
+      ],
+      "fields": [
+        "fecha",
+        "ciudad",
+        "país",
+        "venue",
+        "afiche",
+        "descripción",
+        "botón entradas",
+        "sold out"
+      ]
+    },
+    "admin": {
+      "features": [
+        "crear",
+        "editar",
+        "duplicar",
+        "publicar",
+        "archivar",
+        "destacar",
+        "sold out"
+      ]
+    }
+  },
+
+  "media_library": {
+    "wordpress_style": true,
+    "features": [
+      "grid",
+      "list",
+      "search",
+      "filter by type",
+      "preview",
+      "metadata",
+      "alt text",
+      "copy URL",
+      "delete",
+      "replace"
+    ]
+  },
+
+  "appearance_editor": {
+    "editable": [
+      "logo principal",
+      "logo alternativo",
+      "favicon",
+      "colores",
+      "tipografía títulos",
+      "tipografía cuerpo",
+      "tamaño base",
+      "botones",
+      "bordes",
+      "radios",
+      "header",
+      "footer",
+      "cursor",
+      "loader",
+      "animaciones",
+      "video hero",
+      "background",
+      "overlays"
+    ],
+    "instant_preview": true
+  },
+
+  "seo": {
+    "requirements": [
+      "Metadata API de Next.js",
+      "SEO individual por página",
+      "SEO individual por release",
+      "SEO individual por evento",
+      "Open Graph",
+      "Twitter cards",
+      "canonical URLs",
+      "sitemap.xml",
+      "robots.txt",
+      "schema.org",
+      "Artist/MusicGroup schema",
+      "MusicAlbum schema",
+      "MusicRecording schema",
+      "Event schema",
+      "Breadcrumb schema"
+    ],
+    "admin_editor": true
+  },
+
+  "contact": {
+    "fields": [
+      "nombre",
+      "email",
+      "teléfono",
+      "asunto",
+      "mensaje"
+    ],
+    "requirements": [
+      "validación Zod",
+      "anti-spam honeypot",
+      "rate limiting",
+      "guardar en base de datos",
+      "panel inbox administrativo",
+      "marcar leído",
+      "archivar"
+    ]
+  },
+
+  "responsive": {
+    "required": true,
+    "breakpoints": [
+      "mobile",
+      "tablet",
+      "desktop",
+      "large desktop"
+    ],
+    "requirements": [
+      "hero optimizado móvil",
+      "menú móvil premium",
+      "video alternativo móvil",
+      "tipografía fluida",
+      "imágenes responsive",
+      "touch targets correctos"
+    ]
+  },
+
+  "performance": {
+    "objectives": {
+      "lighthouse_performance": "90+ cuando sea razonablemente posible",
+      "lighthouse_accessibility": "95+",
+      "lighthouse_seo": "95+",
+      "lighthouse_best_practices": "95+"
+    },
+    "requirements": [
+      "lazy loading",
+      "next/image",
+      "dynamic imports donde convenga",
+      "evitar JS innecesario",
+      "video poster",
+      "responsive video sources si se implementan",
+      "preload solo de recursos críticos",
+      "font optimization",
+      "cache apropiado"
+    ]
+  },
+
+  "security": {
+    "requirements": [
+      "RLS en tablas privadas",
+      "admin protegido server-side",
+      "no confiar únicamente en validación client-side",
+      "validar permisos en Server Actions",
+      "service role solo server-side",
+      "no exponer claves privadas",
+      "sanitizar rich text",
+      "validar MIME y tamaño de uploads",
+      "rate limiting formularios",
+      "audit log para acciones administrativas importantes"
+    ]
+  },
+
+  "supabase_rls": {
+    "public_read": [
+      "pages published",
+      "page_sections belonging to published pages",
+      "published releases",
+      "published videos",
+      "published events",
+      "published galleries",
+      "published press_items",
+      "enabled social_links",
+      "public site settings"
+    ],
+    "admin_write": "Usuarios autenticados con rol permitido.",
+    "private": [
+      "profiles",
+      "contact_messages",
+      "newsletter_subscribers",
+      "activity_logs"
+    ]
+  },
+
+  "admin_routes": [
+    "/admin",
+    "/admin/login",
+    "/admin/pages",
+    "/admin/pages/new",
+    "/admin/pages/[id]",
+    "/admin/home",
+    "/admin/music",
+    "/admin/music/new",
+    "/admin/music/[id]",
+    "/admin/videos",
+    "/admin/events",
+    "/admin/events/new",
+    "/admin/events/[id]",
+    "/admin/galleries",
+    "/admin/press",
+    "/admin/media",
+    "/admin/messages",
+    "/admin/newsletter",
+    "/admin/navigation",
+    "/admin/seo",
+    "/admin/appearance",
+    "/admin/users",
+    "/admin/settings"
+  ],
+
+  "public_routes": [
+    "/",
+    "/leymar",
+    "/musica",
+    "/musica/[slug]",
+    "/videos",
+    "/conciertos",
+    "/conciertos/[slug]",
+    "/galeria",
+    "/galeria/[slug]",
+    "/prensa",
+    "/contacto"
+  ],
+
+  "special_features": {
+    "site_preview": {
+      "required": true,
+      "description": "Permitir visualizar cambios no publicados desde el administrador."
+    },
+    "revisions": {
+      "required": true,
+      "description": "Guardar snapshots cuando una página se actualice."
+    },
+    "autosave": {
+      "required": true,
+      "interval_seconds": 30
+    },
+    "drafts": true,
+    "scheduled_publication": true,
+    "duplicate_content": true,
+    "section_reordering": true
+  },
+
+  "visual_components": {
+    "header": {
+      "transparent_over_hero": true,
+      "sticky_after_scroll": true,
+      "editable_menu": true
+    },
+    "mobile_menu": {
+      "type": "fullscreen overlay",
+      "animated": true
+    },
+    "loader": {
+      "enabled": true,
+      "editable": true,
+      "concept": "LEYMAR"
+    },
+    "footer": {
+      "editable": true,
+      "contents": [
+        "logo",
+        "slogan",
+        "menu",
+        "social links",
+        "newsletter",
+        "copyright"
+      ]
+    }
+  },
+
+  "innovative_sections": [
+    {
+      "name": "Leymar Experience",
+      "description": "Hero fullscreen con video cinematográfico y tipografía gigante."
+    },
+    {
+      "name": "Now Playing",
+      "description": "Release actual en formato tarjeta musical premium."
+    },
+    {
+      "name": "Lyrics Experience",
+      "description": "Fragmentos autorizados o escritos por la artista animados sobre fondos audiovisuales."
+    },
+    {
+      "name": "Tour",
+      "description": "Listado minimalista de conciertos con ciudad, venue y tickets."
+    },
+    {
+      "name": "Leymar Stories",
+      "description": "Galería editorial vertical estilo revista."
+    },
+    {
+      "name": "Press Wall",
+      "description": "Cobertura de prensa, entrevistas y reconocimientos."
+    },
+    {
+      "name": "Social Universe",
+      "description": "Enlaces visuales a las plataformas oficiales de la artista."
+    }
+  ],
+
+  "seed_data": {
+    "rule": "Crear registros demo para permitir visualizar la aplicación, pero marcarlos claramente como contenido de demostración.",
+    "site": {
+      "name": "LEYMAR",
+      "tagline": "LA PSICÓLOGA DE LA SALSA"
+    },
+    "pages": [
+      "Inicio",
+      "Leymar",
+      "Música",
+      "Videos",
+      "Conciertos",
+      "Galería",
+      "Prensa",
+      "Contacto"
+    ]
+  },
+
+  "environment_variables": [
+    "NEXT_PUBLIC_SITE_URL",
+    "NEXT_PUBLIC_SUPABASE_URL",
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY"
+  ],
+
+  "implementation_phases": [
+    {
+      "id": "LEY-001",
+      "name": "Bootstrap",
+      "tasks": [
+        "Inicializar Next.js + TypeScript",
+        "Tailwind",
+        "shadcn/ui",
+        "estructura del proyecto",
+        "variables de entorno"
+      ]
+    },
+    {
+      "id": "LEY-002",
+      "name": "Supabase",
+      "tasks": [
+        "Configurar clientes browser/server",
+        "Auth",
+        "migraciones",
+        "Storage",
+        "RLS",
+        "seed"
+      ]
+    },
+    {
+      "id": "LEY-003",
+      "name": "Admin Authentication",
+      "tasks": [
+        "Login",
+        "logout",
+        "protección de rutas",
+        "roles",
+        "perfil"
+      ]
+    },
+    {
+      "id": "LEY-004",
+      "name": "CMS Core",
+      "tasks": [
+        "dashboard",
+        "páginas",
+        "estados",
+        "revisiones",
+        "preview"
+      ]
+    },
+    {
+      "id": "LEY-005",
+      "name": "Visual Page Builder",
+      "tasks": [
+        "bloques",
+        "drag and drop",
+        "configuración",
+        "orden",
+        "preview responsive"
+      ]
+    },
+    {
+      "id": "LEY-006",
+      "name": "Media Library",
+      "tasks": [
+        "uploads",
+        "Supabase Storage",
+        "media picker",
+        "metadata",
+        "búsqueda"
+      ]
+    },
+    {
+      "id": "LEY-007",
+      "name": "Music Module",
+      "tasks": [
+        "releases",
+        "tracks",
+        "plataformas",
+        "frontend música"
+      ]
+    },
+    {
+      "id": "LEY-008",
+      "name": "Events Module",
+      "tasks": [
+        "eventos",
+        "tickets",
+        "sold out",
+        "frontend conciertos"
+      ]
+    },
+    {
+      "id": "LEY-009",
+      "name": "Gallery + Video + Press",
+      "tasks": [
+        "galerías",
+        "videos",
+        "prensa",
+        "frontends"
+      ]
+    },
+    {
+      "id": "LEY-010",
+      "name": "LEYMAR Public Experience",
+      "tasks": [
+        "hero",
+        "home",
+        "header",
+        "footer",
+        "animaciones",
+        "responsive"
+      ]
+    },
+    {
+      "id": "LEY-011",
+      "name": "Appearance Editor",
+      "tasks": [
+        "colores",
+        "fuentes",
+        "logos",
+        "animaciones",
+        "global theme"
+      ]
+    },
+    {
+      "id": "LEY-012",
+      "name": "SEO",
+      "tasks": [
+        "metadata",
+        "sitemap",
+        "robots",
+        "structured data",
+        "Open Graph"
+      ]
+    },
+    {
+      "id": "LEY-013",
+      "name": "Security + Performance",
+      "tasks": [
+        "auditoría RLS",
+        "validaciones",
+        "uploads",
+        "optimización",
+        "accesibilidad"
+      ]
+    },
+    {
+      "id": "LEY-014",
+      "name": "QA",
+      "tasks": [
+        "lint",
+        "typecheck",
+        "build",
+        "responsive QA",
+        "links",
+        "formularios",
+        "CMS"
+      ]
+    },
+    {
+      "id": "LEY-015",
+      "name": "Production",
+      "tasks": [
+        "README",
+        ".env.example",
+        "deployment Vercel",
+        "checklist final"
+      ]
+    }
+  ],
+
+  "testing": {
+    "mandatory": [
+      "npm run lint",
+      "npm run typecheck",
+      "npm run build"
+    ],
+    "test_flows": [
+      "admin login",
+      "crear página",
+      "editar página",
+      "drag and drop de sección",
+      "subir imagen",
+      "crear release",
+      "crear concierto",
+      "publicar contenido",
+      "preview",
+      "editar apariencia",
+      "enviar contacto",
+      "mobile navigation"
+    ]
+  },
+
+  "definition_of_done": [
+    "Existe una web pública completamente funcional.",
+    "Existe /admin funcional y protegido.",
+    "El administrador puede cambiar textos sin código.",
+    "El administrador puede cambiar imágenes sin código.",
+    "El administrador puede cambiar videos sin código.",
+    "El administrador puede crear páginas.",
+    "El administrador puede crear y ordenar secciones.",
+    "El administrador puede cambiar colores.",
+    "El administrador puede cambiar logos.",
+    "El administrador puede administrar música.",
+    "El administrador puede administrar conciertos.",
+    "El administrador puede administrar videos.",
+    "El administrador puede administrar galerías.",
+    "El administrador puede administrar prensa.",
+    "El administrador puede gestionar SEO.",
+    "Existe biblioteca multimedia.",
+    "Existen borradores.",
+    "Existe preview antes de publicar.",
+    "Existen revisiones.",
+    "Supabase RLS está configurado.",
+    "El proyecto compila sin errores.",
+    "La aplicación es responsive.",
+    "Está preparada para producción en Vercel."
+  ],
+
+  "final_instruction_to_codex": "Comienza por LEY-001 y continúa automáticamente en orden hasta LEY-015. Después de cada fase verifica lo construido antes de continuar. Mantén un archivo PROJECT_MEMORY.md con decisiones tomadas, estructura creada, migraciones aplicadas, tareas completadas, pendientes y próximos pasos para evitar repetir procesos o perder contexto. No detengas el desarrollo después de generar únicamente la UI. El objetivo final es entregar tanto el sitio público de LEYMAR como un CMS administrativo real, completamente funcional y editable."
+}
