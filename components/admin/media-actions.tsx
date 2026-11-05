@@ -157,8 +157,8 @@ export function MediaActions({
         </div>
       )}
 
-      {/* Official Website Publishing Panel (for images) */}
-      {isImage && (
+      {/* Official Website Publishing Panel (for images & videos) */}
+      {(isImage || isVideo) && (
         <div className="media-publishing-card">
           <div className="media-publishing-header">
             <div className="media-publishing-status">
@@ -169,13 +169,19 @@ export function MediaActions({
               >
                 <span className="dot-pulse"></span>
                 {inGallery
-                  ? "Publicada en la Galería Oficial"
-                  : "Guardada en Biblioteca (Sin publicar en la web)"}
+                  ? isVideo
+                    ? "Publicado en Videos Oficiales"
+                    : "Publicada en la Galería Oficial"
+                  : "Guardado en Biblioteca (Sin publicar en la web)"}
               </span>
               <p className="media-publishing-desc">
                 {inGallery
-                  ? "Esta fotografía está visible en vivo para los visitantes en la sección de Galería oficial."
-                  : "Publica esta foto para que aparezca inmediatamente en el álbum oficial de Leymar en su web."}
+                  ? isVideo
+                    ? "Este video está visible en vivo en la sección de Videos Oficiales de la web."
+                    : "Esta fotografía está visible en vivo para los visitantes en la sección de Galería oficial."
+                  : isVideo
+                    ? "Publica este video para que aparezca inmediatamente como una tarjeta en la sección de Videos Oficiales."
+                    : "Publica esta foto para que aparezca inmediatamente como una tarjeta en la Galería Oficial de Leymar."}
               </p>
             </div>
 
@@ -183,7 +189,7 @@ export function MediaActions({
               {inGallery ? (
                 <>
                   <Link
-                    href="/galeria"
+                    href={isVideo ? "/videos" : "/galeria"}
                     target="_blank"
                     className="btn-view-live"
                   >
@@ -196,7 +202,7 @@ export function MediaActions({
                     onClick={handleUnpublish}
                     className="btn-remove-gallery"
                   >
-                    Retirar de Galería
+                    {isVideo ? "Retirar de Videos" : "Retirar de Galería"}
                   </Button>
                 </>
               ) : (
@@ -207,7 +213,11 @@ export function MediaActions({
                 >
                   <Globe size={16} />
                   <span>
-                    {busy ? "Publicando…" : "Publicar en Galería Oficial"}
+                    {busy
+                      ? "Publicando…"
+                      : isVideo
+                        ? "Publicar en Videos Oficiales"
+                        : "Publicar en Galería Oficial"}
                   </span>
                 </Button>
               )}

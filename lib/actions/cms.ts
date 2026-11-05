@@ -135,8 +135,40 @@ async function publishMediaToGalleryInternal(
     .eq("id", mediaId)
     .single();
   if (mediaErr || !media) throw new Error("Archivo multimedia no encontrado.");
+  if (media.mime_type?.startsWith("video/")) {
+    const { data: existingVid } = await db
+      .from("videos")
+      .select("*")
+      .eq("video_url", media.url)
+      .maybeSingle();
+
+    const vidTitle = str(media.title || media.original_name || "Video Oficial");
+    const vidSlug =
+      existingVid?.slug || `${slugify(vidTitle)}-${str(media.id).slice(0, 6)}`;
+    const vidDesc = options?.caption || str(media.caption || "");
+
+    const { data: vidId, error: vidErr } = await db.rpc("cms_write", {
+      p_table: "videos",
+      p_mode: "publish",
+      p_data: {
+        ...(existingVid?.id ? { id: existingVid.id } : {}),
+        title: vidTitle,
+        slug: vidSlug,
+        description: vidDesc,
+        platform: "file",
+        video_url: media.url,
+        featured: existingVid?.featured ?? false,
+      },
+    });
+    if (vidErr) throw new Error(vidErr.message);
+    revalidatePath("/videos");
+    return { id: vidId, slug: vidSlug, title: vidTitle };
+  }
+
   if (!media.mime_type?.startsWith("image/")) {
-    throw new Error("Solo las fotografías o imágenes pueden publicarse en la galería oficial.");
+    throw new Error(
+      "Solo las fotografías, imágenes o videos pueden publicarse directamente en la web."
+    );
   }
 
   let targetGallery: any = null;
@@ -237,6 +269,28 @@ async function unpublishMediaFromGalleryInternal(
   mediaId: string,
   galleryId?: string
 ) {
+  const { data: mediaRow } = await db
+    .from("media")
+    .select("url, mime_type")
+    .eq("id", mediaId)
+    .maybeSingle();
+
+  if (mediaRow?.mime_type?.startsWith("video/") && mediaRow.url) {
+    const { data: vids } = await db
+      .from("videos")
+      .select("id")
+      .eq("video_url", mediaRow.url);
+    for (const v of vids || []) {
+      await db.rpc("cms_write", {
+        p_table: "videos",
+        p_mode: "unpublish",
+        p_data: { id: v.id },
+      });
+    }
+    revalidatePath("/videos");
+    return;
+  }
+
   let query = db.from("gallery_items").select("id, gallery_id").eq("media_id", mediaId);
   if (galleryId) query = query.eq("gallery_id", galleryId);
   const { data: items } = await query;

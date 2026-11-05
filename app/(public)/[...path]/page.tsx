@@ -5,6 +5,7 @@ import Image from "next/image";
 import { getPublicData, getSettings, getTheme } from "@/lib/queries/public";
 import { SectionRenderer, Rich, DemoTag } from "@/components/sections/renderer";
 import { Embed } from "@/components/site/embed";
+import { GalleryShowcase } from "@/components/site/showcase";
 import { pageMetadata, jsonLd } from "@/lib/seo";
 import { str, safeUrl } from "@/lib/utils";
 import { configured } from "@/lib/supabase/server";
@@ -64,7 +65,6 @@ export default async function PublicPage({ params }: Props) {
     );
   const image = safeUrl(record.cover_url || record.poster_url);
   const tracks = (record.tracks || []) as RecordData[];
-  const items = (record.items || []) as RecordData[];
   const origin = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   return (
     <article className="detail-page site-section">
@@ -84,7 +84,7 @@ export default async function PublicPage({ params }: Props) {
       </Link>
       <DemoTag record={record} />
       <h1>{str(record.title)}</h1>
-      {image && (
+      {image && table !== "galleries" && (
         <div className="detail-image">
           <Image
             src={image}
@@ -217,22 +217,7 @@ export default async function PublicPage({ params }: Props) {
         </>
       )}
       {table === "galleries" && (
-        <div className="gallery-detail">
-          {items.map((item, i) => (
-            <figure key={i}>
-              {safeUrl(item.url) && (
-                <Image
-                  src={safeUrl(item.url)}
-                  alt={str(item.alt_text)}
-                  width={1200}
-                  height={1500}
-                  sizes="(max-width: 640px) 90vw, 45vw"
-                />
-              )}
-              <figcaption>{str(item.caption)}</figcaption>
-            </figure>
-          ))}
-        </div>
+        <GalleryShowcase galleries={[record]} singleAlbumMode />
       )}
       {jsonLd({
         "@context": "https://schema.org",

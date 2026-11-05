@@ -11,6 +11,7 @@ import { cleanHtml } from "@/lib/utils/sanitize";
 import { Hero } from "@/components/site/hero";
 import { Reveal } from "@/components/site/motion";
 import { Embed } from "@/components/site/embed";
+import { GalleryShowcase, VideoShowcase } from "@/components/site/showcase";
 import { ContactForm, NewsletterForm } from "@/components/site/forms";
 export function Rich({ html }: { html: unknown }) {
   return (
@@ -287,43 +288,14 @@ export function SectionRenderer({
               </div>
             ) : null;
           if (t === "video")
-            body =
-              c.collection === "true" ? (
-                <div className="card-grid">
-                  {(data.videos || []).map((v) => (
-                    <article key={str(v.id)}>
-                      <h3>{str(v.title)}</h3>
-                      <DemoTag record={v} />
-                      {safeUrl(v.embed_url || v.video_url) ? (
-                        v.platform === "file" ? (
-                          <video
-                            controls
-                            preload="metadata"
-                            poster={safeUrl(v.thumbnail_url) || undefined}
-                            src={safeUrl(v.video_url)}
-                          />
-                        ) : (
-                          <Embed
-                            url={str(v.embed_url || v.video_url)}
-                            title={str(v.title)}
-                          />
-                        )
-                      ) : (
-                        <Rich html={v.description} />
-                      )}
-                    </article>
-                  ))}
-                </div>
-              ) : safeUrl(c.video) ? (
-                <video
-                  controls
-                  preload="metadata"
-                  poster={safeUrl(c.image) || undefined}
-                  src={safeUrl(c.video)}
-                />
-              ) : c.body ? (
-                <Rich html={c.body} />
-              ) : null;
+            body = (
+              <VideoShowcase
+                videos={data.videos || []}
+                fallbackVideoUrl={c.video}
+                fallbackPosterUrl={c.image}
+                fallbackBody={c.body}
+              />
+            );
           if (
             ["spotify_embed", "youtube_embed", "apple_music_embed"].includes(t)
           )
@@ -343,77 +315,14 @@ export function SectionRenderer({
               />
             );
           if (t === "gallery" || t === "masonry_gallery")
-            body = !data.galleries?.length ? (
-              <p className="empty-state">
-                {str(settings.empty_gallery) ||
-                  "Las próximas imágenes aparecerán aquí."}
-              </p>
-            ) : (
-              <div className="galleries-container">
-                <div
-                  className={`card-grid ${t === "masonry_gallery" ? "masonry" : ""}`}
-                >
-                  {(data.galleries || []).map((g) => {
-                    const cover =
-                      g.cover_url ||
-                      ((g.items as any[])?.[0]?.url as string) ||
-                      "";
-                    const items = ((g.items as any[]) || []);
-                    return (
-                      <article key={str(g.id)} className="gallery-album-card">
-                        <Link href={`/galeria/${g.slug}`}>
-                          <Cover src={cover} alt={str(g.title)} />
-                          <div className="album-card-header">
-                            <h3>{str(g.title)}</h3>
-                            {items.length > 0 && (
-                              <span className="album-items-count">
-                                {items.length} {items.length === 1 ? "foto" : "fotos"}
-                              </span>
-                            )}
-                          </div>
-                        </Link>
-                        <DemoTag record={g} />
-                      </article>
-                    );
-                  })}
-                </div>
-
-                {/* Direct photo stream from published galleries */}
-                {(() => {
-                  const allPhotos = (data.galleries || []).flatMap((g) =>
-                    (((g.items as any[]) || []).map((item) => ({
-                      ...item,
-                      gallerySlug: g.slug,
-                    })))
-                  );
-                  if (allPhotos.length === 0) return null;
-                  return (
-                    <div className="gallery-live-stream">
-                      <div className="gallery-detail">
-                        {allPhotos.map((item, i) => (
-                          <figure key={i} className="gallery-stream-figure">
-                            {safeUrl(item.url) && (
-                              <Link href={`/galeria/${item.gallerySlug}`}>
-                                <Image
-                                  src={safeUrl(item.url)}
-                                  alt={str(item.alt_text || item.caption || "Fotografía de Leymar")}
-                                  width={1200}
-                                  height={1500}
-                                  sizes="(max-width: 640px) 90vw, 45vw"
-                                  className="gallery-stream-photo"
-                                />
-                              </Link>
-                            )}
-                            {item.caption && (
-                              <figcaption>{str(item.caption)}</figcaption>
-                            )}
-                          </figure>
-                        ))}
-                      </div>
-                    </div>
-                  );
-                })()}
-              </div>
+            body = (
+              <GalleryShowcase
+                galleries={data.galleries || []}
+                emptyText={
+                  str(settings.empty_gallery) ||
+                  "Las próximas imágenes aparecerán aquí."
+                }
+              />
             );
           if (t === "press_grid")
             body = (data.press_items || []).length ? (
