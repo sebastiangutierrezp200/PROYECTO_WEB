@@ -252,6 +252,7 @@ export function GalleryShowcase({
                     src={card.url}
                     alt={card.alt}
                     fill
+                    unoptimized
                     sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 32vw"
                     className="showcase-photo-img"
                   />
@@ -388,6 +389,7 @@ export function GalleryShowcase({
                 alt={activeLightboxCard.alt}
                 width={1400}
                 height={1600}
+                unoptimized
                 className="showcase-lightbox-img"
               />
             </div>
@@ -560,6 +562,7 @@ export function VideoShowcase({
                         src={thumbUrl}
                         alt={title}
                         fill
+                        unoptimized
                         sizes="(max-width: 768px) 92vw, 45vw"
                         className="showcase-video-poster-img"
                       />
@@ -587,6 +590,7 @@ export function VideoShowcase({
                         src={thumbUrl}
                         alt={title}
                         fill
+                        unoptimized
                         sizes="(max-width: 768px) 92vw, 45vw"
                         className="showcase-video-poster-img"
                       />

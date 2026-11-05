@@ -36,6 +36,7 @@ function Cover({ src, alt }: { src: unknown; alt: string }) {
           src={safeUrl(src)}
           alt={alt}
           fill
+          unoptimized
           sizes="(max-width: 640px) 90vw, 35vw"
         />
       ) : (
@@ -173,10 +174,16 @@ export function SectionRenderer({
             background: b.styles.background || undefined,
             color: b.styles.color || undefined,
             textAlign: b.styles.alignment,
-            paddingBlock:
+            paddingTop:
+              pageHeading && index === 0
+                ? "12px"
+                : b.styles.padding === undefined
+                  ? undefined
+                  : `${Math.min(b.styles.padding, 56)}px`,
+            paddingBottom:
               b.styles.padding === undefined
                 ? undefined
-                : `${b.styles.padding}px`,
+                : `${Math.min(b.styles.padding, 56)}px`,
           };
           if (t === "hero_video" || t === "hero_image")
             return (

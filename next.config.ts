@@ -7,16 +7,30 @@ const config: NextConfig = {
   images: {
     dangerouslyAllowLocalIP: localStorage,
     maximumRedirects: 0,
-    remotePatterns: supabase
-      ? [
-          {
-            protocol: localStorage ? "http" : "https",
-            hostname: new URL(supabase).hostname,
-            port: new URL(supabase).port,
-            pathname: "/storage/v1/object/public/**",
-          },
-        ]
-      : [],
+    remotePatterns: [
+      ...(supabase
+        ? [
+            {
+              protocol: (localStorage ? "http" : "https") as "http" | "https",
+              hostname: new URL(supabase).hostname,
+              port: new URL(supabase).port,
+              pathname: "/storage/v1/object/public/**",
+            },
+          ]
+        : []),
+      {
+        protocol: "https",
+        hostname: "i.ytimg.com",
+      },
+      {
+        protocol: "https",
+        hostname: "img.youtube.com",
+      },
+      {
+        protocol: "https",
+        hostname: "i.vimeocdn.com",
+      },
+    ],
   },
   async headers() {
     return [
