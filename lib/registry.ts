@@ -217,6 +217,7 @@ export const entities: Record<string, Entity> = {
     label: "Biblioteca multimedia",
     singular: "Archivo",
     category: "media",
+    publishing: true,
     fields: [
       f("title", "Título"),
       f("alt_text", "Texto alternativo"),

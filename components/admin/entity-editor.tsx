@@ -104,7 +104,13 @@ export function EntityEditor({
       } as Record<string, string>
     )[mode];
     if (nextStatus) {
-      latest.current = { ...latest.current, status: nextStatus };
+      latest.current = {
+        ...latest.current,
+        status: nextStatus,
+        ...(entityKey === "media"
+          ? { in_gallery: mode === "publish" }
+          : {}),
+      };
       setData(latest.current);
     }
     if (result.id && !snapshot.id) {
@@ -117,11 +123,15 @@ export function EntityEditor({
       auto
         ? "Borrador guardado automáticamente"
         : mode === "publish"
-          ? "¡Publicado en vivo en la página web!"
+          ? entityKey === "media"
+            ? "¡Foto publicada con éxito en la Galería Oficial!"
+            : "¡Publicado en vivo en la página web!"
           : mode === "schedule"
             ? "Publicación programada con éxito"
             : mode === "unpublish"
-              ? "Retirado de la web pública"
+              ? entityKey === "media"
+                ? "Foto retirada de la galería pública"
+                : "Retirado de la web pública"
               : "Cambios guardados con éxito"
     );
     setRevision((r) => r + 1);
@@ -186,14 +196,27 @@ export function EntityEditor({
           <div className="editor-title-block">
             <h1 className="editor-heading-title">{titleText}</h1>
             <div className="editor-meta-row">
-              <span className={`status-badge-modern badge-${data.status || "draft"}`}>
-                <span className="badge-glow-dot"></span>
-                {data.status === "published"
-                  ? "Publicado en vivo"
-                  : data.status === "scheduled"
-                    ? "Programado"
-                    : "Borrador"}
-              </span>
+              {entityKey === "media" ? (
+                <span
+                  className={`status-badge-modern ${
+                    data.in_gallery ? "badge-published" : "badge-draft"
+                  }`}
+                >
+                  <span className="badge-glow-dot"></span>
+                  {data.in_gallery
+                    ? "Publicada en Galería Oficial"
+                    : "En biblioteca · Sin publicar"}
+                </span>
+              ) : (
+                <span className={`status-badge-modern badge-${data.status || "draft"}`}>
+                  <span className="badge-glow-dot"></span>
+                  {data.status === "published"
+                    ? "Publicado en vivo"
+                    : data.status === "scheduled"
+                      ? "Programado"
+                      : "Borrador"}
+                </span>
+              )}
               <span className="autosave-tag">
                 {hasChanges ? (
                   <span className="text-amber-500 font-medium">● Cambios sin guardar</span>
@@ -225,18 +248,59 @@ export function EntityEditor({
             className="btn-save-draft"
           >
             <Save size={15} />
-            <span>{busy ? "Guardando…" : "Guardar borrador"}</span>
+            <span>
+              {busy
+                ? "Guardando…"
+                : entityKey === "media" || data.status === "published"
+                  ? "Guardar cambios"
+                  : "Guardar borrador"}
+            </span>
           </Button>
 
-          {entity.publishing && publishable && (
-            <Button
-              onClick={() => void save("publish")}
-              disabled={busy}
-              className="btn-publish-glow"
-            >
-              <Globe size={15} />
-              <span>{busy ? "Publicando…" : "Publicar ahora"}</span>
-            </Button>
+          {entityKey === "media" ? (
+            data.in_gallery ? (
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/galeria"
+                  target="_blank"
+                  className="btn-publish-glow"
+                  style={{ textDecoration: "none" }}
+                >
+                  <ExternalLink size={15} />
+                  <span>Ver en la web</span>
+                </Link>
+                <Button
+                  onClick={() => void save("unpublish")}
+                  disabled={busy}
+                  variant="outline"
+                  className="btn-unpublish"
+                  title="Retirar de la galería pública"
+                >
+                  <span>{busy ? "Retirando…" : "Retirar de Galería"}</span>
+                </Button>
+              </div>
+            ) : (
+              <Button
+                onClick={() => void save("publish")}
+                disabled={busy}
+                className="btn-publish-glow"
+              >
+                <Globe size={15} />
+                <span>{busy ? "Publicando…" : "Publicar en Galería"}</span>
+              </Button>
+            )
+          ) : (
+            entity.publishing &&
+            publishable && (
+              <Button
+                onClick={() => void save("publish")}
+                disabled={busy}
+                className="btn-publish-glow"
+              >
+                <Globe size={15} />
+                <span>{busy ? "Publicando…" : "Publicar ahora"}</span>
+              </Button>
+            )
           )}
         </div>
       </div>

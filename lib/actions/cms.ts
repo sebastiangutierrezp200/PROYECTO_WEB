@@ -92,19 +92,281 @@ export async function saveEntity(
       )
         throw new Error("La fecha final debe ser posterior al inicio.");
     }
+    const dbMode = key === "media" && mode === "publish" ? "save" : mode;
     const { data: id, error } = await db.rpc("cms_write", {
       p_table: entity.table,
       p_data: data,
-      p_mode: mode,
+      p_mode: dbMode,
     });
     if (error) throw new Error(error.message);
+
+    const targetMediaId = (data.id || id || input.id) as string;
+    if (key === "media" && targetMediaId) {
+      if (mode === "publish" || input.in_gallery === true) {
+        await publishMediaToGalleryInternal(db, targetMediaId, {
+          caption: str(data.caption || data.title),
+        });
+      } else if (mode === "unpublish" || input.in_gallery === false) {
+        await unpublishMediaFromGalleryInternal(db, targetMediaId);
+      }
+    }
+
     revalidatePath("/", "layout");
+    revalidatePath("/galeria");
+    revalidatePath("/admin/media");
     return { ok: true, id: id as string };
   } catch (e) {
     return {
       ok: false,
       error: e instanceof Error ? e.message : "No se pudo guardar.",
     };
+  }
+}
+
+// Internal helper to publish an image media directly to the official gallery
+async function publishMediaToGalleryInternal(
+  db: any,
+  mediaId: string,
+  options?: { galleryId?: string; caption?: string; asCover?: boolean }
+) {
+  const { data: media, error: mediaErr } = await db
+    .from("media")
+    .select("*")
+    .eq("id", mediaId)
+    .single();
+  if (mediaErr || !media) throw new Error("Archivo multimedia no encontrado.");
+  if (!media.mime_type?.startsWith("image/")) {
+    throw new Error("Solo las fotografías o imágenes pueden publicarse en la galería oficial.");
+  }
+
+  let targetGallery: any = null;
+  if (options?.galleryId) {
+    const { data: g } = await db
+      .from("galleries")
+      .select("*")
+      .eq("id", options.galleryId)
+      .maybeSingle();
+    targetGallery = g;
+  }
+  if (!targetGallery) {
+    const { data: g } = await db
+      .from("galleries")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    targetGallery = g;
+  }
+
+  if (!targetGallery) {
+    const { data: newId, error: createErr } = await db.rpc("cms_write", {
+      p_table: "galleries",
+      p_mode: "save",
+      p_data: {
+        title: "Historias en imágenes",
+        slug: "galeria-oficial",
+        description: "<p>Galería oficial de fotografías de Leymar.</p>",
+        cover_url: media.url,
+      },
+    });
+    if (createErr) throw new Error(createErr.message);
+    const { data: created } = await db
+      .from("galleries")
+      .select("*")
+      .eq("id", newId)
+      .single();
+    targetGallery = created;
+  }
+
+  const { data: existingItem } = await db
+    .from("gallery_items")
+    .select("id")
+    .eq("gallery_id", targetGallery.id)
+    .eq("media_id", media.id)
+    .maybeSingle();
+
+  if (!existingItem) {
+    const { data: maxPos } = await db
+      .from("gallery_items")
+      .select("position")
+      .eq("gallery_id", targetGallery.id)
+      .order("position", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    const nextPos = (maxPos?.position ?? -1) + 1;
+    const { error: itemErr } = await db.rpc("cms_write", {
+      p_table: "gallery_items",
+      p_mode: "save",
+      p_data: {
+        gallery_id: targetGallery.id,
+        media_id: media.id,
+        position: nextPos,
+        caption: options?.caption || media.caption || media.title || "",
+      },
+    });
+    if (itemErr) throw new Error(itemErr.message);
+  }
+
+  const newCover = options?.asCover || !targetGallery.cover_url
+    ? media.url
+    : targetGallery.cover_url;
+
+  const { error: pubErr } = await db.rpc("cms_write", {
+    p_table: "galleries",
+    p_mode: "publish",
+    p_data: {
+      id: targetGallery.id,
+      title: targetGallery.title,
+      slug: targetGallery.slug,
+      description: targetGallery.description,
+      cover_url: newCover,
+      event_date: targetGallery.event_date,
+      seo_title: targetGallery.seo_title,
+      seo_description: targetGallery.seo_description,
+    },
+  });
+  if (pubErr) throw new Error(pubErr.message);
+
+  return { id: targetGallery.id, slug: targetGallery.slug, title: targetGallery.title };
+}
+
+// Internal helper to unpublish an image from galleries
+async function unpublishMediaFromGalleryInternal(
+  db: any,
+  mediaId: string,
+  galleryId?: string
+) {
+  let query = db.from("gallery_items").select("id, gallery_id").eq("media_id", mediaId);
+  if (galleryId) query = query.eq("gallery_id", galleryId);
+  const { data: items } = await query;
+
+  if (items && items.length > 0) {
+    const galleryIds = new Set<string>();
+    for (const item of items) {
+      galleryIds.add(item.gallery_id);
+      await db.rpc("cms_write", {
+        p_table: "gallery_items",
+        p_mode: "delete",
+        p_data: { id: item.id },
+      });
+    }
+
+    for (const gId of galleryIds) {
+      const { data: g } = await db.from("galleries").select("*").eq("id", gId).maybeSingle();
+      if (g) {
+        let cover = g.cover_url;
+        const { data: remaining } = await db
+          .from("gallery_items")
+          .select("media(url)")
+          .eq("gallery_id", gId)
+          .order("position")
+          .limit(1)
+          .maybeSingle();
+        if (remaining?.media?.url) {
+          cover = remaining.media.url;
+        } else {
+          const { data: media } = await db.from("media").select("url").eq("id", mediaId).maybeSingle();
+          if (media?.url === g.cover_url) cover = null;
+        }
+
+        await db.rpc("cms_write", {
+          p_table: "galleries",
+          p_mode: "publish",
+          p_data: {
+            id: g.id,
+            title: g.title,
+            slug: g.slug,
+            description: g.description,
+            cover_url: cover,
+            event_date: g.event_date,
+            seo_title: g.seo_title,
+            seo_description: g.seo_description,
+          },
+        });
+      }
+    }
+  }
+}
+
+export async function publishMediaToGallery(
+  mediaId: string,
+  options?: { galleryId?: string; caption?: string; asCover?: boolean }
+): Promise<ActionResult & { gallerySlug?: string; galleryTitle?: string }> {
+  try {
+    const { db } = await requireUser("media", "update");
+    const result = await publishMediaToGalleryInternal(db, mediaId, options);
+    revalidatePath("/", "layout");
+    revalidatePath("/galeria");
+    revalidatePath("/admin/media");
+    return { ok: true, id: mediaId, gallerySlug: result.slug, galleryTitle: result.title };
+  } catch (e) {
+    return {
+      ok: false,
+      error: e instanceof Error ? e.message : "No se pudo publicar en la galería.",
+    };
+  }
+}
+
+export async function unpublishMediaFromGallery(
+  mediaId: string,
+  galleryId?: string
+): Promise<ActionResult> {
+  try {
+    const { db } = await requireUser("media", "update");
+    await unpublishMediaFromGalleryInternal(db, mediaId, galleryId);
+    revalidatePath("/", "layout");
+    revalidatePath("/galeria");
+    revalidatePath("/admin/media");
+    return { ok: true, id: mediaId };
+  } catch (e) {
+    return {
+      ok: false,
+      error: e instanceof Error ? e.message : "No se pudo retirar de la galería.",
+    };
+  }
+}
+
+export async function getMediaGalleryStatus(mediaId: string): Promise<{
+  isPublished: boolean;
+  galleryId?: string;
+  galleryTitle?: string;
+  gallerySlug?: string;
+  isCover?: boolean;
+}> {
+  try {
+    const { db } = await requireUser("media", "read");
+    const { data: item } = await db
+      .from("gallery_items")
+      .select("gallery_id, galleries(id, title, slug, cover_url)")
+      .eq("media_id", mediaId)
+      .maybeSingle();
+
+    if (!item || !item.galleries) {
+      return { isPublished: false };
+    }
+
+    const gal = item.galleries as unknown as {
+      id: string;
+      title: string;
+      slug: string;
+      cover_url: string | null;
+    };
+    const { data: media } = await db
+      .from("media")
+      .select("url")
+      .eq("id", mediaId)
+      .maybeSingle();
+
+    return {
+      isPublished: true,
+      galleryId: gal.id,
+      galleryTitle: gal.title,
+      gallerySlug: gal.slug,
+      isCover: Boolean(media?.url && gal.cover_url === media.url),
+    };
+  } catch {
+    return { isPublished: false };
   }
 }
 export async function restoreRevision(

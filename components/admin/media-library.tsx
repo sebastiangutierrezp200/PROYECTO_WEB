@@ -17,22 +17,38 @@ import {
   FileText,
   Search,
   ExternalLink,
+  Globe,
   Plus,
   Trash2,
 } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  publishMediaToGallery,
+  unpublishMediaFromGallery,
+} from "@/lib/actions/cms";
 import { str, safeUrl } from "@/lib/utils";
 import type { RecordData } from "@/types/cms";
 
-export function MediaLibrary({ records }: { records: RecordData[] }) {
+export function MediaLibrary({
+  records,
+  inGalleryMediaIds = [],
+}: {
+  records: RecordData[];
+  inGalleryMediaIds?: string[];
+}) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("");
   const [view, setView] = useState<"grid" | "list">("grid");
   const [busy, setBusy] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [toast, setToast] = useState<{ text: string; type: "success" | "error" } | null>(null);
+  const [galleryIds, setGalleryIds] = useState<string[]>(inGalleryMediaIds);
+  const [autoPublishGallery, setAutoPublishGallery] = useState(false);
+  const [toast, setToast] = useState<{
+    text: string;
+    type: "success" | "error";
+  } | null>(null);
   const picker = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
@@ -74,9 +90,20 @@ export function MediaLibrary({ records }: { records: RecordData[] }) {
         });
         const result = await complete.json();
         if (!complete.ok) throw new Error(result.error);
+
+        // Auto-publish to official gallery if option enabled
+        if (autoPublishGallery && file.type.startsWith("image/") && result.id) {
+          await publishMediaToGallery(result.id);
+          setGalleryIds((prev) => [...prev, result.id]);
+        }
+
         count++;
       }
-      showToast(`¡${count} archivo(s) guardados con éxito en la biblioteca!`);
+      showToast(
+        autoPublishGallery
+          ? `¡${count} foto(s) guardadas y publicadas en la Galería Oficial!`
+          : `¡${count} archivo(s) guardados con éxito en la biblioteca!`
+      );
     } catch (e) {
       showToast(`${count} archivos guardados. ${(e as Error).message}`, "error");
     } finally {
@@ -91,21 +118,14 @@ export function MediaLibrary({ records }: { records: RecordData[] }) {
       (!filter || str(m.mime_type).startsWith(filter)) &&
       `${m.title} ${m.original_name} ${m.alt_text}`
         .toLowerCase()
-        .includes(search.toLowerCase()),
+        .includes(search.toLowerCase())
   );
 
-  const getFileCategoryIcon = (mime: string) => {
-    if (mime.startsWith("image/")) return null;
-    if (mime.startsWith("audio/")) return Music;
-    if (mime.startsWith("video/")) return Video;
-    return FileText;
-  };
-
   return (
-    <div className="media-view-container">
+    <div className="collection-view-container">
       {/* Toast */}
       {toast && (
-        <div className={`collection-toast toast-${toast.type}`}>
+        <div className={`editor-toast toast-${toast.type}`}>
           <Sparkles size={16} />
           <span>{toast.text}</span>
         </div>
@@ -120,11 +140,21 @@ export function MediaLibrary({ records }: { records: RecordData[] }) {
           </div>
           <h1 className="collection-title">Biblioteca de Medios</h1>
           <p className="collection-subtitle">
-            Sube y administra imágenes de portada, fragmentos de audio, videos y documentos.
+            Sube y administra imágenes oficiales, fragmentos de audio, videos y documentos para la web.
           </p>
         </div>
 
         <div className="collection-header-actions">
+          <Link
+            href="/galeria"
+            target="_blank"
+            className="btn-secondary-outline"
+            style={{ textDecoration: "none" }}
+          >
+            <ExternalLink size={15} />
+            <span>Ver Galería Oficial</span>
+          </Link>
+
           <Button
             onClick={() => picker.current?.click()}
             disabled={busy}
@@ -159,10 +189,24 @@ export function MediaLibrary({ records }: { records: RecordData[] }) {
           <Upload size={32} />
         </div>
         <div className="dropzone-text">
-          <h3>Arrastra tus archivos aquí o haz clic para examinar</h3>
+          <h3>Arrastra tus fotografías o archivos aquí</h3>
           <p>
             Imágenes hasta 10 MB · Videos hasta 100 MB · Audios y documentos hasta 20 MB
           </p>
+        </div>
+
+        <div
+          className="dropzone-extra-option"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <label className="auto-publish-toggle">
+            <input
+              type="checkbox"
+              checked={autoPublishGallery}
+              onChange={(e) => setAutoPublishGallery(e.target.checked)}
+            />
+            <span>Publicar fotos automáticamente en la Galería Oficial de la web</span>
+          </label>
         </div>
       </div>
 
@@ -178,8 +222,8 @@ export function MediaLibrary({ records }: { records: RecordData[] }) {
             className="collection-search-input"
           />
           {search && (
-            <button onClick={() => setSearch("")} className="search-clear-btn">
-              ×
+            <button className="clear-search-btn" onClick={() => setSearch("")}>
+              ✕
             </button>
           )}
         </div>
@@ -189,13 +233,13 @@ export function MediaLibrary({ records }: { records: RecordData[] }) {
             className={`filter-pill ${filter === "" ? "active" : ""}`}
             onClick={() => setFilter("")}
           >
-            Todos <span className="pill-count">{records.length}</span>
+            Todos ({records.length})
           </button>
           <button
             className={`filter-pill ${filter === "image/" ? "active" : ""}`}
             onClick={() => setFilter("image/")}
           >
-            Imágenes
+            Fotos & Imágenes
           </button>
           <button
             className={`filter-pill ${filter === "audio/" ? "active" : ""}`}
@@ -243,6 +287,7 @@ export function MediaLibrary({ records }: { records: RecordData[] }) {
             const isAudio = str(m.mime_type).startsWith("audio/");
             const isVideo = str(m.mime_type).startsWith("video/");
             const isCopied = copiedId === m.id;
+            const inGal = galleryIds.includes(str(m.id));
 
             return (
               <article className="media-card-modern" key={m.id}>
@@ -270,11 +315,25 @@ export function MediaLibrary({ records }: { records: RecordData[] }) {
                     <span className="media-mime-badge">
                       {str(m.mime_type).split("/")[1]?.toUpperCase() || "FILE"}
                     </span>
+
+                    {/* Official gallery status badge */}
+                    {isImage && (
+                      <span
+                        className={`media-gallery-chip ${
+                          inGal ? "is-live" : "is-library"
+                        }`}
+                      >
+                        {inGal ? "● En Galería Oficial" : "Biblioteca"}
+                      </span>
+                    )}
                   </div>
                 </Link>
 
                 <div className="media-card-info">
-                  <strong className="media-card-title truncate" title={str(m.title || m.original_name)}>
+                  <strong
+                    className="media-card-title truncate"
+                    title={str(m.title || m.original_name)}
+                  >
                     {str(m.title || m.original_name)}
                   </strong>
                   <span className="media-card-size">
@@ -300,6 +359,48 @@ export function MediaLibrary({ records }: { records: RecordData[] }) {
                       <span>{isCopied ? "¡Copiado!" : "Copiar URL"}</span>
                     </button>
 
+                    {/* Quick 1-click publish button for images */}
+                    {isImage && (
+                      <button
+                        className={`media-quick-pub-btn ${
+                          inGal ? "is-active" : ""
+                        }`}
+                        onClick={async (e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          if (inGal) {
+                            const res = await unpublishMediaFromGallery(
+                              str(m.id)
+                            );
+                            if (res.ok) {
+                              setGalleryIds((prev) =>
+                                prev.filter((id) => id !== str(m.id))
+                              );
+                              showToast("Foto retirada de la galería oficial");
+                              router.refresh();
+                            }
+                          } else {
+                            const res = await publishMediaToGallery(str(m.id));
+                            if (res.ok) {
+                              setGalleryIds((prev) => [...prev, str(m.id)]);
+                              showToast(
+                                "¡Foto publicada con éxito en la Galería Oficial!"
+                              );
+                              router.refresh();
+                            }
+                          }
+                        }}
+                        title={
+                          inGal
+                            ? "Retirar de la galería pública"
+                            : "Publicar en la galería oficial"
+                        }
+                      >
+                        <Globe size={13} />
+                        <span>{inGal ? "En web ✓" : "Publicar"}</span>
+                      </button>
+                    )}
+
                     <a
                       href={safeUrl(m.url)}
                       target="_blank"
@@ -321,6 +422,7 @@ export function MediaLibrary({ records }: { records: RecordData[] }) {
             <thead>
               <tr>
                 <th>Archivo</th>
+                <th>Estado Web</th>
                 <th>Tipo</th>
                 <th>Tamaño</th>
                 <th className="text-right">Acciones</th>
@@ -328,48 +430,92 @@ export function MediaLibrary({ records }: { records: RecordData[] }) {
             </thead>
             <tbody>
               {filtered.map((m) => {
+                const isImage = str(m.mime_type).startsWith("image/");
+                const inGal = galleryIds.includes(str(m.id));
                 const isCopied = copiedId === m.id;
+
                 return (
-                  <tr key={m.id}>
+                  <tr key={m.id} className="table-row-hover">
                     <td>
-                      <Link href={`/admin/media/${m.id}`} className="table-item-title-link">
+                      <Link
+                        href={`/admin/media/${m.id}`}
+                        className="table-link-title"
+                      >
                         <strong>{str(m.title || m.original_name)}</strong>
                       </Link>
                     </td>
                     <td>
-                      <span className="meta-tag">{str(m.mime_type)}</span>
+                      {isImage ? (
+                        <span
+                          className={`status-pill ${
+                            inGal ? "status-published" : "status-draft"
+                          }`}
+                        >
+                          {inGal ? "En Galería Oficial" : "Biblioteca"}
+                        </span>
+                      ) : (
+                        <span className="text-slate-500 text-xs">Recurso</span>
+                      )}
                     </td>
                     <td>
-                      <span className="text-slate-500 text-xs">
-                        {(Number(m.file_size) / 1048576).toFixed(2)} MB
+                      <span className="media-type-tag">
+                        {str(m.mime_type)}
                       </span>
                     </td>
-                    <td>
-                      <div className="table-actions-cell">
+                    <td>{(Number(m.file_size) / 1048576).toFixed(2)} MB</td>
+                    <td className="text-right">
+                      <div className="row end gap-2">
+                        {isImage && (
+                          <button
+                            className={`media-quick-pub-btn ${
+                              inGal ? "is-active" : ""
+                            }`}
+                            onClick={async () => {
+                              if (inGal) {
+                                const res = await unpublishMediaFromGallery(
+                                  str(m.id)
+                                );
+                                if (res.ok) {
+                                  setGalleryIds((prev) =>
+                                    prev.filter((id) => id !== str(m.id))
+                                  );
+                                  showToast(
+                                    "Foto retirada de la galería oficial"
+                                  );
+                                  router.refresh();
+                                }
+                              } else {
+                                const res = await publishMediaToGallery(
+                                  str(m.id)
+                                );
+                                if (res.ok) {
+                                  setGalleryIds((prev) => [
+                                    ...prev,
+                                    str(m.id),
+                                  ]);
+                                  showToast(
+                                    "¡Foto publicada en la Galería Oficial!"
+                                  );
+                                  router.refresh();
+                                }
+                              }
+                            }}
+                          >
+                            <Globe size={13} />
+                            <span>{inGal ? "Retirar" : "Publicar"}</span>
+                          </button>
+                        )}
                         <button
-                          className={`action-btn-pill ${isCopied ? "live-pill" : "edit-pill"}`}
+                          className="copy-url-btn"
                           onClick={async () => {
-                            try {
-                              await navigator.clipboard.writeText(str(m.url));
-                              setCopiedId(str(m.id));
-                              showToast("URL copiada");
-                              setTimeout(() => setCopiedId(null), 2500);
-                            } catch {
-                              showToast("Error copiando", "error");
-                            }
+                            await navigator.clipboard.writeText(str(m.url));
+                            setCopiedId(str(m.id));
+                            showToast("Enlace copiado");
+                            setTimeout(() => setCopiedId(null), 2000);
                           }}
                         >
                           {isCopied ? <Check size={13} /> : <Copy size={13} />}
-                          <span>{isCopied ? "Copiado" : "Copiar URL"}</span>
                         </button>
-                        <a
-                          href={safeUrl(m.url)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="action-btn-pill"
-                        >
-                          <ExternalLink size={13} />
-                        </a>
                       </div>
                     </td>
                   </tr>
@@ -377,25 +523,6 @@ export function MediaLibrary({ records }: { records: RecordData[] }) {
               })}
             </tbody>
           </table>
-        </div>
-      )}
-
-      {/* Empty State */}
-      {!filtered.length && (
-        <div className="collection-empty-state">
-          <div className="empty-icon-circle">
-            <Upload size={32} />
-          </div>
-          <h3>La biblioteca de medios está lista</h3>
-          <p>
-            {search
-              ? "No hay archivos que coincidan con la búsqueda."
-              : "Sube imágenes, portadas de discos, videos y canciones para usarlas en todo el sitio web."}
-          </p>
-          <Button onClick={() => picker.current?.click()} className="btn-primary-glow">
-            <Upload size={16} />
-            <span>Subir tus primeros archivos</span>
-          </Button>
         </div>
       )}
     </div>

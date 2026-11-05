@@ -349,18 +349,70 @@ export function SectionRenderer({
                   "Las próximas imágenes aparecerán aquí."}
               </p>
             ) : (
-              <div
-                className={`card-grid ${t === "masonry_gallery" ? "masonry" : ""}`}
-              >
-                {(data.galleries || []).map((g) => (
-                  <article key={str(g.id)}>
-                    <Link href={`/galeria/${g.slug}`}>
-                      <Cover src={g.cover_url} alt={str(g.title)} />
-                      <h3>{str(g.title)}</h3>
-                    </Link>
-                    <DemoTag record={g} />
-                  </article>
-                ))}
+              <div className="galleries-container">
+                <div
+                  className={`card-grid ${t === "masonry_gallery" ? "masonry" : ""}`}
+                >
+                  {(data.galleries || []).map((g) => {
+                    const cover =
+                      g.cover_url ||
+                      ((g.items as any[])?.[0]?.url as string) ||
+                      "";
+                    const items = ((g.items as any[]) || []);
+                    return (
+                      <article key={str(g.id)} className="gallery-album-card">
+                        <Link href={`/galeria/${g.slug}`}>
+                          <Cover src={cover} alt={str(g.title)} />
+                          <div className="album-card-header">
+                            <h3>{str(g.title)}</h3>
+                            {items.length > 0 && (
+                              <span className="album-items-count">
+                                {items.length} {items.length === 1 ? "foto" : "fotos"}
+                              </span>
+                            )}
+                          </div>
+                        </Link>
+                        <DemoTag record={g} />
+                      </article>
+                    );
+                  })}
+                </div>
+
+                {/* Direct photo stream from published galleries */}
+                {(() => {
+                  const allPhotos = (data.galleries || []).flatMap((g) =>
+                    (((g.items as any[]) || []).map((item) => ({
+                      ...item,
+                      gallerySlug: g.slug,
+                    })))
+                  );
+                  if (allPhotos.length === 0) return null;
+                  return (
+                    <div className="gallery-live-stream">
+                      <div className="gallery-detail">
+                        {allPhotos.map((item, i) => (
+                          <figure key={i} className="gallery-stream-figure">
+                            {safeUrl(item.url) && (
+                              <Link href={`/galeria/${item.gallerySlug}`}>
+                                <Image
+                                  src={safeUrl(item.url)}
+                                  alt={str(item.alt_text || item.caption || "Fotografía de Leymar")}
+                                  width={1200}
+                                  height={1500}
+                                  sizes="(max-width: 640px) 90vw, 45vw"
+                                  className="gallery-stream-photo"
+                                />
+                              </Link>
+                            )}
+                            {item.caption && (
+                              <figcaption>{str(item.caption)}</figcaption>
+                            )}
+                          </figure>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
             );
           if (t === "press_grid")

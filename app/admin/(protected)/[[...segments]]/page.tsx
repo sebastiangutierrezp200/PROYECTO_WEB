@@ -95,7 +95,18 @@ export default async function AdminPage({
       .select("*")
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
-    if (key === "media") return <MediaLibrary records={data || []} />;
+    if (key === "media") {
+      const { data: galleryItems } = await db
+        .from("gallery_items")
+        .select("media_id, gallery_id");
+      const inGalleryMediaIds = (galleryItems || []).map((gi) => gi.media_id);
+      return (
+        <MediaLibrary
+          records={data || []}
+          inGalleryMediaIds={inGalleryMediaIds}
+        />
+      );
+    }
     return <Collection entityKey={key} records={data || []} role={role} />;
   }
   let initial: RecordData = {};
@@ -120,6 +131,20 @@ export default async function AdminPage({
       .maybeSingle();
     if (error || !data) notFound();
     initial = data;
+
+    if (key === "media") {
+      const { data: gi } = await db
+        .from("gallery_items")
+        .select("gallery_id, galleries(id, title, slug, cover_url)")
+        .eq("media_id", id)
+        .maybeSingle();
+      if (gi) {
+        initial.in_gallery = true;
+        initial.gallery_info = gi.galleries;
+      } else {
+        initial.in_gallery = false;
+      }
+    }
   }
   const options: Record<string, RecordData[]> = {};
   const sources = new Set([
