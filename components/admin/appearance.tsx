@@ -299,12 +299,17 @@ export function SettingsEditor({
             {/* 1. 1-Click Color Presets */}
             <div className="admin-card studio-animated-card">
               <div className="editor-section-header">
-                <div className="flex items-center gap-2">
-                  <Wand2 size={20} className="text-fuchsia-600" />
+                <div className="editor-header-left">
+                  <div className="editor-icon-badge">
+                    <Wand2 size={22} />
+                  </div>
                   <div>
-                    <h2 className="editor-section-title">
-                      1. Paletas de Color Instantáneas (1 Clic)
-                    </h2>
+                    <div className="editor-title-row">
+                      <span className="studio-step-pill">Paso 01</span>
+                      <h2 className="editor-section-title">
+                        Paletas de Color Instantáneas (1 Clic)
+                      </h2>
+                    </div>
                     <p className="editor-section-subtitle">
                       Elige una combinación profesional o personaliza cada color abajo.
                     </p>
@@ -370,12 +375,17 @@ export function SettingsEditor({
             {/* 2. Logos & Hero Video/Poster */}
             <div className="admin-card studio-animated-card">
               <div className="editor-section-header">
-                <div className="flex items-center gap-2">
-                  <ImageIcon size={20} className="text-fuchsia-600" />
+                <div className="editor-header-left">
+                  <div className="editor-icon-badge">
+                    <ImageIcon size={22} />
+                  </div>
                   <div>
-                    <h2 className="editor-section-title">
-                      2. Logos Oficiales y Portada Multimedia
-                    </h2>
+                    <div className="editor-title-row">
+                      <span className="studio-step-pill">Paso 02</span>
+                      <h2 className="editor-section-title">
+                        Logos Oficiales y Portada Multimedia
+                      </h2>
+                    </div>
                     <p className="editor-section-subtitle">
                       Sube directamente tu logo oficial, icono y el video o foto de fondo de tu portada.
                     </p>
@@ -398,12 +408,17 @@ export function SettingsEditor({
             {/* 3. Sidebar Artist Card */}
             <div className="admin-card studio-animated-card">
               <div className="editor-section-header">
-                <div className="flex items-center gap-2">
-                  <UserCheck size={20} className="text-fuchsia-600" />
+                <div className="editor-header-left">
+                  <div className="editor-icon-badge">
+                    <UserCheck size={22} />
+                  </div>
                   <div>
-                    <h2 className="editor-section-title">
-                      3. Tarjeta de Presentación Lateral (Retrato & Bienvenida)
-                    </h2>
+                    <div className="editor-title-row">
+                      <span className="studio-step-pill">Paso 03</span>
+                      <h2 className="editor-section-title">
+                        Tarjeta de Presentación Lateral (Retrato & Bienvenida)
+                      </h2>
+                    </div>
                     <p className="editor-section-subtitle">
                       Configura la foto y los botones de presentación que acompañan a tus visitantes.
                     </p>
@@ -426,12 +441,17 @@ export function SettingsEditor({
             {/* 4. Typography & Dynamic Effects */}
             <div className="admin-card studio-animated-card">
               <div className="editor-section-header">
-                <div className="flex items-center gap-2">
-                  <Type size={20} className="text-fuchsia-600" />
+                <div className="editor-header-left">
+                  <div className="editor-icon-badge">
+                    <Type size={22} />
+                  </div>
                   <div>
-                    <h2 className="editor-section-title">
-                      4. Tipografía, Bordes y Efectos Dinámicos
-                    </h2>
+                    <div className="editor-title-row">
+                      <span className="studio-step-pill">Paso 04</span>
+                      <h2 className="editor-section-title">
+                        Tipografía, Bordes y Efectos Dinámicos
+                      </h2>
+                    </div>
                     <p className="editor-section-subtitle">
                       Ajusta las fuentes, redondez de tarjetas y animaciones interactivas.
                     </p>
@@ -577,12 +597,17 @@ export function SettingsEditor({
 
           <div className="admin-card studio-animated-card">
             <div className="editor-section-header">
-              <div className="flex items-center gap-2">
-                <Sparkles size={20} className="text-fuchsia-600" />
+              <div className="editor-header-left">
+                <div className="editor-icon-badge">
+                  <Sparkles size={22} />
+                </div>
                 <div>
-                  <h2 className="editor-section-title">
-                    1. Nombre Artístico, Eslogan & Pie de Página
-                  </h2>
+                  <div className="editor-title-row">
+                    <span className="studio-step-pill">Ajuste 01</span>
+                    <h2 className="editor-section-title">
+                      Nombre Artístico, Eslogan & Pie de Página
+                    </h2>
+                  </div>
                   <p className="editor-section-subtitle">
                     Estos datos aparecen en el encabezado, pestaña del navegador y pie de página.
                   </p>
@@ -604,12 +629,17 @@ export function SettingsEditor({
 
           <div className="admin-card studio-animated-card">
             <div className="editor-section-header">
-              <div className="flex items-center gap-2">
-                <MessageSquareHeart size={20} className="text-fuchsia-600" />
+              <div className="editor-header-left">
+                <div className="editor-icon-badge">
+                  <MessageSquareHeart size={22} />
+                </div>
                 <div>
-                  <h2 className="editor-section-title">
-                    2. Mensajes de Confirmación para Fans y Contrataciones
-                  </h2>
+                  <div className="editor-title-row">
+                    <span className="studio-step-pill">Ajuste 02</span>
+                    <h2 className="editor-section-title">
+                      Mensajes de Confirmación para Fans y Contrataciones
+                    </h2>
+                  </div>
                   <p className="editor-section-subtitle">
                     Personaliza la respuesta automática que ven tus seguidores al escribirte o suscribirse.
                   </p>
@@ -631,12 +661,17 @@ export function SettingsEditor({
 
           <div className="admin-card studio-animated-card">
             <div className="editor-section-header">
-              <div className="flex items-center gap-2">
-                <Layers size={20} className="text-fuchsia-600" />
+              <div className="editor-header-left">
+                <div className="editor-icon-badge">
+                  <Layers size={22} />
+                </div>
                 <div>
-                  <h2 className="editor-section-title">
-                    3. Textos de Secciones en Preparación
-                  </h2>
+                  <div className="editor-title-row">
+                    <span className="studio-step-pill">Ajuste 03</span>
+                    <h2 className="editor-section-title">
+                      Textos de Secciones en Preparación
+                    </h2>
+                  </div>
                   <p className="editor-section-subtitle">
                     Mensajes elegantes que se muestran cuando una sección aún no tiene elementos publicados.
                   </p>

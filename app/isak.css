@@ -471,7 +471,14 @@
 .isak-site .site-section {
   padding-left: 0;
   padding-right: 0;
+  padding-top: 20px;
+  padding-bottom: 24px;
   border-bottom: 1px solid var(--line);
+}
+.isak-site .site-section:first-child,
+.isak-site .inner-page > .site-section:first-child,
+.isak-site article.detail-page {
+  padding-top: 6px !important;
 }
 .isak-site .section-heading h1,
 .isak-site .section-heading h2 {

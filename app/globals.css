@@ -1,5 +1,12 @@
 @import "tailwindcss";
 @import "./isak.css";
+
+@font-face {
+  font-family: "Inter";
+  src: url("/template/isak/InterVariable.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 100 900;
+}
 .builder-help {
   font-size: 13px;
   color: #687991;
@@ -4807,46 +4814,62 @@ select.input option {
    TIGHTER VERTICAL SPACING & ALIGNMENT FOR INNER / DETAIL PAGES
    ========================================================================== */
 
-.isak-content {
-  padding-top: 10px !important;
+.isak-content,
+.isak-site .isak-content {
+  padding-top: 8px !important;
 }
 
 .isak-site .site-header,
 .isak-site .site-header.sticky {
-  padding: 6px 0 10px !important;
+  padding: 4px 0 6px !important;
   margin-bottom: 0 !important;
 }
 
 .inner-page,
 .isak-site .inner-page {
-  padding-top: 4px !important;
+  padding-top: 0 !important;
   min-height: 70vh;
 }
 
 .inner-page > .site-section:first-child,
-.isak-site .inner-page > .site-section:first-child {
-  padding-top: 10px !important;
+.isak-site .inner-page > .site-section:first-child,
+.site-section.detail-page,
+.isak-site .site-section.detail-page,
+.isak-site article.detail-page {
+  padding-top: 6px !important;
+  margin-top: 0 !important;
 }
 
 .detail-page,
 .isak-site .detail-page {
-  padding-top: 12px !important;
+  padding-top: 6px !important;
   min-height: 75vh;
+}
+
+.detail-page > .text-link,
+.isak-site .detail-page > .text-link {
+  margin-top: 0 !important;
+  margin-bottom: 8px !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
 }
 
 .detail-page > h1,
 .isak-site .detail-page > h1 {
-  font-size: clamp(34px, 4.5vw, 62px) !important;
-  margin: 10px 0 14px !important;
+  font-size: clamp(32px, 4.2vw, 56px) !important;
+  margin: 6px 0 10px !important;
   line-height: 1.08;
 }
 
-.detail-page > .demo-tag {
-  margin: 8px 0 4px !important;
+.detail-page > .demo-tag,
+.isak-site .detail-page > .demo-tag {
+  margin: 4px 0 6px !important;
 }
 
-.detail-page > .rich-text {
-  margin-bottom: 20px;
+.detail-page > .rich-text,
+.isak-site .detail-page > .rich-text {
+  margin-bottom: 16px !important;
 }
 
 .detail-page > .rich-text p:last-child {
@@ -4854,17 +4877,17 @@ select.input option {
 }
 
 .isak-site .section-heading {
-  margin-bottom: 22px !important;
+  margin-bottom: 16px !important;
 }
 
 .isak-site .section-heading .eyebrow {
-  margin-bottom: 10px !important;
+  margin-bottom: 6px !important;
 }
 
 .isak-site .section-heading h1,
 .isak-site .section-heading h2 {
   margin-top: 0 !important;
-  margin-bottom: 8px !important;
+  margin-bottom: 6px !important;
 }
 
 /* ==========================================================================
@@ -6439,6 +6462,55 @@ select.input option {
   padding-bottom: 18px;
   margin-bottom: 24px !important;
   border-bottom: 1px solid rgba(216, 180, 254, 0.45);
+}
+
+.editor-header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.editor-icon-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fdf4ff 0%, #f3e8ff 100%);
+  border: 1px solid #e9d5ff;
+  color: #a21caf !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 8px 18px -4px rgba(162, 28, 175, 0.22);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+}
+
+.studio-animated-card:hover .editor-icon-badge {
+  transform: scale(1.06) rotate(-3deg);
+  box-shadow: 0 12px 24px -4px rgba(162, 28, 175, 0.32);
+}
+
+.editor-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.studio-step-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fdf4ff 0%, #fae8ff 100%);
+  border: 1px solid #e879f9;
+  color: #a21caf;
+  font-family: "Inter", sans-serif !important;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  box-shadow: 0 2px 6px rgba(162, 28, 175, 0.12);
 }
 
 .editor-section-header > .flex {

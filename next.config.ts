@@ -28,7 +28,15 @@ const config: NextConfig = {
       },
       {
         protocol: "https",
+        hostname: "**.ytimg.com",
+      },
+      {
+        protocol: "https",
         hostname: "i.vimeocdn.com",
+      },
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
       },
     ],
   },
