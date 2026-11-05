@@ -1,6 +1,15 @@
 import Link from "next/link";
 import Image from "next/image";
-import { LogOut, ExternalLink, Sparkles, ShieldCheck } from "lucide-react";
+import {
+  LogOut,
+  ExternalLink,
+  Sparkles,
+  ShieldCheck,
+  Upload,
+  Music,
+  Video,
+  Plus,
+} from "lucide-react";
 import { navigation, entities } from "@/lib/registry";
 import { can } from "@/lib/permissions";
 import { logout } from "@/lib/actions/auth";
@@ -30,22 +39,29 @@ export function AdminShell({
 
   return (
     <div className="admin-shell">
+      {/* Ambient Background Glow Orbs */}
+      <div className="admin-ambient-bg" aria-hidden="true">
+        <span className="ambient-orb orb-magenta" />
+        <span className="ambient-orb orb-violet" />
+        <span className="ambient-orb orb-cyan" />
+      </div>
+
       <aside className="admin-sidebar">
         <Link href="/admin" className="admin-brand-header">
           <div className="admin-logo-container">
             <Image
               src="/brand/leymar-logo.png"
               alt="LEYMAR Logo"
-              width={140}
-              height={38}
-              style={{ width: "auto", height: "auto", maxHeight: "38px" }}
+              width={148}
+              height={42}
+              style={{ width: "auto", height: "auto", maxHeight: "42px" }}
               className="admin-brand-logo-img"
               priority
             />
           </div>
           <div className="admin-studio-badge">
             <Sparkles size={11} className="badge-sparkle" />
-            <span>STUDIO CMS</span>
+            <span>CREATIVE STUDIO PRO</span>
           </div>
         </Link>
 
@@ -56,7 +72,7 @@ export function AdminShell({
         <div className="sidebar-bottom">
           <Link href="/" target="_blank" className="view-site-link">
             <ExternalLink size={15} />
-            <span>Ver sitio público</span>
+            <span>Ver sitio oficial en vivo</span>
           </Link>
           <form action={logout}>
             <button className="icon-button logout-btn" title="Cerrar sesión">
@@ -79,14 +95,29 @@ export function AdminShell({
           <div className="admin-topbar-left">
             <span className="live-status-pill">
               <span className="pulse-dot"></span>
-              En vivo · Docker Local
+              <span>Sincronizado en tiempo real</span>
             </span>
+
+            <div className="topbar-quick-create">
+              <Link href="/admin/media" className="topbar-quick-btn">
+                <Upload size={13} />
+                <span>Subir Foto/Video</span>
+              </Link>
+              <Link href="/admin/music/new" className="topbar-quick-btn">
+                <Music size={13} />
+                <span>+ Música</span>
+              </Link>
+              <Link href="/admin/videos/new" className="topbar-quick-btn">
+                <Video size={13} />
+                <span>+ Video</span>
+              </Link>
+            </div>
           </div>
 
           <div className="admin-topbar-right">
             <Link href="/" target="_blank" className="topbar-view-site">
               <ExternalLink size={14} />
-              <span>Ver sitio</span>
+              <span>Abrir Web Oficial</span>
             </Link>
             <div className="user-profile-chip">
               <div className="user-avatar-initials">

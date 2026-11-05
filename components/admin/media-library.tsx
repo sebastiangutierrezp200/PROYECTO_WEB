@@ -298,6 +298,7 @@ export function MediaLibrary({
                         src={safeUrl(m.url)}
                         alt={str(m.alt_text || m.title)}
                         fill
+                        unoptimized
                         className="media-thumb-img"
                         sizes="(max-width: 768px) 100vw, 250px"
                       />
@@ -316,14 +317,18 @@ export function MediaLibrary({
                       {str(m.mime_type).split("/")[1]?.toUpperCase() || "FILE"}
                     </span>
 
-                    {/* Official gallery status badge */}
-                    {isImage && (
+                    {/* Official gallery / videos status badge */}
+                    {(isImage || isVideo) && (
                       <span
                         className={`media-gallery-chip ${
                           inGal ? "is-live" : "is-library"
                         }`}
                       >
-                        {inGal ? "● En Galería Oficial" : "Biblioteca"}
+                        {inGal
+                          ? isVideo
+                            ? "● En Videos Oficiales"
+                            : "● En Galería Oficial"
+                          : "Biblioteca"}
                       </span>
                     )}
                   </div>
@@ -359,8 +364,8 @@ export function MediaLibrary({
                       <span>{isCopied ? "¡Copiado!" : "Copiar URL"}</span>
                     </button>
 
-                    {/* Quick 1-click publish button for images */}
-                    {isImage && (
+                    {/* Quick 1-click publish button for images and videos */}
+                    {(isImage || isVideo) && (
                       <button
                         className={`media-quick-pub-btn ${
                           inGal ? "is-active" : ""
@@ -376,7 +381,11 @@ export function MediaLibrary({
                               setGalleryIds((prev) =>
                                 prev.filter((id) => id !== str(m.id))
                               );
-                              showToast("Foto retirada de la galería oficial");
+                              showToast(
+                                isVideo
+                                  ? "Video retirado de la sección oficial"
+                                  : "Foto retirada de la galería oficial"
+                              );
                               router.refresh();
                             }
                           } else {
@@ -384,7 +393,9 @@ export function MediaLibrary({
                             if (res.ok) {
                               setGalleryIds((prev) => [...prev, str(m.id)]);
                               showToast(
-                                "¡Foto publicada con éxito en la Galería Oficial!"
+                                isVideo
+                                  ? "¡Video publicado con éxito en Videos Oficiales!"
+                                  : "¡Foto publicada con éxito en la Galería Oficial!"
                               );
                               router.refresh();
                             }
@@ -392,8 +403,10 @@ export function MediaLibrary({
                         }}
                         title={
                           inGal
-                            ? "Retirar de la galería pública"
-                            : "Publicar en la galería oficial"
+                            ? "Retirar de la web pública"
+                            : isVideo
+                              ? "Publicar en Videos Oficiales"
+                              : "Publicar en la Galería Oficial"
                         }
                       >
                         <Globe size={13} />
