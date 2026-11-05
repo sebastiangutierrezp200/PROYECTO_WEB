@@ -22,6 +22,8 @@ import {
   Play,
   Images,
   Headphones,
+  CheckCircle2,
+  Clock,
 } from "lucide-react";
 import { entities } from "@/lib/registry";
 import { Button } from "@/components/ui/button";
@@ -47,6 +49,14 @@ const PUBLIC_PATHS: Record<string, string> = {
   events: "/conciertos",
   galleries: "/galeria",
   press: "/prensa",
+};
+
+const MODULE_ACCENTS: Record<string, string> = {
+  music: "banner-accent-rose",
+  tracks: "banner-accent-fuchsia",
+  videos: "banner-accent-indigo",
+  events: "banner-accent-emerald",
+  galleries: "banner-accent-violet",
 };
 
 export function Collection({
@@ -164,6 +174,7 @@ export function Collection({
 
   const EntityIcon = getEntityIcon();
   const publicPath = PUBLIC_PATHS[entityKey];
+  const bannerClass = MODULE_ACCENTS[entityKey] || "banner-accent-rose";
 
   return (
     <div className="collection-view-container">
@@ -175,17 +186,37 @@ export function Collection({
         </div>
       )}
 
-      {/* Header Row */}
-      <div className="collection-header">
-        <div className="collection-header-left">
-          <div className="collection-badge-chip">
-            <EntityIcon size={14} className="text-fuchsia-500" />
-            <span>GESTIÓN EN TIEMPO REAL</span>
+      {/* Vibrant Creative Module Banner */}
+      <div className={`collection-hero-banner ${bannerClass}`}>
+        <div className="collection-hero-left">
+          <div className="collection-floating-icon-box">
+            <EntityIcon size={28} />
           </div>
-          <h1 className="collection-title">{entity.label}</h1>
-          <p className="collection-subtitle">
-            Sube, edita y publica tus {entity.label.toLowerCase()} directamente en tu página web oficial.
-          </p>
+          <div className="collection-hero-copy">
+            <div className="collection-badge-chip">
+              <Sparkles size={13} />
+              <span>ESTUDIO INTERACTIVO · LEYMAR WEB</span>
+            </div>
+            <h1 className="collection-title">{entity.label}</h1>
+            <p className="collection-subtitle">
+              Crea, organiza y publica tus {entity.label.toLowerCase()} en tiempo real con vista previa instantánea.
+            </p>
+            {entity.publishing && (
+              <div className="collection-live-stats-row">
+                <span className="mini-stat-pill">
+                  <strong>{records.length}</strong> en total
+                </span>
+                <span className="mini-stat-pill is-live">
+                  <CheckCircle2 size={13} />
+                  <strong>{publishedCount}</strong> publicados en web
+                </span>
+                <span className="mini-stat-pill is-draft">
+                  <Clock size={13} />
+                  <strong>{draftCount}</strong> en borrador
+                </span>
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="collection-header-actions">
@@ -217,8 +248,8 @@ export function Collection({
             can(role, entity.category || "content", "create") && (
               <Button asChild className="btn-primary-glow">
                 <Link href={`/admin/${entityKey}/new`}>
-                  <Plus size={16} />
-                  <span>Agregar {entity.singular.toLowerCase()}</span>
+                  <Plus size={17} />
+                  <span>Nuevo {entity.singular.toLowerCase()}</span>
                 </Link>
               </Button>
             )}
@@ -302,7 +333,7 @@ export function Collection({
       {/* Content Rendering: Card View vs Table View */}
       {viewMode === "cards" ? (
         <div className="collection-cards-grid">
-          {filtered.map((r) => {
+          {filtered.map((r, idx) => {
             const img = getItemImage(r);
             const title = str(
               r.title ||
@@ -318,7 +349,11 @@ export function Collection({
             const audioUrl = str(r.audio_preview_url);
 
             return (
-              <div key={r.id} className="collection-media-card">
+              <div
+                key={r.id}
+                className="collection-media-card"
+                style={{ animationDelay: `${idx * 45}ms` }}
+              >
                 {/* Card Artwork / Preview */}
                 <Link
                   href={`/admin/${entityKey}/${r.id}`}
@@ -331,11 +366,16 @@ export function Collection({
                       fill
                       unoptimized
                       className="card-artwork-img"
-                      sizes="(max-width: 768px) 100vw, 300px"
+                      sizes="(max-width: 768px) 100vw, 320px"
                     />
                   ) : (
-                    <div className="card-artwork-placeholder">
-                      <EntityIcon size={36} className="text-fuchsia-400/70" />
+                    <div className={`card-artwork-placeholder ${bannerClass}`}>
+                      <div className="placeholder-floating-orb">
+                        <EntityIcon size={34} />
+                      </div>
+                      <span className="placeholder-hint-label">
+                        Haz clic para subir portada
+                      </span>
                     </div>
                   )}
 
@@ -355,7 +395,7 @@ export function Collection({
                       >
                         <span className="badge-glow-dot"></span>
                         {r.status === "published"
-                          ? "Publicado"
+                          ? "Publicado en web"
                           : r.status === "scheduled"
                             ? "Programado"
                             : "Borrador"}
@@ -682,7 +722,7 @@ export function Collection({
               <Button asChild className="btn-primary-glow">
                 <Link href={`/admin/${entityKey}/new`}>
                   <Plus size={16} />
-                  <span>Agregar {entity.singular.toLowerCase()}</span>
+                  <span>Nuevo {entity.singular.toLowerCase()}</span>
                 </Link>
               </Button>
             )}

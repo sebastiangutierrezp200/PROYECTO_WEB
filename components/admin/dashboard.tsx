@@ -3,6 +3,7 @@ import Image from "next/image";
 import { requireUser } from "@/lib/auth";
 import { formatDate, str, safeUrl } from "@/lib/utils";
 import ContentChart from "./chart";
+import { QuickUploadWidget } from "./quick-upload-widget";
 import {
   Music,
   Video,
@@ -12,12 +13,14 @@ import {
   ArrowUpRight,
   Plus,
   Radio,
-  CheckCircle2,
   HardDrive,
   Upload,
   ExternalLink,
   Headphones,
   Globe,
+  Disc3,
+  Play,
+  Flame,
 } from "lucide-react";
 
 export async function Dashboard() {
@@ -81,88 +84,145 @@ export async function Dashboard() {
 
   return (
     <div className="dashboard-wrapper">
-      {/* Hero Welcome Banner */}
+      {/* Vibrant Creative Hero Banner */}
       <section className="dashboard-hero-card">
+        <div className="hero-decorative-shapes" aria-hidden="true">
+          <span className="hero-shape shape-1" />
+          <span className="hero-shape shape-2" />
+          <span className="hero-shape shape-3" />
+        </div>
+
         <div className="hero-content">
           <div className="hero-pill">
             <Radio size={13} className="pulse-icon" />
-            <span>ESTUDIO CREATIVO EN TIEMPO REAL · LEYMAR OFICIAL</span>
+            <span>ESTUDIO CREATIVO OFICIAL · LEYMAR</span>
+            <span className="equalizer-bars" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
           </div>
-          <h1 className="hero-title">¿Qué quieres publicar hoy en tu web?</h1>
+          <h1 className="hero-title">
+            Tu Música. Tu Imagen.{" "}
+            <span className="hero-gradient-word">En Vivo.</span>
+          </h1>
           <p className="hero-subtitle">
-            Sube fotos a tu galería, lanza nuevas canciones, publica videos oficiales o anuncia conciertos en un solo clic. Todo se actualiza al instante.
+            Bienvenida a tu estudio interactivo. Sube fotografías, lanza sencillos, publica videoclips y anuncia tus próximos conciertos en segundos.
           </p>
+
+          <div className="hero-actions">
+            <Link href="/admin/music/new" className="admin-btn-primary">
+              <Disc3 size={17} className="spin-slow-icon" />
+              <span>Lanzar Música</span>
+            </Link>
+            <Link href="/admin/videos/new" className="admin-btn-secondary">
+              <Play size={16} />
+              <span>Publicar Video</span>
+            </Link>
+            <Link href="/admin/events/new" className="admin-btn-secondary">
+              <Calendar size={16} />
+              <span>Nuevo Concierto</span>
+            </Link>
+            <Link href="/admin/home" className="admin-btn-outline">
+              <Sparkles size={16} />
+              <span>Editar Portada Web</span>
+            </Link>
+          </div>
         </div>
-        <div className="hero-actions">
-          <Link href="/admin/media" className="admin-btn-primary">
-            <Upload size={16} />
-            <span>Subir Foto o Video</span>
-          </Link>
-          <Link href="/admin/music/new" className="admin-btn-secondary">
-            <Plus size={16} />
-            <span>Nueva Música</span>
-          </Link>
-          <Link href="/admin/videos/new" className="admin-btn-secondary">
-            <Video size={16} />
-            <span>Nuevo Video</span>
-          </Link>
-          <Link href="/admin/home" className="admin-btn-outline">
-            <Sparkles size={16} />
-            <span>Editar Portada</span>
-          </Link>
+
+        {/* Floating Visual Studio Vinyl Card on the Right of Hero */}
+        <div className="hero-visual-showcase">
+          <div className="hero-vinyl-widget">
+            <div className="vinyl-disc- spinning">
+              <div className="vinyl-grooves" />
+              <div className="vinyl-center-label">L</div>
+            </div>
+            <div className="hero-mini-glass-card">
+              <span className="mini-live-tag">
+                <Flame size={12} /> SITIO OFICIAL ACTIVO
+              </span>
+              <strong>LEYMAR · La Psicóloga de la Salsa</strong>
+              <span>
+                {counts[1] + counts[6]} temas · {counts[2]} videos · {counts[5]} fotos
+              </span>
+              <Link href="/" target="_blank" className="mini-open-web-link">
+                <span>Ver página oficial</span>
+                <ArrowUpRight size={14} />
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Metrics Row */}
+      {/* Interactive 1-Click Drag & Drop Express Uploader right on the Dashboard */}
+      <QuickUploadWidget />
+
+      {/* Colorful 3D Metric Pills Row */}
       <div className="dashboard-stats-grid">
         <Link href="/admin/music" className="stat-card stat-published">
           <div className="stat-icon-wrap">
-            <Music size={20} />
+            <Music size={22} />
           </div>
           <div className="stat-details">
-            <span className="stat-label">Lanzamientos & Canciones</span>
+            <span className="stat-label">Música & Canciones</span>
             <strong className="stat-value">{counts[1] + counts[6]}</strong>
           </div>
+          <span className="stat-floating-arrow">
+            <ArrowUpRight size={16} />
+          </span>
         </Link>
 
         <Link href="/admin/videos" className="stat-card stat-draft">
           <div className="stat-icon-wrap">
-            <Video size={20} />
+            <Video size={22} />
           </div>
           <div className="stat-details">
             <span className="stat-label">Videos Oficiales</span>
             <strong className="stat-value">{counts[2]}</strong>
           </div>
+          <span className="stat-floating-arrow">
+            <ArrowUpRight size={16} />
+          </span>
         </Link>
 
         <Link href="/admin/media" className="stat-card stat-media">
           <div className="stat-icon-wrap">
-            <HardDrive size={20} />
+            <HardDrive size={22} />
           </div>
           <div className="stat-details">
-            <span className="stat-label">Fotos & Archivos Subidos</span>
+            <span className="stat-label">Fotos & Galería</span>
             <strong className="stat-value">{counts[5]}</strong>
           </div>
+          <span className="stat-floating-arrow">
+            <ArrowUpRight size={16} />
+          </span>
         </Link>
 
         <Link href="/admin/events" className="stat-card stat-fans">
           <div className="stat-icon-wrap">
-            <Calendar size={20} />
+            <Calendar size={22} />
           </div>
           <div className="stat-details">
-            <span className="stat-label">Conciertos & Fechas</span>
+            <span className="stat-label">Giras & Conciertos</span>
             <strong className="stat-value">{counts[3]}</strong>
           </div>
+          <span className="stat-floating-arrow">
+            <ArrowUpRight size={16} />
+          </span>
         </Link>
       </div>
 
-      {/* Quick Launchpad Cards */}
+      {/* Vibrant Bento Creation Cards */}
       <section className="dashboard-section">
         <div className="section-header-row">
           <div>
-            <h2 className="section-title">Centro de Publicación Directa</h2>
+            <span className="section-eyebrow-pill">
+              <Sparkles size={12} /> MÓDULOS CREATIVOS
+            </span>
+            <h2 className="section-title">Centro de Publicación en Tiempo Real</h2>
             <p className="section-desc">
-              Elige qué sección de tu sitio oficial quieres alimentar ahora mismo
+              Haz clic en cualquier tarjeta para crear contenido nuevo o ver cómo luce en tu web
             </p>
           </div>
           <Link
@@ -171,26 +231,27 @@ export async function Dashboard() {
             className="btn-secondary-outline"
             style={{ textDecoration: "none" }}
           >
-            <Globe size={14} />
+            <Globe size={15} />
             <span>Abrir web oficial</span>
           </Link>
         </div>
 
         <div className="creation-cards-grid">
           <div className="creation-card music-accent">
+            <div className="creation-card-glow" />
             <div className="creation-card-top">
               <span className="creation-icon">
-                <Music size={22} />
+                <Disc3 size={24} />
               </span>
               <span className="card-badge">{counts[1]} álbumes / sencillos</span>
             </div>
             <h3>Música & Canciones</h3>
             <p>
-              Sube tus portadas, fragmentos MP3, letras y enlaces a Spotify, Apple Music y YouTube.
+              Sube portadas de impacto, audios MP3 para escuchar en la web y enlaces a Spotify y Apple Music.
             </p>
             <div className="creation-card-actions-row">
               <Link href="/admin/music/new" className="creation-cta-pill">
-                <Plus size={14} /> Subir Lanzamiento
+                <Plus size={14} /> Nuevo Álbum
               </Link>
               <Link href="/admin/tracks/new" className="creation-cta-pill subtle">
                 <Headphones size={14} /> + Canción MP3
@@ -199,15 +260,16 @@ export async function Dashboard() {
           </div>
 
           <div className="creation-card video-accent">
+            <div className="creation-card-glow" />
             <div className="creation-card-top">
               <span className="creation-icon">
-                <Video size={22} />
+                <Video size={24} />
               </span>
-              <span className="card-badge">{counts[2]} videos</span>
+              <span className="card-badge">{counts[2]} videoclips</span>
             </div>
             <h3>Videos Oficiales</h3>
             <p>
-              Pega un enlace de YouTube o sube un archivo MP4 directo y publícalo en la sección de Videos.
+              Pega un link de YouTube (detecta la portada sola) o sube tu propio archivo de video MP4.
             </p>
             <div className="creation-card-actions-row">
               <Link href="/admin/videos/new" className="creation-cta-pill">
@@ -218,21 +280,22 @@ export async function Dashboard() {
                 target="_blank"
                 className="creation-cta-pill subtle"
               >
-                <ExternalLink size={13} /> Ver en web
+                <ExternalLink size={13} /> Ver Videos
               </Link>
             </div>
           </div>
 
           <div className="creation-card gallery-accent">
+            <div className="creation-card-glow" />
             <div className="creation-card-top">
               <span className="creation-icon">
-                <ImageIcon size={22} />
+                <ImageIcon size={24} />
               </span>
-              <span className="card-badge">{counts[5]} archivos</span>
+              <span className="card-badge">{counts[5]} fotografías</span>
             </div>
-            <h3>Galería & Fotografías</h3>
+            <h3>Galería Fotográfica</h3>
             <p>
-              Arrastra fotos desde tu computadora o celular y publícalas en 1 clic en la Galería Oficial.
+              Administra tus sesiones de fotos y publícalas con 1 clic en el mosaico interactivo de la web.
             </p>
             <div className="creation-card-actions-row">
               <Link href="/admin/media" className="creation-cta-pill">
@@ -249,15 +312,16 @@ export async function Dashboard() {
           </div>
 
           <div className="creation-card event-accent">
+            <div className="creation-card-glow" />
             <div className="creation-card-top">
               <span className="creation-icon">
-                <Calendar size={22} />
+                <Calendar size={24} />
               </span>
-              <span className="card-badge">{counts[3]} conciertos</span>
+              <span className="card-badge">{counts[3]} fechas</span>
             </div>
             <h3>Giras & Conciertos</h3>
             <p>
-              Agrega nuevas presentaciones en vivo con su afiche, escenario, ciudad y link de entradas.
+              Anuncia nuevas fechas en vivo con afiche oficial, ciudad, escenario y venta de boletería.
             </p>
             <div className="creation-card-actions-row">
               <Link href="/admin/events/new" className="creation-cta-pill">
@@ -280,13 +344,13 @@ export async function Dashboard() {
         <section className="admin-card dashboard-media-strip-card">
           <div className="card-header-clean">
             <div>
-              <h2>Últimos Archivos & Fotografías Subidas</h2>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Haz clic en cualquier archivo para editarlo o publicarlo en la Galería Oficial
-              </p>
+              <span className="section-eyebrow-pill">
+                <ImageIcon size={12} /> GALERÍA RECIENTE
+              </span>
+              <h2>Tus Últimas Fotografías & Archivos</h2>
             </div>
             <Link href="/admin/media" className="mini-action-link">
-              <Upload size={14} /> Subir más archivos
+              <Upload size={14} /> Ver biblioteca completa
             </Link>
           </div>
 
@@ -311,9 +375,10 @@ export async function Dashboard() {
                       />
                     ) : (
                       <div className="dashboard-media-thumb-icon">
-                        <Video size={26} />
+                        <Video size={28} />
                       </div>
                     )}
+                    <span className="thumb-hover-pill">Gestionar →</span>
                   </div>
                   <span className="dashboard-media-thumb-caption truncate">
                     {title}
@@ -329,7 +394,7 @@ export async function Dashboard() {
       <div className="dashboard-grid">
         <section className="admin-card">
           <div className="card-header-clean">
-            <h2>Música Reciente</h2>
+            <h2>🎵 Música Reciente</h2>
             <Link href="/admin/music/new" className="mini-action-link">
               <Plus size={14} /> Agregar
             </Link>
@@ -351,7 +416,7 @@ export async function Dashboard() {
                       />
                     ) : (
                       <span className="mini-row-icon">
-                        <Music size={15} />
+                        <Music size={16} />
                       </span>
                     )}
                     <div className="item-main">
@@ -362,7 +427,7 @@ export async function Dashboard() {
                     </div>
                   </div>
                   <span className={`status-pill pill-${r.status}`}>
-                    {r.status === "published" ? "Publicado" : "Borrador"}
+                    {r.status === "published" ? "En vivo" : "Borrador"}
                   </span>
                 </Link>
               ))
@@ -374,7 +439,7 @@ export async function Dashboard() {
 
         <section className="admin-card">
           <div className="card-header-clean">
-            <h2>Videos Recientes</h2>
+            <h2>🎬 Videos Recientes</h2>
             <Link href="/admin/videos/new" className="mini-action-link">
               <Plus size={14} /> Agregar
             </Link>
@@ -389,7 +454,7 @@ export async function Dashboard() {
                 >
                   <div className="item-main-with-thumb">
                     <span className="mini-row-icon">
-                      <Video size={15} />
+                      <Video size={16} />
                     </span>
                     <div className="item-main">
                       <strong>{v.title}</strong>
@@ -399,7 +464,7 @@ export async function Dashboard() {
                     </div>
                   </div>
                   <span className={`status-pill pill-${v.status}`}>
-                    {v.status === "published" ? "Publicado" : "Borrador"}
+                    {v.status === "published" ? "En vivo" : "Borrador"}
                   </span>
                 </Link>
               ))
@@ -411,7 +476,7 @@ export async function Dashboard() {
 
         <section className="admin-card">
           <div className="card-header-clean">
-            <h2>Próximos Conciertos</h2>
+            <h2>🎤 Próximos Conciertos</h2>
             <Link href="/admin/events/new" className="mini-action-link">
               <Plus size={14} /> Agendar
             </Link>
@@ -432,7 +497,7 @@ export async function Dashboard() {
                         .join(" · ")}
                     </span>
                   </div>
-                  <ArrowUpRight size={14} className="hover-arrow" />
+                  <ArrowUpRight size={15} className="hover-arrow" />
                 </Link>
               ))
             ) : (
@@ -443,9 +508,9 @@ export async function Dashboard() {
 
         <section className="admin-card">
           <div className="card-header-clean">
-            <h2>Mensajes de Contacto</h2>
+            <h2>💌 Mensajes de Fans</h2>
             <Link href="/admin/messages" className="mini-action-link">
-              Ver todos
+              Ver bandeja
             </Link>
           </div>
           <div className="recent-list">
@@ -462,7 +527,7 @@ export async function Dashboard() {
                     <strong>{m.name}</strong>
                     <span className="item-meta">{m.subject}</span>
                   </div>
-                  <ArrowUpRight size={14} className="hover-arrow" />
+                  <ArrowUpRight size={15} className="hover-arrow" />
                 </Link>
               ))
             ) : (
@@ -475,8 +540,8 @@ export async function Dashboard() {
       {/* Content Overview Chart */}
       <section className="admin-card chart-card">
         <div className="card-header-clean">
-          <h2>Resumen de Contenido en tu Sitio Oficial</h2>
-          <span className="subtle-tag">Actualizado en vivo</span>
+          <h2>Estadísticas de Contenido en tu Sitio Oficial</h2>
+          <span className="subtle-tag">Sincronizado</span>
         </div>
         <ContentChart
           data={["Páginas", "Música", "Videos", "Conciertos", "Galerías"].map(
