@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -13,73 +14,70 @@ import {
   Images,
   FolderOpen,
   Newspaper,
-  MessageSquareQuote,
   Mail,
-  Send,
   Menu,
   Palette,
   Share2,
   Search,
   Users,
   Settings,
-  Sparkles,
+  ChevronDown,
+  Sliders,
 } from "lucide-react";
 
-type NavItem = {
+type GroupItem = {
   key: string;
   label: string;
+  icon: React.ComponentType<{ size?: number; className?: string }>;
+  badge?: string;
 };
 
 type Group = {
   title: string;
-  items: {
-    key: string;
-    label: string;
-    icon: React.ComponentType<{ size?: number; className?: string }>;
-    badge?: string;
-  }[];
+  items: GroupItem[];
 };
 
-const GROUPS: Group[] = [
+const PRIMARY_GROUPS: Group[] = [
   {
-    title: "General",
+    title: "Estudio Principal",
     items: [
-      { key: "", label: "Dashboard", icon: LayoutDashboard },
-      { key: "home", label: "Portada / Inicio", icon: Home },
+      { key: "", label: "Panel Principal", icon: LayoutDashboard },
+      { key: "home", label: "Editar Portada Web", icon: Home, badge: "Inicio" },
     ],
   },
   {
-    title: "Música & Medios",
+    title: "Contenido Oficial",
     items: [
-      { key: "music", label: "Lanzamientos", icon: Disc3, badge: "Discografía" },
-      { key: "tracks", label: "Canciones", icon: Music },
-      { key: "videos", label: "Videos", icon: Video },
-      { key: "events", label: "Conciertos", icon: Calendar },
-      { key: "galleries", label: "Galerías", icon: Images },
-      { key: "media", label: "Archivos & Fotos", icon: FolderOpen },
+      {
+        key: "media",
+        label: "Subir Fotos & Videos",
+        icon: FolderOpen,
+        badge: "Rápido",
+      },
+      { key: "music", label: "Música & Álbumes", icon: Disc3 },
+      { key: "tracks", label: "Canciones & Audios", icon: Music },
+      { key: "videos", label: "Videos Oficiales", icon: Video },
+      { key: "events", label: "Conciertos & Fechas", icon: Calendar },
+      { key: "galleries", label: "Álbumes de Galería", icon: Images },
     ],
   },
   {
-    title: "Contenido & Audiencia",
+    title: "Identidad & Contacto",
     items: [
-      { key: "pages", label: "Páginas", icon: FileText },
-      { key: "press", label: "Prensa", icon: Newspaper },
-      { key: "testimonials", label: "Testimonios", icon: MessageSquareQuote },
-      { key: "messages", label: "Mensajes", icon: Mail },
-      { key: "newsletter", label: "Newsletter", icon: Send },
+      { key: "appearance", label: "Diseño & Colores", icon: Palette },
+      { key: "social", label: "Redes Sociales", icon: Share2 },
+      { key: "messages", label: "Mensajes Recibidos", icon: Mail },
+      { key: "settings", label: "Datos del Artista", icon: Settings },
     ],
   },
-  {
-    title: "Diseño & Ajustes",
-    items: [
-      { key: "appearance", label: "Apariencia", icon: Palette, badge: "Color/Hero" },
-      { key: "navigation", label: "Menús", icon: Menu },
-      { key: "social", label: "Redes sociales", icon: Share2 },
-      { key: "seo", label: "SEO", icon: Search },
-      { key: "users", label: "Usuarios", icon: Users },
-      { key: "settings", label: "Configuración", icon: Settings },
-    ],
-  },
+];
+
+const SECONDARY_ITEMS: GroupItem[] = [
+  { key: "pages", label: "Páginas de la Web", icon: FileText },
+  { key: "press", label: "Prensa & Noticias", icon: Newspaper },
+  { key: "navigation", label: "Menús de Navegación", icon: Menu },
+  { key: "seo", label: "Buscadores (SEO)", icon: Search },
+  { key: "users", label: "Accesos & Usuarios", icon: Users },
 ];
 
 export function SidebarNav({ allowedKeys }: { allowedKeys: string[] }) {
@@ -94,11 +92,20 @@ export function SidebarNav({ allowedKeys }: { allowedKeys: string[] }) {
   };
 
   const allowedSet = new Set(allowedKeys);
+  const visibleSecondary = SECONDARY_ITEMS.filter((item) =>
+    allowedSet.has(item.key),
+  );
+  const isSecondaryActive = visibleSecondary.some((item) =>
+    isCurrent(item.key),
+  );
+  const [showMore, setShowMore] = useState(isSecondaryActive);
 
   return (
     <nav className="admin-nav-grouped" aria-label="Navegación del Administrador">
-      {GROUPS.map((group) => {
-        const visibleItems = group.items.filter((item) => allowedSet.has(item.key));
+      {PRIMARY_GROUPS.map((group) => {
+        const visibleItems = group.items.filter((item) =>
+          allowedSet.has(item.key),
+        );
         if (visibleItems.length === 0) return null;
 
         return (
@@ -130,6 +137,52 @@ export function SidebarNav({ allowedKeys }: { allowedKeys: string[] }) {
           </div>
         );
       })}
+
+      {visibleSecondary.length > 0 && (
+        <div className="admin-nav-group admin-nav-more-group">
+          <button
+            type="button"
+            className={`admin-nav-more-toggle ${
+              showMore || isSecondaryActive ? "is-open" : ""
+            }`}
+            onClick={() => setShowMore((v) => !v)}
+          >
+            <span className="flex items-center gap-2">
+              <Sliders size={14} />
+              <span>Más herramientas</span>
+            </span>
+            <ChevronDown
+              size={14}
+              className={`more-chevron ${
+                showMore || isSecondaryActive ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+
+          {(showMore || isSecondaryActive) && (
+            <div className="admin-nav-items mt-1">
+              {visibleSecondary.map((item) => {
+                const active = isCurrent(item.key);
+                const Icon = item.icon;
+                const href = `/admin/${item.key}`;
+
+                return (
+                  <Link
+                    key={item.key}
+                    href={href}
+                    className={`admin-nav-link ${active ? "active" : ""}`}
+                  >
+                    <span className="nav-icon-wrap">
+                      <Icon size={15} />
+                    </span>
+                    <span className="nav-label">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
     </nav>
   );
 }

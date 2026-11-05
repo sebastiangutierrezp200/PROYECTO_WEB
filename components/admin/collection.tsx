@@ -14,22 +14,40 @@ import {
   Trash2,
   Edit3,
   Globe,
-  Radio,
   Music,
   Video,
   Calendar,
   Layers,
-  ArrowUpRight,
-  Filter,
+  ExternalLink,
+  Play,
+  Images,
+  Headphones,
 } from "lucide-react";
 import { entities } from "@/lib/registry";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { saveEntity } from "@/lib/actions/cms";
-import { str, safeUrl } from "@/lib/utils";
+import { str, safeUrl, formatDate } from "@/lib/utils";
 import { can } from "@/lib/permissions";
 import type { RecordData, Role } from "@/types/cms";
 import { InviteUser } from "./user-tools";
+
+function extractYouTubeId(url: string): string | null {
+  if (!url) return null;
+  const match = url.match(
+    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/,
+  );
+  return match ? match[1] : null;
+}
+
+const PUBLIC_PATHS: Record<string, string> = {
+  music: "/musica",
+  tracks: "/musica",
+  videos: "/videos",
+  events: "/conciertos",
+  galleries: "/galeria",
+  press: "/prensa",
+};
 
 export function Collection({
   entityKey,
@@ -44,9 +62,22 @@ export function Collection({
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [viewMode, setViewMode] = useState<"cards" | "table">(
-    ["music", "videos", "events", "galleries"].includes(entityKey) ? "cards" : "table"
+    [
+      "music",
+      "tracks",
+      "videos",
+      "events",
+      "galleries",
+      "press",
+      "pages",
+    ].includes(entityKey)
+      ? "cards"
+      : "table",
   );
-  const [notice, setNotice] = useState<{ text: string; type: "success" | "error" } | null>(null);
+  const [notice, setNotice] = useState<{
+    text: string;
+    type: "success" | "error";
+  } | null>(null);
   const [publishingId, setPublishingId] = useState<string | null>(null);
   const router = useRouter();
 
@@ -62,7 +93,8 @@ export function Collection({
       (statusFilter === "draft" && r.status !== "published");
 
     const matchesSearch = Object.values(r).some(
-      (v) => typeof v === "string" && v.toLowerCase().includes(search.toLowerCase())
+      (v) =>
+        typeof v === "string" && v.toLowerCase().includes(search.toLowerCase()),
     );
 
     return matchesStatus && matchesSearch;
@@ -98,29 +130,40 @@ export function Collection({
   }
 
   const getItemImage = (r: RecordData): string | null => {
-    return (
+    const direct =
       (r.cover_url as string) ||
       (r.thumbnail_url as string) ||
       (r.poster_url as string) ||
+      (r.image_url as string) ||
       (r.avatar_url as string) ||
-      null
-    );
+      null;
+    if (direct) return direct;
+    if (entityKey === "videos") {
+      const ytId = extractYouTubeId(str(r.video_url || r.embed_url));
+      if (ytId) return `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
+    }
+    return null;
   };
 
   const getEntityIcon = () => {
     switch (entityKey) {
       case "music":
         return Music;
+      case "tracks":
+        return Headphones;
       case "videos":
         return Video;
       case "events":
         return Calendar;
+      case "galleries":
+        return Images;
       default:
         return Layers;
     }
   };
 
   const EntityIcon = getEntityIcon();
+  const publicPath = PUBLIC_PATHS[entityKey];
 
   return (
     <div className="collection-view-container">
@@ -137,17 +180,33 @@ export function Collection({
         <div className="collection-header-left">
           <div className="collection-badge-chip">
             <EntityIcon size={14} className="text-fuchsia-500" />
-            <span>MÓDULO EDITORIAL</span>
+            <span>GESTIÓN EN TIEMPO REAL</span>
           </div>
           <h1 className="collection-title">{entity.label}</h1>
           <p className="collection-subtitle">
-            Administra, organiza y publica tus {entity.label.toLowerCase()} en tiempo real.
+            Sube, edita y publica tus {entity.label.toLowerCase()} directamente en tu página web oficial.
           </p>
         </div>
 
         <div className="collection-header-actions">
+          {publicPath && (
+            <Link
+              href={publicPath}
+              target="_blank"
+              className="btn-secondary-outline"
+              style={{ textDecoration: "none" }}
+            >
+              <ExternalLink size={15} />
+              <span>Ver en la web</span>
+            </Link>
+          )}
+
           {entityKey === "newsletter" && (
-            <Button variant="outline" onClick={exportCsv} className="btn-secondary-modern">
+            <Button
+              variant="outline"
+              onClick={exportCsv}
+              className="btn-secondary-modern"
+            >
               <Download size={15} />
               Exportar CSV
             </Button>
@@ -159,7 +218,7 @@ export function Collection({
               <Button asChild className="btn-primary-glow">
                 <Link href={`/admin/${entityKey}/new`}>
                   <Plus size={16} />
-                  <span>Crear {entity.singular.toLowerCase()}</span>
+                  <span>Agregar {entity.singular.toLowerCase()}</span>
                 </Link>
               </Button>
             )}
@@ -199,14 +258,18 @@ export function Collection({
               Todos <span className="pill-count">{records.length}</span>
             </button>
             <button
-              className={`filter-pill ${statusFilter === "published" ? "active" : ""}`}
+              className={`filter-pill ${
+                statusFilter === "published" ? "active" : ""
+              }`}
               onClick={() => setStatusFilter("published")}
             >
               <span className="dot-indicator dot-published"></span>
               Publicados <span className="pill-count">{publishedCount}</span>
             </button>
             <button
-              className={`filter-pill ${statusFilter === "draft" ? "active" : ""}`}
+              className={`filter-pill ${
+                statusFilter === "draft" ? "active" : ""
+              }`}
               onClick={() => setStatusFilter("draft")}
             >
               <span className="dot-indicator dot-draft"></span>
@@ -220,7 +283,7 @@ export function Collection({
           <button
             className={`toggle-btn ${viewMode === "cards" ? "active" : ""}`}
             onClick={() => setViewMode("cards")}
-            title="Vista en tarjetas"
+            title="Vista en tarjetas visuales"
           >
             <LayoutGrid size={16} />
           </button>
@@ -252,38 +315,57 @@ export function Collection({
                 r.id,
             );
             const isPublished = r.status === "published";
+            const audioUrl = str(r.audio_preview_url);
 
             return (
               <div key={r.id} className="collection-media-card">
                 {/* Card Artwork / Preview */}
-                <div className="card-artwork-wrap">
+                <Link
+                  href={`/admin/${entityKey}/${r.id}`}
+                  className="card-artwork-wrap"
+                >
                   {img ? (
                     <Image
                       src={safeUrl(img)}
                       alt={title}
                       fill
+                      unoptimized
                       className="card-artwork-img"
                       sizes="(max-width: 768px) 100vw, 300px"
                     />
                   ) : (
                     <div className="card-artwork-placeholder">
-                      <EntityIcon size={36} className="text-slate-400" />
+                      <EntityIcon size={36} className="text-fuchsia-400/70" />
                     </div>
                   )}
 
-                  {/* Status Overlay Badge */}
-                  <div className="card-badge-overlay">
-                    <span className={`status-badge-modern badge-${r.status || "draft"}`}>
-                      <span className="badge-glow-dot"></span>
-                      {r.status === "published"
-                        ? "Publicado"
-                        : r.status === "scheduled"
-                          ? "Programado"
-                          : "Borrador"}
+                  {entityKey === "videos" && (
+                    <span className="card-play-indicator">
+                      <Play size={18} fill="currentColor" />
                     </span>
-                    {!!r.is_demo && <span className="badge-demo">Demo</span>}
-                  </div>
-                </div>
+                  )}
+
+                  {/* Status Overlay Badge */}
+                  {entity.publishing && (
+                    <div className="card-badge-overlay">
+                      <span
+                        className={`status-badge-modern badge-${
+                          r.status || "draft"
+                        }`}
+                      >
+                        <span className="badge-glow-dot"></span>
+                        {r.status === "published"
+                          ? "Publicado"
+                          : r.status === "scheduled"
+                            ? "Programado"
+                            : "Borrador"}
+                      </span>
+                      {!!r.featured && (
+                        <span className="badge-demo">★ Destacado</span>
+                      )}
+                    </div>
+                  )}
+                </Link>
 
                 {/* Card Info */}
                 <div className="card-body-content">
@@ -291,11 +373,40 @@ export function Collection({
                     {title}
                   </h3>
                   <div className="card-item-meta">
-                    {Boolean(r.release_type) && <span className="meta-tag">{str(r.release_type)}</span>}
-                    {Boolean(r.platform) && <span className="meta-tag">{str(r.platform)}</span>}
-                    {Boolean(r.venue) && <span className="meta-tag">{str(r.venue)}</span>}
-                    {Boolean(r.role) && <span className="meta-tag">{str(r.role)}</span>}
+                    {Boolean(r.release_type) && (
+                      <span className="meta-tag">{str(r.release_type)}</span>
+                    )}
+                    {Boolean(r.platform) && (
+                      <span className="meta-tag">{str(r.platform)}</span>
+                    )}
+                    {Boolean(r.venue || r.city) && (
+                      <span className="meta-tag">
+                        {[str(r.venue), str(r.city)].filter(Boolean).join(" · ")}
+                      </span>
+                    )}
+                    {Boolean(r.start_at || r.release_date || r.event_date) && (
+                      <span className="meta-tag">
+                        {formatDate(r.start_at || r.release_date || r.event_date)}
+                      </span>
+                    )}
+                    {Boolean(r.duration) && (
+                      <span className="meta-tag">{str(r.duration)}</span>
+                    )}
+                    {Boolean(r.slug && entityKey === "pages") && (
+                      <span className="meta-tag">/{str(r.slug)}</span>
+                    )}
                   </div>
+
+                  {/* Inline Audio Player for Tracks */}
+                  {audioUrl && (
+                    <div className="card-inline-audio">
+                      <audio
+                        controls
+                        src={safeUrl(audioUrl)}
+                        className="w-full h-8"
+                      />
+                    </div>
+                  )}
 
                   {/* Card Actions Footer */}
                   <div className="card-actions-footer">
@@ -319,19 +430,26 @@ export function Collection({
                           const nextMode = isPublished ? "save" : "publish";
                           const res = await saveEntity(
                             entityKey,
-                            { ...r, status: nextMode === "publish" ? "published" : "draft" },
-                            nextMode
+                            {
+                              ...r,
+                              status:
+                                nextMode === "publish" ? "published" : "draft",
+                            },
+                            nextMode,
                           );
                           setPublishingId(null);
                           if (res.ok) {
                             showToast(
                               nextMode === "publish"
                                 ? "¡Publicado en vivo con éxito!"
-                                : "Cambiado a borrador"
+                                : "Cambiado a borrador",
                             );
                             router.refresh();
                           } else {
-                            showToast(res.error || "No se pudo actualizar", "error");
+                            showToast(
+                              res.error || "No se pudo actualizar",
+                              "error",
+                            );
                           }
                         }}
                       >
@@ -340,7 +458,7 @@ export function Collection({
                           {publishingId === str(r.id)
                             ? "Guardando…"
                             : isPublished
-                              ? "En vivo"
+                              ? "En vivo ✓"
                               : "Publicar"}
                         </span>
                       </button>
@@ -355,20 +473,23 @@ export function Collection({
                           onClick={async () => {
                             if (
                               !window.confirm(
-                                `¿Eliminar "${title}"? Esta acción no se puede deshacer.`
+                                `¿Eliminar "${title}"? Esta acción no se puede deshacer.`,
                               )
                             )
                               return;
                             const result = await saveEntity(
                               entityKey,
                               { id: r.id },
-                              "delete"
+                              "delete",
                             );
                             if (result.ok) {
                               showToast("Registro eliminado");
                               router.refresh();
                             } else {
-                              showToast(result.error || "Error al eliminar", "error");
+                              showToast(
+                                result.error || "Error al eliminar",
+                                "error",
+                              );
                             }
                           }}
                         >
@@ -417,16 +538,29 @@ export function Collection({
                         >
                           <strong>{title}</strong>
                         </Link>
-                        {!!r.is_demo && <span className="badge-demo">Demo</span>}
+                        {!!r.featured && (
+                          <span className="badge-demo">★ Destacado</span>
+                        )}
                       </div>
                     </td>
                     <td>
                       <span className="table-meta-text">
-                        {str(r.release_type || r.platform || r.venue || r.role || "—")}
+                        {str(
+                          r.release_type ||
+                            r.platform ||
+                            r.venue ||
+                            r.role ||
+                            r.subject ||
+                            "—",
+                        )}
                       </span>
                     </td>
                     <td>
-                      <span className={`status-badge-modern badge-${r.status || "draft"}`}>
+                      <span
+                        className={`status-badge-modern badge-${
+                          r.status || "draft"
+                        }`}
+                      >
                         <span className="badge-glow-dot"></span>
                         {r.status === "published"
                           ? "Publicado"
@@ -459,25 +593,31 @@ export function Collection({
                                 entityKey,
                                 {
                                   ...r,
-                                  status: nextMode === "publish" ? "published" : "draft",
+                                  status:
+                                    nextMode === "publish"
+                                      ? "published"
+                                      : "draft",
                                 },
-                                nextMode
+                                nextMode,
                               );
                               setPublishingId(null);
                               if (res.ok) {
                                 showToast(
                                   nextMode === "publish"
                                     ? "¡Publicado en vivo!"
-                                    : "Borrador guardado"
+                                    : "Borrador guardado",
                                 );
                                 router.refresh();
                               } else {
-                                showToast(res.error || "Error al actualizar", "error");
+                                showToast(
+                                  res.error || "Error al actualizar",
+                                  "error",
+                                );
                               }
                             }}
                           >
                             <Globe size={13} />
-                            <span>{isPublished ? "En vivo" : "Publicar"}</span>
+                            <span>{isPublished ? "En vivo ✓" : "Publicar"}</span>
                           </button>
                         )}
 
@@ -490,20 +630,23 @@ export function Collection({
                               onClick={async () => {
                                 if (
                                   !window.confirm(
-                                    `¿Eliminar "${title}"? Esta acción no se puede deshacer.`
+                                    `¿Eliminar "${title}"? Esta acción no se puede deshacer.`,
                                   )
                                 )
                                   return;
                                 const result = await saveEntity(
                                   entityKey,
                                   { id: r.id },
-                                  "delete"
+                                  "delete",
                                 );
                                 if (result.ok) {
                                   showToast("Registro eliminado");
                                   router.refresh();
                                 } else {
-                                  showToast(result.error || "No se pudo eliminar", "error");
+                                  showToast(
+                                    result.error || "No se pudo eliminar",
+                                    "error",
+                                  );
                                 }
                               }}
                             >
@@ -539,7 +682,7 @@ export function Collection({
               <Button asChild className="btn-primary-glow">
                 <Link href={`/admin/${entityKey}/new`}>
                   <Plus size={16} />
-                  <span>Crear {entity.singular.toLowerCase()}</span>
+                  <span>Agregar {entity.singular.toLowerCase()}</span>
                 </Link>
               </Button>
             )}

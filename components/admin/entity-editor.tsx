@@ -13,7 +13,6 @@ import {
   Smartphone,
   ArrowLeft,
   Sparkles,
-  Check,
   ExternalLink,
   Clock,
   Play,
@@ -21,7 +20,12 @@ import {
   Video,
   Eye,
   History,
-  ShieldCheck,
+  Calendar,
+  MapPin,
+  Sliders,
+  Languages,
+  Headphones,
+  CheckCircle2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FieldControl } from "./fields";
@@ -30,8 +34,50 @@ import { entities } from "@/lib/registry";
 import { saveEntity, restoreRevision } from "@/lib/actions/cms";
 import { can } from "@/lib/permissions";
 import { str, formatDate, safeUrl } from "@/lib/utils";
-import type { Block, RecordData, Role } from "@/types/cms";
+import type { Block, Field, RecordData, Role } from "@/types/cms";
 import { MediaActions } from "./media-actions";
+
+function extractYouTubeId(url: string): string | null {
+  if (!url) return null;
+  const match = url.match(
+    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/,
+  );
+  return match ? match[1] : null;
+}
+
+const STREAMING_KEYS = new Set([
+  "spotify_url",
+  "apple_music_url",
+  "youtube_url",
+  "deezer_url",
+  "amazon_music_url",
+  "external_url",
+]);
+
+const ADVANCED_KEYS = new Set([
+  "slug",
+  "seo_title",
+  "seo_description",
+  "og_image",
+  "position",
+  "latitude",
+  "longitude",
+  "embed_url",
+  "end_at",
+  "address",
+  "ticket_label",
+  "template",
+]);
+
+const PUBLIC_SECTION_LINKS: Record<string, { href: string; label: string }> = {
+  music: { href: "/musica", label: "Ver sección Música" },
+  tracks: { href: "/musica", label: "Ver sección Música" },
+  videos: { href: "/videos", label: "Ver sección Videos" },
+  events: { href: "/conciertos", label: "Ver sección Conciertos" },
+  galleries: { href: "/galeria", label: "Ver Galería Oficial" },
+  media: { href: "/galeria", label: "Ver Galería Oficial" },
+  press: { href: "/prensa", label: "Ver sección Prensa" },
+};
 
 export function EntityEditor({
   entityKey,
@@ -50,7 +96,10 @@ export function EntityEditor({
   const router = useRouter();
   const [data, setData] = useState<RecordData>(initial);
   const [busy, setBusy] = useState(false);
-  const [toast, setToast] = useState<{ text: string; type: "success" | "error" | "info" } | null>(null);
+  const [toast, setToast] = useState<{
+    text: string;
+    type: "success" | "error" | "info";
+  } | null>(null);
   const [width, setWidth] = useState("100%");
   const [preview, setPreview] = useState(false);
   const [revision, setRevision] = useState(0);
@@ -59,12 +108,40 @@ export function EntityEditor({
   const saving = useRef(false);
   const [hasChanges, setHasChanges] = useState(false);
 
-  const showToast = (text: string, type: "success" | "error" | "info" = "success") => {
+  const showToast = (
+    text: string,
+    type: "success" | "error" | "info" = "success",
+  ) => {
     setToast({ text, type });
     setTimeout(() => setToast(null), 4000);
   };
 
   const change = (next: RecordData) => {
+    // Smart auto-fill for YouTube videos so user only pastes 1 link
+    if (entityKey === "videos" && next.video_url !== latest.current.video_url) {
+      const ytId = extractYouTubeId(str(next.video_url));
+      if (ytId) {
+        next = {
+          ...next,
+          platform: "youtube",
+          embed_url: `https://www.youtube.com/embed/${ytId}`,
+          thumbnail_url:
+            next.thumbnail_url ||
+            `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
+        };
+      } else if (
+        str(next.video_url).startsWith("http") &&
+        (str(next.video_url).endsWith(".mp4") ||
+          str(next.video_url).endsWith(".webm") ||
+          str(next.video_url).includes("/storage/v1/object/public/"))
+      ) {
+        next = {
+          ...next,
+          platform: "file",
+        };
+      }
+    }
+
     latest.current = next;
     setData(next);
     dirty.current = true;
@@ -82,7 +159,10 @@ export function EntityEditor({
     } catch {
       saving.current = false;
       setBusy(false);
-      showToast("Se perdió la conexión. Tus cambios siguen en el editor.", "error");
+      showToast(
+        "Se perdió la conexión. Tus cambios siguen en el editor.",
+        "error",
+      );
       return;
     }
     saving.current = false;
@@ -107,9 +187,7 @@ export function EntityEditor({
       latest.current = {
         ...latest.current,
         status: nextStatus,
-        ...(entityKey === "media"
-          ? { in_gallery: mode === "publish" }
-          : {}),
+        ...(entityKey === "media" ? { in_gallery: mode === "publish" } : {}),
       };
       setData(latest.current);
     }
@@ -124,15 +202,13 @@ export function EntityEditor({
         ? "Borrador guardado automáticamente"
         : mode === "publish"
           ? entityKey === "media"
-            ? "¡Foto publicada con éxito en la Galería Oficial!"
+            ? "¡Publicado con éxito en el sitio oficial!"
             : "¡Publicado en vivo en la página web!"
           : mode === "schedule"
             ? "Publicación programada con éxito"
             : mode === "unpublish"
-              ? entityKey === "media"
-                ? "Foto retirada de la galería pública"
-                : "Retirado de la web pública"
-              : "Cambios guardados con éxito"
+              ? "Retirado de la web pública"
+              : "Cambios guardados.",
     );
     setRevision((r) => r + 1);
     router.refresh();
@@ -172,9 +248,50 @@ export function EntityEditor({
     ? str(data.title || data.name || data.label) || entity.singular
     : `Nuevo ${entity.singular.toLowerCase()}`;
 
-  const mediaPreviewImage = (data.cover_url || data.thumbnail_url || data.poster_url || data.avatar_url) as string;
-  const audioPreviewUrl = data.audio_preview_url as string;
-  const videoPreviewUrl = (data.video_url || data.embed_url) as string;
+  // Partition fields into clean, intuitive sections
+  const primaryFields: Field[] = [];
+  const streamingFields: Field[] = [];
+  const advancedFields: Field[] = [];
+  const englishFields: Field[] = [];
+
+  for (const f of entity.fields) {
+    if (f.key.endsWith("_en")) {
+      englishFields.push(f);
+    } else if (entityKey === "music" && STREAMING_KEYS.has(f.key)) {
+      streamingFields.push(f);
+    } else if (ADVANCED_KEYS.has(f.key)) {
+      advancedFields.push(f);
+    } else {
+      primaryFields.push(f);
+    }
+  }
+
+  // Compute live preview artwork & details
+  const ytPreviewId =
+    entityKey === "videos"
+      ? extractYouTubeId(str(data.video_url || data.embed_url))
+      : null;
+  const mediaPreviewImage =
+    str(
+      data.cover_url ||
+        data.thumbnail_url ||
+        data.poster_url ||
+        data.image_url ||
+        data.avatar_url,
+    ) ||
+    (ytPreviewId ? `https://i.ytimg.com/vi/${ytPreviewId}/hqdefault.jpg` : "");
+  const audioPreviewUrl = str(data.audio_preview_url);
+  const videoPreviewUrl = str(data.video_url || data.embed_url);
+
+  const showLiveWebCard = [
+    "music",
+    "tracks",
+    "videos",
+    "events",
+    "galleries",
+    "press",
+  ].includes(entityKey);
+  const publicLink = PUBLIC_SECTION_LINKS[entityKey];
 
   return (
     <div className="editor-view-container">
@@ -208,7 +325,9 @@ export function EntityEditor({
                     : "En biblioteca · Sin publicar"}
                 </span>
               ) : (
-                <span className={`status-badge-modern badge-${data.status || "draft"}`}>
+                <span
+                  className={`status-badge-modern badge-${data.status || "draft"}`}
+                >
                   <span className="badge-glow-dot"></span>
                   {data.status === "published"
                     ? "Publicado en vivo"
@@ -219,9 +338,13 @@ export function EntityEditor({
               )}
               <span className="autosave-tag">
                 {hasChanges ? (
-                  <span className="text-amber-500 font-medium">● Cambios sin guardar</span>
+                  <span className="text-amber-500 font-medium">
+                    ● Cambios sin guardar
+                  </span>
                 ) : (
-                  <span className="text-emerald-500 font-medium">✓ Sincronizado</span>
+                  <span className="text-emerald-500 font-medium">
+                    ✓ Sincronizado
+                  </span>
                 )}
                 {entityKey === "pages" && " · Autoguardado cada 30s"}
               </span>
@@ -230,6 +353,17 @@ export function EntityEditor({
         </div>
 
         <div className="editor-top-actions">
+          {publicLink && (
+            <Link
+              href={publicLink.href}
+              target="_blank"
+              className="btn-view-public-section"
+            >
+              <ExternalLink size={14} />
+              <span>{publicLink.label}</span>
+            </Link>
+          )}
+
           {entityKey === "pages" && data.id && (
             <Button
               variant="outline"
@@ -248,27 +382,12 @@ export function EntityEditor({
             className="btn-save-draft"
           >
             <Save size={15} />
-            <span>
-              {busy
-                ? "Guardando…"
-                : entityKey === "media" || data.status === "published"
-                  ? "Guardar cambios"
-                  : "Guardar borrador"}
-            </span>
+            <span>{busy ? "Guardando…" : "Guardar borrador"}</span>
           </Button>
 
           {entityKey === "media" ? (
             data.in_gallery ? (
               <div className="flex items-center gap-2">
-                <Link
-                  href="/galeria"
-                  target="_blank"
-                  className="btn-publish-glow"
-                  style={{ textDecoration: "none" }}
-                >
-                  <ExternalLink size={15} />
-                  <span>Ver en la web</span>
-                </Link>
                 <Button
                   onClick={() => void save("unpublish")}
                   disabled={busy}
@@ -298,7 +417,13 @@ export function EntityEditor({
                 className="btn-publish-glow"
               >
                 <Globe size={15} />
-                <span>{busy ? "Publicando…" : "Publicar ahora"}</span>
+                <span>
+                  {busy
+                    ? "Publicando…"
+                    : data.status === "published"
+                      ? "Actualizar en la web"
+                      : "Publicar ahora"}
+                </span>
               </Button>
             )
           )}
@@ -312,49 +437,129 @@ export function EntityEditor({
       {/* Main Form Area */}
       <div className={preview ? "editor-with-preview" : "editor-single-pane"}>
         <div className="editor-fields-stack">
-          {/* Quick Media Live Preview if present */}
-          {(mediaPreviewImage || audioPreviewUrl || videoPreviewUrl) && (
-            <div className="admin-card live-media-preview-card">
-              <div className="preview-card-header">
-                <Sparkles size={14} className="text-fuchsia-500" />
-                <span>Vista Previa Multimedia</span>
+          {/* Interactive Live Website Preview Card */}
+          {showLiveWebCard && (
+            <div className="admin-card live-website-simulator-card">
+              <div className="simulator-header">
+                <div className="simulator-badge">
+                  <Sparkles size={14} className="text-fuchsia-400" />
+                  <span>VISTA PREVIA EN TIEMPO REAL · ASÍ SE VERÁ EN TU WEB</span>
+                </div>
+                <span className="simulator-status-tag">
+                  {data.status === "published" ? (
+                    <>
+                      <CheckCircle2 size={13} className="text-emerald-400" /> Visible para tus fans
+                    </>
+                  ) : (
+                    "Modo vista previa · Pulsa «Publicar ahora» para lanzarlo"
+                  )}
+                </span>
               </div>
-              <div className="preview-card-body">
-                {mediaPreviewImage && (
-                  <div className="preview-thumb-box">
-                    <Image
-                      src={safeUrl(mediaPreviewImage)}
-                      alt="Portada"
-                      fill
-                      className="preview-cover-img"
-                    />
+
+              <div className="simulator-stage">
+                <div className="simulator-showcase-card">
+                  <div className="simulator-media-box">
+                    {mediaPreviewImage ? (
+                      <Image
+                        src={safeUrl(mediaPreviewImage)}
+                        alt={str(data.title || "Vista previa")}
+                        fill
+                        unoptimized
+                        className="simulator-cover-img"
+                      />
+                    ) : (
+                      <div className="simulator-placeholder-art">
+                        {entityKey === "videos" ? (
+                          <Video size={36} />
+                        ) : entityKey === "events" ? (
+                          <Calendar size={36} />
+                        ) : (
+                          <Music size={36} />
+                        )}
+                        <span>Sube una portada abajo para verla aquí</span>
+                      </div>
+                    )}
+                    {entityKey === "videos" && (
+                      <div className="simulator-play-circle">
+                        <Play size={22} fill="currentColor" />
+                      </div>
+                    )}
+                    {Boolean(data.featured) && (
+                      <span className="simulator-featured-pill">★ DESTACADO</span>
+                    )}
                   </div>
-                )}
-                <div className="preview-media-controls">
-                  {audioPreviewUrl && (
-                    <div className="audio-preview-box">
-                      <span className="audio-label">
-                        <Music size={14} /> Reproducir fragmento de audio:
+
+                  <div className="simulator-info-box">
+                    <div className="simulator-eyebrow-row">
+                      <span className="simulator-type-chip">
+                        {str(
+                          data.release_type ||
+                            data.platform ||
+                            data.publication ||
+                            entity.singular,
+                        ).toUpperCase()}
                       </span>
-                      <audio controls src={safeUrl(audioPreviewUrl)} className="w-full h-8" />
+                      {Boolean(data.release_date || data.event_date || data.start_at) && (
+                        <span className="simulator-date-chip">
+                          {formatDate(
+                            data.release_date || data.event_date || data.start_at,
+                          )}
+                        </span>
+                      )}
                     </div>
-                  )}
-                  {videoPreviewUrl && (
-                    <div className="video-link-badge">
-                      <Video size={14} />
-                      <span className="truncate">{videoPreviewUrl}</span>
-                    </div>
-                  )}
+
+                    <h3 className="simulator-card-title">
+                      {str(data.title) || `Título de tu ${entity.singular.toLowerCase()}…`}
+                    </h3>
+
+                    {entityKey === "events" && Boolean(data.venue || data.city) && (
+                      <p className="simulator-location-row">
+                        <MapPin size={14} />
+                        <span>
+                          {[str(data.venue), str(data.city), str(data.country)]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                      </p>
+                    )}
+
+                    {audioPreviewUrl && (
+                      <div className="simulator-audio-wrap">
+                        <audio
+                          controls
+                          src={safeUrl(audioPreviewUrl)}
+                          className="w-full h-9"
+                        />
+                      </div>
+                    )}
+
+                    {videoPreviewUrl && !audioPreviewUrl && (
+                      <div className="simulator-video-url-pill">
+                        <Play size={12} />
+                        <span className="truncate">{videoPreviewUrl}</span>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
           )}
 
-          {/* Form Fields Card */}
+          {/* Essential Primary Form Fields Card */}
           <div className="admin-card editor-form-card">
-            <h2 className="editor-section-title">Información Principal</h2>
+            <div className="editor-section-header">
+              <div>
+                <h2 className="editor-section-title">
+                  Información Principal de tu {entity.singular}
+                </h2>
+                <p className="editor-section-subtitle">
+                  Completa los datos esenciales y sube tus archivos directamente aquí.
+                </p>
+              </div>
+            </div>
+
             <div className="form-grid">
-              {entity.fields.map((f) => (
+              {primaryFields.map((f) => (
                 <FieldControl
                   key={f.key}
                   field={f}
@@ -368,20 +573,38 @@ export function EntityEditor({
                   onChange={(v) => change({ ...latest.current, [f.key]: v })}
                 />
               ))}
-
-              {entity.publishing && (
-                <FieldControl
-                  field={{
-                    key: "is_demo",
-                    label: "Marcar como contenido de demostración",
-                    type: "boolean",
-                  }}
-                  value={data.is_demo}
-                  onChange={(v) => change({ ...latest.current, is_demo: v })}
-                />
-              )}
             </div>
           </div>
+
+          {/* Dedicated Streaming Platforms Card for Music */}
+          {streamingFields.length > 0 && (
+            <div className="admin-card editor-streaming-card">
+              <div className="editor-section-header">
+                <div className="flex items-center gap-2">
+                  <Headphones size={20} className="text-fuchsia-400" />
+                  <div>
+                    <h2 className="editor-section-title">
+                      Plataformas de Streaming Musical
+                    </h2>
+                    <p className="editor-section-subtitle">
+                      Pega los enlaces donde tus fans pueden escuchar este lanzamiento (Spotify, YouTube, Apple Music…).
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="form-grid">
+                {streamingFields.map((f) => (
+                  <FieldControl
+                    key={f.key}
+                    field={f}
+                    value={data[f.key]}
+                    options={options}
+                    onChange={(v) => change({ ...latest.current, [f.key]: v })}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Block Editor for Pages */}
           {entityKey === "pages" && (
@@ -398,52 +621,134 @@ export function EntityEditor({
             </div>
           )}
 
-          {/* Scheduling & Publication Card */}
-          {entity.publishing && publishable && (
-            <div className="admin-card schedule-card">
-              <h2 className="editor-section-title">Programación & Estado</h2>
-              <p className="text-sm text-slate-500 mb-4">
-                Programa la fecha exacta de publicación o cambia la visibilidad pública.
-              </p>
-              <FieldControl
-                field={{
-                  key: "scheduled_at",
-                  label: "Fecha y hora de estreno (hora local)",
-                  type: "datetime",
-                }}
-                value={data.scheduled_at}
-                onChange={(v) => change({ ...latest.current, scheduled_at: v })}
-              />
-              <div className="row wrap mt-4">
-                <Button
-                  variant="outline"
-                  disabled={busy || !data.scheduled_at}
-                  onClick={() => void save("schedule")}
-                  className="btn-schedule"
-                >
-                  <Clock size={14} />
-                  Programar fecha
-                </Button>
-                {data.id && (
-                  <>
-                    <Button
-                      variant="outline"
-                      disabled={busy}
-                      onClick={() => void save("unpublish")}
-                    >
-                      Despublicar (Mover a borrador)
-                    </Button>
-                    <Button
-                      variant="outline"
-                      disabled={busy}
-                      onClick={() => void save("archive")}
-                    >
-                      Archivar
-                    </Button>
-                  </>
+          {/* Collapsible Advanced Options, Scheduling, SEO & English Translation */}
+          {(advancedFields.length > 0 ||
+            englishFields.length > 0 ||
+            (entity.publishing && publishable)) && (
+            <details className="admin-card admin-advanced-accordion">
+              <summary className="advanced-accordion-summary">
+                <div className="summary-left">
+                  <Sliders size={17} className="text-fuchsia-400" />
+                  <div>
+                    <strong>
+                      Opciones Avanzadas, Programación, SEO y Traducción (Opcional)
+                    </strong>
+                    <span>
+                      Personaliza enlaces (slug), programación automática, buscadores (Google) o versión en inglés
+                    </span>
+                  </div>
+                </div>
+                <span className="summary-pill">Expandir</span>
+              </summary>
+
+              <div className="advanced-accordion-body">
+                {advancedFields.length > 0 && (
+                  <div className="advanced-sub-block">
+                    <h3 className="advanced-sub-title">
+                      Ajustes Técnicos y Buscadores (SEO)
+                    </h3>
+                    <div className="form-grid">
+                      {advancedFields.map((f) => (
+                        <FieldControl
+                          key={f.key}
+                          field={f}
+                          value={data[f.key]}
+                          options={options}
+                          onChange={(v) =>
+                            change({ ...latest.current, [f.key]: v })
+                          }
+                        />
+                      ))}
+                      {entity.publishing && (
+                        <FieldControl
+                          field={{
+                            key: "is_demo",
+                            label: "Marcar como contenido de demostración",
+                            type: "boolean",
+                          }}
+                          value={data.is_demo}
+                          onChange={(v) =>
+                            change({ ...latest.current, is_demo: v })
+                          }
+                        />
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {englishFields.length > 0 && (
+                  <div className="advanced-sub-block">
+                    <h3 className="advanced-sub-title">
+                      <Languages size={15} /> Traducción al Inglés (Opcional)
+                    </h3>
+                    <p className="text-xs text-slate-400 mb-3">
+                      Si dejas estos campos vacíos, la web mostrará automáticamente tu contenido en español.
+                    </p>
+                    <div className="form-grid">
+                      {englishFields.map((f) => (
+                        <FieldControl
+                          key={f.key}
+                          field={f}
+                          value={data[f.key]}
+                          options={options}
+                          onChange={(v) =>
+                            change({ ...latest.current, [f.key]: v })
+                          }
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {entity.publishing && publishable && (
+                  <div className="advanced-sub-block">
+                    <h3 className="advanced-sub-title">
+                      <Clock size={15} /> Programar Fecha de Estreno & Estado
+                    </h3>
+                    <FieldControl
+                      field={{
+                        key: "scheduled_at",
+                        label: "Fecha y hora de estreno (hora local)",
+                        type: "datetime",
+                      }}
+                      value={data.scheduled_at}
+                      onChange={(v) =>
+                        change({ ...latest.current, scheduled_at: v })
+                      }
+                    />
+                    <div className="row wrap mt-4">
+                      <Button
+                        variant="outline"
+                        disabled={busy || !data.scheduled_at}
+                        onClick={() => void save("schedule")}
+                        className="btn-schedule"
+                      >
+                        <Clock size={14} />
+                        Programar fecha
+                      </Button>
+                      {data.id && (
+                        <>
+                          <Button
+                            variant="outline"
+                            disabled={busy}
+                            onClick={() => void save("unpublish")}
+                          >
+                            Pasar a borrador (Ocultar de la web)
+                          </Button>
+                          <Button
+                            variant="outline"
+                            disabled={busy}
+                            onClick={() => void save("archive")}
+                          >
+                            Archivar
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                  </div>
                 )}
               </div>
-            </div>
+            </details>
           )}
 
           {/* Duplicate Action */}
@@ -515,7 +820,10 @@ export function EntityEditor({
                           setRevision((n) => n + 1);
                           router.refresh();
                         } else {
-                          showToast(result.error || "No se pudo restaurar", "error");
+                          showToast(
+                            result.error || "No se pudo restaurar",
+                            "error",
+                          );
                         }
                       }}
                       className="btn-restore"
