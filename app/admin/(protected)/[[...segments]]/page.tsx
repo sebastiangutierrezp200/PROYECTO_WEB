@@ -7,7 +7,7 @@ import { Collection } from "@/components/admin/collection";
 import { EntityEditor } from "@/components/admin/entity-editor";
 import { SettingsEditor } from "@/components/admin/appearance";
 import { MediaLibrary } from "@/components/admin/media-library";
-import { defaultTheme } from "@/lib/demo";
+import { defaultTheme, demoData } from "@/lib/demo";
 import type { RecordData } from "@/types/cms";
 export default async function AdminPage({
   params,
@@ -74,10 +74,15 @@ export default async function AdminPage({
         .from(key === "appearance" ? "theme_settings" : "site_settings")
         .select("*"),
     ]);
+    const defaultSiteSettings =
+      (demoData.site_settings?.[0]?.value as RecordData) || {};
     const initial =
       key === "appearance"
         ? { ...defaultTheme, ...rows?.find((r) => r.is_active)?.tokens }
-        : rows?.find((r) => r.key === "general")?.value || {};
+        : {
+            ...defaultSiteSettings,
+            ...(rows?.find((r) => r.key === "general")?.value || {}),
+          };
     return (
       <SettingsEditor
         kind={key as "appearance" | "settings"}

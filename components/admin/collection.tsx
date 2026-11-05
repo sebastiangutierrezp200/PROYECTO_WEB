@@ -24,6 +24,11 @@ import {
   Headphones,
   CheckCircle2,
   Clock,
+  Share2,
+  Mail,
+  Send,
+  Phone,
+  Check,
 } from "lucide-react";
 import { entities } from "@/lib/registry";
 import { Button } from "@/components/ui/button";
@@ -49,6 +54,8 @@ const PUBLIC_PATHS: Record<string, string> = {
   events: "/conciertos",
   galleries: "/galeria",
   press: "/prensa",
+  social: "/",
+  messages: "/contacto",
 };
 
 const MODULE_ACCENTS: Record<string, string> = {
@@ -57,7 +64,54 @@ const MODULE_ACCENTS: Record<string, string> = {
   videos: "banner-accent-indigo",
   events: "banner-accent-emerald",
   galleries: "banner-accent-violet",
+  social: "banner-accent-rose",
+  messages: "banner-accent-indigo",
 };
+
+const SOCIAL_PRESETS = [
+  {
+    platform: "instagram",
+    label: "Instagram Oficial",
+    placeholder: "https://instagram.com/leymar...",
+    gradient: "linear-gradient(135deg, #f43f5e, #d946ef, #f59e0b)",
+    badge: "Red Principal",
+  },
+  {
+    platform: "spotify",
+    label: "Spotify Artista",
+    placeholder: "https://open.spotify.com/artist/...",
+    gradient: "linear-gradient(135deg, #10b981, #059669)",
+    badge: "Streaming",
+  },
+  {
+    platform: "youtube",
+    label: "Canal de YouTube",
+    placeholder: "https://youtube.com/@leymar...",
+    gradient: "linear-gradient(135deg, #ef4444, #b91c1c)",
+    badge: "Videoclips",
+  },
+  {
+    platform: "tiktok",
+    label: "TikTok Oficial",
+    placeholder: "https://tiktok.com/@leymar...",
+    gradient: "linear-gradient(135deg, #0f172a, #ec4899, #06b6d4)",
+    badge: "Viral",
+  },
+  {
+    platform: "apple_music",
+    label: "Apple Music",
+    placeholder: "https://music.apple.com/artist/...",
+    gradient: "linear-gradient(135deg, #fb7185, #e11d48)",
+    badge: "Streaming",
+  },
+  {
+    platform: "facebook",
+    label: "Facebook / Comunidad",
+    placeholder: "https://facebook.com/leymar...",
+    gradient: "linear-gradient(135deg, #3b82f6, #1d4ed8)",
+    badge: "Comunidad",
+  },
+];
 
 export function Collection({
   entityKey,
@@ -80,6 +134,8 @@ export function Collection({
       "galleries",
       "press",
       "pages",
+      "social",
+      "messages",
     ].includes(entityKey)
       ? "cards"
       : "table",
@@ -89,6 +145,7 @@ export function Collection({
     type: "success" | "error";
   } | null>(null);
   const [publishingId, setPublishingId] = useState<string | null>(null);
+  const [socialDrafts, setSocialDrafts] = useState<Record<string, string>>({});
   const router = useRouter();
 
   const showToast = (text: string, type: "success" | "error" = "success") => {
@@ -167,6 +224,10 @@ export function Collection({
         return Calendar;
       case "galleries":
         return Images;
+      case "social":
+        return Share2;
+      case "messages":
+        return Mail;
       default:
         return Layers;
     }
@@ -175,6 +236,320 @@ export function Collection({
   const EntityIcon = getEntityIcon();
   const publicPath = PUBLIC_PATHS[entityKey];
   const bannerClass = MODULE_ACCENTS[entityKey] || "banner-accent-rose";
+
+  // Dedicated Interactive Studio for Social Media (/admin/social)
+  if (entityKey === "social") {
+    return (
+      <div className="collection-view-container">
+        {notice && (
+          <div className={`collection-toast toast-${notice.type}`}>
+            <Sparkles size={16} />
+            <span>{notice.text}</span>
+          </div>
+        )}
+
+        <div className="collection-hero-banner banner-accent-rose">
+          <div className="collection-hero-left">
+            <div className="collection-floating-icon-box">
+              <Share2 size={28} />
+            </div>
+            <div className="collection-hero-copy">
+              <div className="collection-badge-chip">
+                <Sparkles size={13} />
+                <span>CONEXIÓN CON TUS FANS · REDES OFICIALES</span>
+              </div>
+              <h1 className="collection-title">Redes Sociales & Plataformas</h1>
+              <p className="collection-subtitle">
+                Pega los enlaces de tu Instagram, Spotify, YouTube o TikTok aquí mismo y actívalos en 1 clic en toda tu web.
+              </p>
+              <div className="collection-live-stats-row">
+                <span className="mini-stat-pill is-live">
+                  <CheckCircle2 size={13} />
+                  <strong>
+                    {records.filter((r) => r.enabled !== false).length}
+                  </strong>{" "}
+                  redes activas en la web
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="collection-header-actions">
+            <Link
+              href="/"
+              target="_blank"
+              className="btn-secondary-outline"
+              style={{ textDecoration: "none" }}
+            >
+              <ExternalLink size={15} />
+              <span>Ver en la web</span>
+            </Link>
+            <Button asChild className="btn-primary-glow">
+              <Link href="/admin/social/new">
+                <Plus size={17} />
+                <span>Otra red personalizada</span>
+              </Link>
+            </Button>
+          </div>
+        </div>
+
+        {/* Interactive 6-Platform Quick Connect Grid */}
+        <div className="social-studio-grid">
+          {SOCIAL_PRESETS.map((preset, idx) => {
+            const existing = records.find(
+              (r) =>
+                str(r.platform).toLowerCase() === preset.platform.toLowerCase(),
+            );
+            const currentUrl =
+              socialDrafts[preset.platform] !== undefined
+                ? socialDrafts[preset.platform]
+                : str(existing?.url || "");
+            const isEnabled = existing ? Boolean(existing.enabled) : false;
+
+            return (
+              <div
+                key={preset.platform}
+                className={`social-studio-card ${
+                  existing && isEnabled ? "is-connected" : ""
+                }`}
+                style={{ animationDelay: `${idx * 60}ms` }}
+              >
+                <div className="social-card-top">
+                  <div
+                    className="social-brand-orb"
+                    style={{ background: preset.gradient }}
+                  >
+                    <Share2 size={22} />
+                  </div>
+                  <div className="social-brand-titles">
+                    <span className="social-brand-tag">{preset.badge}</span>
+                    <h3>{preset.label}</h3>
+                  </div>
+                  <span
+                    className={`social-live-chip ${
+                      existing && isEnabled ? "active" : ""
+                    }`}
+                  >
+                    {existing && isEnabled ? "● En vivo" : "Sin conectar"}
+                  </span>
+                </div>
+
+                <div className="social-card-input-wrap">
+                  <Input
+                    value={currentUrl}
+                    placeholder={preset.placeholder}
+                    onChange={(e) =>
+                      setSocialDrafts({
+                        ...socialDrafts,
+                        [preset.platform]: e.target.value,
+                      })
+                    }
+                  />
+                </div>
+
+                <div className="social-card-actions">
+                  <Button
+                    size="sm"
+                    disabled={
+                      publishingId === preset.platform || !currentUrl.trim()
+                    }
+                    className="btn-primary-glow"
+                    onClick={async () => {
+                      setPublishingId(preset.platform);
+                      const payload: RecordData = {
+                        ...(existing || {}),
+                        platform: preset.platform,
+                        label: preset.label,
+                        icon: preset.platform,
+                        url: currentUrl.trim(),
+                        position: idx,
+                        enabled: true,
+                      };
+                      const res = await saveEntity("social", payload, "save");
+                      setPublishingId(null);
+                      if (res.ok) {
+                        showToast(
+                          `¡${preset.label} guardada y activada en tu web!`,
+                        );
+                        router.refresh();
+                      } else {
+                        showToast(
+                          res.error || "Verifica que el enlace comience con https://",
+                          "error",
+                        );
+                      }
+                    }}
+                  >
+                    <Check size={14} />
+                    <span>
+                      {publishingId === preset.platform
+                        ? "Guardando…"
+                        : existing
+                          ? "Actualizar enlace"
+                          : "Conectar y Activar"}
+                    </span>
+                  </Button>
+
+                  {existing && (
+                    <a
+                      href={safeUrl(str(existing.url))}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="card-action-btn"
+                    >
+                      <ExternalLink size={13} />
+                      <span>Probar</span>
+                    </a>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  // Dedicated Interactive Studio for Fan & Booking Messages (/admin/messages)
+  if (entityKey === "messages") {
+    const newMessagesCount = records.filter(
+      (m) => !m.status || m.status === "new",
+    ).length;
+
+    return (
+      <div className="collection-view-container">
+        {notice && (
+          <div className={`collection-toast toast-${notice.type}`}>
+            <Sparkles size={16} />
+            <span>{notice.text}</span>
+          </div>
+        )}
+
+        <div className="collection-hero-banner banner-accent-indigo">
+          <div className="collection-hero-left">
+            <div className="collection-floating-icon-box">
+              <Mail size={28} />
+            </div>
+            <div className="collection-hero-copy">
+              <div className="collection-badge-chip">
+                <Sparkles size={13} />
+                <span>CONTRATACIONES, PRENSA & FANS</span>
+              </div>
+              <h1 className="collection-title">Bandeja de Mensajes Oficial</h1>
+              <p className="collection-subtitle">
+                Aquí llegan en tiempo real todos los mensajes enviados desde el formulario de Contacto de tu página web.
+              </p>
+              <div className="collection-live-stats-row">
+                <span className="mini-stat-pill is-live">
+                  <Mail size={13} />
+                  <strong>{records.length}</strong> mensajes recibidos
+                </span>
+                <span className="mini-stat-pill is-draft">
+                  <Sparkles size={13} />
+                  <strong>{newMessagesCount}</strong> nuevos por leer
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="collection-header-actions">
+            <Link
+              href="/contacto"
+              target="_blank"
+              className="btn-primary-glow"
+              style={{ textDecoration: "none" }}
+            >
+              <ExternalLink size={15} />
+              <span>Abrir formulario de Contacto</span>
+            </Link>
+          </div>
+        </div>
+
+        {records.length > 0 ? (
+          <div className="messages-studio-grid">
+            {records.map((m, idx) => (
+              <div
+                key={m.id}
+                className="message-vip-card"
+                style={{ animationDelay: `${idx * 50}ms` }}
+              >
+                <div className="message-vip-header">
+                  <div className="message-sender-avatar">
+                    {str(m.name || "F")
+                      .charAt(0)
+                      .toUpperCase()}
+                  </div>
+                  <div className="message-sender-meta">
+                    <h3>{str(m.name)}</h3>
+                    <span>{str(m.email)}</span>
+                  </div>
+                  <span
+                    className={`status-badge-modern ${
+                      m.status === "read" ? "badge-published" : "badge-draft"
+                    }`}
+                  >
+                    {m.status === "read" ? "Leído" : "Nuevo"}
+                  </span>
+                </div>
+
+                <div className="message-vip-subject">
+                  <strong>{str(m.subject || "Mensaje desde la web")}</strong>
+                  {Boolean(m.phone) && (
+                    <span className="phone-pill">
+                      <Phone size={12} /> {str(m.phone)}
+                    </span>
+                  )}
+                </div>
+
+                <p className="message-vip-body">{str(m.message)}</p>
+
+                <div className="card-actions-footer">
+                  <a
+                    href={`mailto:${str(m.email)}?subject=Re: ${encodeURIComponent(
+                      str(m.subject || "Contacto LEYMAR"),
+                    )}`}
+                    className="creation-cta-pill"
+                  >
+                    <Send size={13} />
+                    <span>Responder por correo</span>
+                  </a>
+                  <Link
+                    href={`/admin/messages/${m.id}`}
+                    className="card-action-btn"
+                  >
+                    <Edit3 size={13} />
+                    <span>Cambiar estado</span>
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="messages-showcase-empty-card">
+            <div className="empty-inbox-orb">
+              <Mail size={34} />
+            </div>
+            <h3>Tu bandeja de contrataciones y fans está lista y conectada</h3>
+            <p>
+              Cuando un productor, medio de prensa o seguidor escriba desde la sección de{" "}
+              <strong>Contacto</strong> de tu sitio oficial, su mensaje aparecerá aquí al instante con sus datos para responderle en 1 clic.
+            </p>
+            <div className="flex items-center justify-center gap-3 flex-wrap mt-2">
+              <Link
+                href="/contacto"
+                target="_blank"
+                className="btn-primary-glow"
+                style={{ textDecoration: "none" }}
+              >
+                <ExternalLink size={15} />
+                <span>Probar formulario en /contacto</span>
+              </Link>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="collection-view-container">
