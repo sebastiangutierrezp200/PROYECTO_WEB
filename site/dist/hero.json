@@ -1,0 +1,11 @@
+{
+  "type": "hero_video",
+  "enabled": true,
+  "content": {
+    "title": "LEYMAR",
+    "subtitle": "LA PSICÓLOGA DE LA SALSA",
+    "video": "/videos/leymar-hero.mp4",
+    "cta": { "label": "ESCUCHAR AHORA", "url": "/musica" }
+  },
+  "styles": { "height": "100vh", "overlay": 0.45, "alignment": "center" }
+}
