@@ -84,3 +84,7 @@ Historia íntegra facilitada por Leydi Marcela Satizabal Campo incorporada en `/
 Resumen con retrato oficial y frase actualizados en Inicio. Contenido fuente en `lib/biography.ts`, defaults y seed sincronizados. Ambas páginas publicadas mediante `cms_write` autenticado en Docker; respaldo previo excluido de Git en `.local/biography-before.json`. La página biográfica ya no está marcada como demostración; otras colecciones mantienen contenido de ejemplo.
 
 Validación: TypeScript, ESLint y comprobación del snapshot publicado; navegador ES/EN a 1440 y 390 px, sin desbordamiento horizontal, texto completo y home verificados. Capturas locales en `test-results/biography-*.png`. Publicación remota pendiente.
+
+### Respaldo en GitHub — 2026-11-05
+
+Repositorio autorizado por el usuario: https://github.com/Fabiansttok/leymarweb-admin. Rama remota principal: `main`; se conserva el historial del proyecto, la web pública, el administrador, migraciones y seed. Las contraseñas, `.env.local`, `.local`, dependencias y archivos generados permanecen excluidos. Git versiona el código y contenido inicial; los cambios posteriores del CMS guardados en PostgreSQL requieren un respaldo separado de la base de datos.
