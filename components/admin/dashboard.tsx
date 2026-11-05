@@ -538,15 +538,51 @@ export async function Dashboard() {
       </div>
 
       {/* Content Overview Chart */}
-      <section className="admin-card chart-card">
-        <div className="card-header-clean">
-          <h2>Estadísticas de Contenido en tu Sitio Oficial</h2>
-          <span className="subtle-tag">Sincronizado</span>
+      <section className="admin-card chart-card studio-analytics-card">
+        <div className="card-header-clean analytics-card-header">
+          <div>
+            <span className="section-eyebrow-pill">
+              <Sparkles size={12} /> ANALÍTICA & PULSO CREATIVO
+            </span>
+            <h2>Estadísticas de Contenido en tu Sitio Oficial</h2>
+          </div>
+          <span className="analytics-sync-badge">
+            <span className="pulse-dot" /> Sincronizado en tiempo real
+          </span>
         </div>
         <ContentChart
-          data={["Páginas", "Música", "Videos", "Conciertos", "Galerías"].map(
-            (name, i) => ({ name, total: counts[i] }),
-          )}
+          data={[
+            {
+              name: "Música",
+              total: counts[1] + counts[6],
+              href: "/admin/music",
+            },
+            {
+              name: "Videos",
+              total: counts[2],
+              href: "/admin/videos",
+            },
+            {
+              name: "Fotos",
+              total: counts[5],
+              href: "/admin/media",
+            },
+            {
+              name: "Conciertos",
+              total: counts[3],
+              href: "/admin/events",
+            },
+            {
+              name: "Galerías",
+              total: counts[4],
+              href: "/admin/galleries",
+            },
+            {
+              name: "Páginas",
+              total: counts[0],
+              href: "/admin/pages",
+            },
+          ]}
         />
       </section>
     </div>
