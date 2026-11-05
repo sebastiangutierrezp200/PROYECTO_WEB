@@ -1,17 +1,38 @@
 "use client";
+
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Save, Globe, Copy, Monitor, Tablet, Smartphone } from "lucide-react";
+import Image from "next/image";
+import {
+  Save,
+  Globe,
+  Copy,
+  Monitor,
+  Tablet,
+  Smartphone,
+  ArrowLeft,
+  Sparkles,
+  Check,
+  ExternalLink,
+  Clock,
+  Play,
+  Music,
+  Video,
+  Eye,
+  History,
+  ShieldCheck,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FieldControl } from "./fields";
 import { BlockEditor } from "@/components/editor/block-editor";
 import { entities } from "@/lib/registry";
 import { saveEntity, restoreRevision } from "@/lib/actions/cms";
 import { can } from "@/lib/permissions";
-import { str, formatDate } from "@/lib/utils";
+import { str, formatDate, safeUrl } from "@/lib/utils";
 import type { Block, RecordData, Role } from "@/types/cms";
 import { MediaActions } from "./media-actions";
+
 export function EntityEditor({
   entityKey,
   initial,
@@ -29,7 +50,7 @@ export function EntityEditor({
   const router = useRouter();
   const [data, setData] = useState<RecordData>(initial);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [toast, setToast] = useState<{ text: string; type: "success" | "error" | "info" } | null>(null);
   const [width, setWidth] = useState("100%");
   const [preview, setPreview] = useState(false);
   const [revision, setRevision] = useState(0);
@@ -37,12 +58,19 @@ export function EntityEditor({
   const dirty = useRef(false);
   const saving = useRef(false);
   const [hasChanges, setHasChanges] = useState(false);
+
+  const showToast = (text: string, type: "success" | "error" | "info" = "success") => {
+    setToast({ text, type });
+    setTimeout(() => setToast(null), 4000);
+  };
+
   const change = (next: RecordData) => {
     latest.current = next;
     setData(next);
     dirty.current = true;
     setHasChanges(true);
   };
+
   async function save(mode = "save", auto = false) {
     if (saving.current) return;
     saving.current = true;
@@ -54,15 +82,13 @@ export function EntityEditor({
     } catch {
       saving.current = false;
       setBusy(false);
-      setNotice(
-        "Se perdió la conexión. Tus cambios siguen en el editor; vuelve a guardar.",
-      );
+      showToast("Se perdió la conexión. Tus cambios siguen en el editor.", "error");
       return;
     }
     saving.current = false;
     setBusy(false);
     if (!result.ok) {
-      setNotice(result.error || "No se pudo guardar.");
+      showToast(result.error || "No se pudo guardar.", "error");
       return;
     }
     if (latest.current === snapshot) {
@@ -87,20 +113,21 @@ export function EntityEditor({
       setData(next);
       router.replace(`/admin/${entityKey}/${result.id}`);
     }
-    setNotice(
+    showToast(
       auto
-        ? "Borrador guardado automáticamente."
+        ? "Borrador guardado automáticamente"
         : mode === "publish"
-          ? "Publicado."
+          ? "¡Publicado en vivo en la página web!"
           : mode === "schedule"
-            ? "Publicación programada."
+            ? "Publicación programada con éxito"
             : mode === "unpublish"
-              ? "Retirado de la web pública."
-              : "Cambios guardados.",
+              ? "Retirado de la web pública"
+              : "Cambios guardados con éxito"
     );
     setRevision((r) => r + 1);
     router.refresh();
   }
+
   const saveRef = useRef(save);
   useEffect(() => {
     saveRef.current = save;
@@ -113,6 +140,7 @@ export function EntityEditor({
     }, 30000);
     return () => clearInterval(interval);
   }, [entityKey]);
+
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
       if (dirty.current) {
@@ -122,61 +150,145 @@ export function EntityEditor({
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, []);
+
   const publishable = can(role, entity.category || "content", "publish");
   const editable = can(
     role,
     entity.category || "content",
     data.id ? "update" : "create",
   );
+
+  const titleText = data.id
+    ? str(data.title || data.name || data.label) || entity.singular
+    : `Nuevo ${entity.singular.toLowerCase()}`;
+
+  const mediaPreviewImage = (data.cover_url || data.thumbnail_url || data.poster_url || data.avatar_url) as string;
+  const audioPreviewUrl = data.audio_preview_url as string;
+  const videoPreviewUrl = (data.video_url || data.embed_url) as string;
+
   return (
-    <div>
-      <div className="admin-heading">
-        <div>
-          <Link className="back-link" href={`/admin/${entityKey}`}>
-            {entity.label}
-          </Link>
-          <h1>
-            {data.id
-              ? str(data.title || data.name || data.label) || entity.singular
-              : `Nueva ${entity.singular.toLowerCase()}`}
-          </h1>
-          <p>
-            {hasChanges ? "Cambios sin guardar" : str(data.status) || "Editor"}
-            {entityKey === "pages" ? " · Autoguardado cada 30 segundos" : ""}
-          </p>
+    <div className="editor-view-container">
+      {/* Toast Notification */}
+      {toast && (
+        <div className={`editor-toast toast-${toast.type}`}>
+          <Sparkles size={16} />
+          <span>{toast.text}</span>
         </div>
-        <div className="row wrap">
+      )}
+
+      {/* Top Sticky Bar */}
+      <div className="editor-top-bar">
+        <div className="editor-top-left">
+          <Link href={`/admin/${entityKey}`} className="editor-back-button">
+            <ArrowLeft size={16} />
+            <span>{entity.label}</span>
+          </Link>
+          <div className="editor-title-block">
+            <h1 className="editor-heading-title">{titleText}</h1>
+            <div className="editor-meta-row">
+              <span className={`status-badge-modern badge-${data.status || "draft"}`}>
+                <span className="badge-glow-dot"></span>
+                {data.status === "published"
+                  ? "Publicado en vivo"
+                  : data.status === "scheduled"
+                    ? "Programado"
+                    : "Borrador"}
+              </span>
+              <span className="autosave-tag">
+                {hasChanges ? (
+                  <span className="text-amber-500 font-medium">● Cambios sin guardar</span>
+                ) : (
+                  <span className="text-emerald-500 font-medium">✓ Sincronizado</span>
+                )}
+                {entityKey === "pages" && " · Autoguardado cada 30s"}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="editor-top-actions">
           {entityKey === "pages" && data.id && (
-            <Button variant="outline" onClick={() => setPreview(!preview)}>
-              <Monitor size={16} />
-              Vista previa
+            <Button
+              variant="outline"
+              onClick={() => setPreview(!preview)}
+              className={`preview-toggle-btn ${preview ? "active" : ""}`}
+            >
+              <Eye size={15} />
+              <span>{preview ? "Cerrar previa" : "Vista previa"}</span>
             </Button>
           )}
-          <Button onClick={() => void save()} disabled={busy || !editable}>
-            <Save size={16} />
-            {busy
-              ? "Guardando…"
-              : entity.publishing
-                ? "Guardar borrador"
-                : "Guardar cambios"}
+
+          <Button
+            onClick={() => void save("save")}
+            disabled={busy || !editable}
+            variant="outline"
+            className="btn-save-draft"
+          >
+            <Save size={15} />
+            <span>{busy ? "Guardando…" : "Guardar borrador"}</span>
           </Button>
+
           {entity.publishing && publishable && (
-            <Button onClick={() => void save("publish")} disabled={busy}>
-              <Globe size={16} />
-              Publicar
+            <Button
+              onClick={() => void save("publish")}
+              disabled={busy}
+              className="btn-publish-glow"
+            >
+              <Globe size={15} />
+              <span>{busy ? "Publicando…" : "Publicar ahora"}</span>
             </Button>
           )}
         </div>
       </div>
-      <p role="status" className="notice">
-        {notice}
-      </p>
+
       {entityKey === "media" && data.id && (
         <MediaActions record={data} role={role} />
       )}
-      <div className={preview ? "editor-with-preview" : ""}>
-        <div>
-          <div className="admin-card">
+
+      {/* Main Form Area */}
+      <div className={preview ? "editor-with-preview" : "editor-single-pane"}>
+        <div className="editor-fields-stack">
+          {/* Quick Media Live Preview if present */}
+          {(mediaPreviewImage || audioPreviewUrl || videoPreviewUrl) && (
+            <div className="admin-card live-media-preview-card">
+              <div className="preview-card-header">
+                <Sparkles size={14} className="text-fuchsia-500" />
+                <span>Vista Previa Multimedia</span>
+              </div>
+              <div className="preview-card-body">
+                {mediaPreviewImage && (
+                  <div className="preview-thumb-box">
+                    <Image
+                      src={safeUrl(mediaPreviewImage)}
+                      alt="Portada"
+                      fill
+                      className="preview-cover-img"
+                    />
+                  </div>
+                )}
+                <div className="preview-media-controls">
+                  {audioPreviewUrl && (
+                    <div className="audio-preview-box">
+                      <span className="audio-label">
+                        <Music size={14} /> Reproducir fragmento de audio:
+                      </span>
+                      <audio controls src={safeUrl(audioPreviewUrl)} className="w-full h-8" />
+                    </div>
+                  )}
+                  {videoPreviewUrl && (
+                    <div className="video-link-badge">
+                      <Video size={14} />
+                      <span className="truncate">{videoPreviewUrl}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Form Fields Card */}
+          <div className="admin-card editor-form-card">
+            <h2 className="editor-section-title">Información Principal</h2>
             <div className="form-grid">
               {entity.fields.map((f) => (
                 <FieldControl
@@ -192,11 +304,12 @@ export function EntityEditor({
                   onChange={(v) => change({ ...latest.current, [f.key]: v })}
                 />
               ))}
+
               {entity.publishing && (
                 <FieldControl
                   field={{
                     key: "is_demo",
-                    label: "Identificar como contenido de demostración",
+                    label: "Marcar como contenido de demostración",
                     type: "boolean",
                   }}
                   value={data.is_demo}
@@ -205,9 +318,14 @@ export function EntityEditor({
               )}
             </div>
           </div>
+
+          {/* Block Editor for Pages */}
           {entityKey === "pages" && (
-            <div className="admin-card">
-              <h2>Contenido de la página</h2>
+            <div className="admin-card block-editor-card">
+              <div className="card-header-clean">
+                <h2>Secciones & Bloques Interactivos</h2>
+                <span className="subtle-tag">Drag & Drop activo</span>
+              </div>
               <BlockEditor
                 value={(data.sections || []) as Block[]}
                 options={options}
@@ -215,25 +333,32 @@ export function EntityEditor({
               />
             </div>
           )}
+
+          {/* Scheduling & Publication Card */}
           {entity.publishing && publishable && (
-            <div className="admin-card">
-              <h2>Publicación</h2>
+            <div className="admin-card schedule-card">
+              <h2 className="editor-section-title">Programación & Estado</h2>
+              <p className="text-sm text-slate-500 mb-4">
+                Programa la fecha exacta de publicación o cambia la visibilidad pública.
+              </p>
               <FieldControl
                 field={{
                   key: "scheduled_at",
-                  label: "Fecha y hora (zona local de este navegador)",
+                  label: "Fecha y hora de estreno (hora local)",
                   type: "datetime",
                 }}
                 value={data.scheduled_at}
                 onChange={(v) => change({ ...latest.current, scheduled_at: v })}
               />
-              <div className="row wrap">
+              <div className="row wrap mt-4">
                 <Button
                   variant="outline"
                   disabled={busy || !data.scheduled_at}
                   onClick={() => void save("schedule")}
+                  className="btn-schedule"
                 >
-                  Programar
+                  <Clock size={14} />
+                  Programar fecha
                 </Button>
                 {data.id && (
                   <>
@@ -242,7 +367,7 @@ export function EntityEditor({
                       disabled={busy}
                       onClick={() => void save("unpublish")}
                     >
-                      Despublicar
+                      Despublicar (Mover a borrador)
                     </Button>
                     <Button
                       variant="outline"
@@ -256,102 +381,140 @@ export function EntityEditor({
               </div>
             </div>
           )}
+
+          {/* Duplicate Action */}
           {!entity.readOnly && data.id && (
-            <Button
-              variant="outline"
-              disabled={busy}
-              onClick={async () => {
-                const clone = {
-                  ...data,
-                  title: `${data.title || entity.singular} (copia)`,
-                  slug: `${data.slug || entityKey}-copia-${Date.now()}`,
-                };
-                delete clone.id;
-                const result = await saveEntity(entityKey, clone);
-                if (result.ok) router.push(`/admin/${entityKey}/${result.id}`);
-                else setNotice(result.error || "No se pudo duplicar.");
-              }}
-            >
-              <Copy size={16} />
-              Duplicar como borrador
-            </Button>
+            <div className="editor-utility-row">
+              <Button
+                variant="outline"
+                disabled={busy}
+                onClick={async () => {
+                  const clone = {
+                    ...data,
+                    title: `${data.title || entity.singular} (copia)`,
+                    slug: `${data.slug || entityKey}-copia-${Date.now()}`,
+                  };
+                  delete clone.id;
+                  const result = await saveEntity(entityKey, clone);
+                  if (result.ok) {
+                    showToast("Copia creada como nuevo borrador");
+                    router.push(`/admin/${entityKey}/${result.id}`);
+                  } else {
+                    showToast(result.error || "No se pudo duplicar", "error");
+                  }
+                }}
+                className="btn-duplicate"
+              >
+                <Copy size={15} />
+                Duplicar como borrador
+              </Button>
+            </div>
           )}
+
+          {/* Revisions History for Pages */}
           {entityKey === "pages" && revisions.length > 0 && (
-            <div className="admin-card">
-              <h2>Historial de revisiones</h2>
-              <p>
-                Restaurar cambia el borrador; la versión publicada se conserva.
+            <div className="admin-card revisions-card">
+              <div className="card-header-clean">
+                <h2>Historial de Revisiones</h2>
+                <span className="subtle-tag">{revisions.length} guardadas</span>
+              </div>
+              <p className="text-xs text-slate-500 mb-3">
+                Restaurar una versión previa no altera la web pública hasta que decidas volver a publicar.
               </p>
-              {revisions.map((r) => (
-                <div className="revision-row" key={r.id}>
-                  <span>
-                    {formatDate(r.created_at)} ·{" "}
-                    {new Date(str(r.created_at)).toLocaleTimeString("es-CO")}
-                  </span>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={busy}
-                    onClick={async () => {
-                      setBusy(true);
-                      const result = await restoreRevision(str(r.id));
-                      setBusy(false);
-                      if (result.ok) {
-                        const next = {
-                          ...(r.snapshot as RecordData),
-                          id: data.id,
-                        };
-                        change(next);
-                        dirty.current = false;
-                        setHasChanges(false);
-                        setNotice("Revisión restaurada como borrador.");
-                        setRevision((n) => n + 1);
-                        router.refresh();
-                      } else setNotice(result.error || "No se pudo restaurar.");
-                    }}
-                  >
-                    Restaurar
-                  </Button>
-                </div>
-              ))}
+              <div className="revisions-list">
+                {revisions.map((r) => (
+                  <div className="revision-row-modern" key={r.id}>
+                    <div className="revision-time">
+                      <History size={14} className="text-slate-400" />
+                      <span>
+                        {formatDate(r.created_at)} ·{" "}
+                        {new Date(str(r.created_at)).toLocaleTimeString("es-CO")}
+                      </span>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={busy}
+                      onClick={async () => {
+                        setBusy(true);
+                        const result = await restoreRevision(str(r.id));
+                        setBusy(false);
+                        if (result.ok) {
+                          const next = {
+                            ...(r.snapshot as RecordData),
+                            id: data.id,
+                          };
+                          change(next);
+                          dirty.current = false;
+                          setHasChanges(false);
+                          showToast("Revisión restaurada como borrador");
+                          setRevision((n) => n + 1);
+                          router.refresh();
+                        } else {
+                          showToast(result.error || "No se pudo restaurar", "error");
+                        }
+                      }}
+                      className="btn-restore"
+                    >
+                      Restaurar
+                    </Button>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </div>
+
+        {/* Live Device Preview Pane */}
         {preview && data.id && (
-          <aside className="preview-pane">
-            <div className="row">
-              <Button
-                variant="ghost"
-                onClick={() => setWidth("100%")}
-                aria-label="Vista escritorio"
+          <aside className="editor-live-preview-pane">
+            <div className="preview-device-toolbar">
+              <div className="device-buttons-group">
+                <button
+                  className={`device-btn ${width === "100%" ? "active" : ""}`}
+                  onClick={() => setWidth("100%")}
+                  title="Pantalla grande (Desktop)"
+                >
+                  <Monitor size={16} />
+                  <span>Desktop</span>
+                </button>
+                <button
+                  className={`device-btn ${width === "768px" ? "active" : ""}`}
+                  onClick={() => setWidth("768px")}
+                  title="Tablet (768px)"
+                >
+                  <Tablet size={16} />
+                  <span>Tablet</span>
+                </button>
+                <button
+                  className={`device-btn ${width === "390px" ? "active" : ""}`}
+                  onClick={() => setWidth("390px")}
+                  title="Móvil (390px)"
+                >
+                  <Smartphone size={16} />
+                  <span>Móvil</span>
+                </button>
+              </div>
+
+              <Link
+                href={`/preview/${data.id}`}
+                target="_blank"
+                className="open-tab-link"
               >
-                <Monitor />
-              </Button>
-              <Button
-                variant="ghost"
-                onClick={() => setWidth("768px")}
-                aria-label="Vista tablet"
-              >
-                <Tablet />
-              </Button>
-              <Button
-                variant="ghost"
-                onClick={() => setWidth("390px")}
-                aria-label="Vista móvil"
-              >
-                <Smartphone />
-              </Button>
-              <Link href={`/preview/${data.id}`} target="_blank">
-                Abrir
+                <span>Abrir en pestaña</span>
+                <ExternalLink size={13} />
               </Link>
             </div>
-            <p>Vista de la última versión guardada.</p>
-            <iframe
-              key={revision}
-              title="Previsualización privada de la página"
-              src={`/preview/${data.id}`}
-              style={{ width, maxWidth: "100%" }}
-            />
+
+            <div className="preview-iframe-wrapper">
+              <iframe
+                key={revision}
+                title="Previsualización privada de la página"
+                src={`/preview/${data.id}`}
+                style={{ width, maxWidth: "100%" }}
+                className="preview-iframe"
+              />
+            </div>
           </aside>
         )}
       </div>
