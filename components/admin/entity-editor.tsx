@@ -548,13 +548,16 @@ export function EntityEditor({
           {/* Essential Primary Form Fields Card */}
           <div className="admin-card editor-form-card">
             <div className="editor-section-header">
-              <div>
-                <h2 className="editor-section-title">
-                  Información Principal de tu {entity.singular}
-                </h2>
-                <p className="editor-section-subtitle">
-                  Completa los datos esenciales y sube tus archivos directamente aquí.
-                </p>
+              <div className="flex items-center gap-2">
+                <Sparkles size={20} className="text-fuchsia-600" />
+                <div>
+                  <h2 className="editor-section-title">
+                    Información Principal de tu {entity.singular}
+                  </h2>
+                  <p className="editor-section-subtitle">
+                    Completa los datos esenciales y sube tus archivos directamente aquí.
+                  </p>
+                </div>
               </div>
             </div>
 
