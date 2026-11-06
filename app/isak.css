@@ -118,6 +118,8 @@
   display: grid;
   place-items: center;
   transform: rotate(-25deg);
+  animation: spinVinylInfinite 24s linear infinite;
+  will-change: transform;
 }
 .isak-record svg {
   width: 35%;
@@ -126,6 +128,7 @@
   color: var(--primary);
   border-radius: 50%;
   padding: 20px;
+  box-shadow: 0 0 30px rgba(254, 44, 254, 0.45);
 }
 .isak-art-letter {
   position: absolute;
@@ -189,6 +192,8 @@
   height: 8px;
   border-radius: 50%;
   background: var(--yellow);
+  box-shadow: 0 0 10px var(--yellow);
+  animation: pulseDot 2s infinite ease-in-out;
 }
 .isak-profile-copy {
   position: absolute;
@@ -238,6 +243,13 @@
   border-radius: 40px;
   padding: 12px 18px;
   font-size: 13px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+}
+.isak-pill:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 8px 24px rgba(254, 44, 254, 0.45);
 }
 .isak-secondary {
   display: flex;
@@ -245,6 +257,11 @@
   gap: 5px;
   font-size: 11px;
   color: #ffffffb0;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+.isak-secondary:hover {
+  color: #ffffff;
+  transform: translateX(3px);
 }
 .isak-site .site-header,
 .isak-site .site-header.sticky {
@@ -522,6 +539,12 @@
 .isak-site .gallery-card {
   border-radius: 18px;
   overflow: hidden;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+}
+.isak-site .video-card:hover,
+.isak-site .gallery-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.5), 0 0 24px rgba(254, 44, 254, 0.2);
 }
 .isak-site .section-cta {
   padding: 48px 30px !important;
