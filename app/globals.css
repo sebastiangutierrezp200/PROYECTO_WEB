@@ -8520,37 +8520,35 @@ select.input option {
   padding: clamp(18px, 3vw, 34px);
   background: linear-gradient(
     145deg,
-    rgba(24, 23, 34, 0.84) 0%,
-    rgba(16, 16, 24, 0.78) 60%,
-    rgba(28, 19, 36, 0.84) 100%
+    rgba(24, 22, 35, 0.94) 0%,
+    rgba(16, 16, 25, 0.91) 58%,
+    rgba(28, 19, 37, 0.94) 100%
   );
-  backdrop-filter: blur(26px) saturate(150%);
-  -webkit-backdrop-filter: blur(26px) saturate(150%);
-  border: 1px solid color-mix(in srgb, var(--track-accent) 32%, rgba(255, 255, 255, 0.1));
+  border: 1px solid color-mix(in srgb, var(--track-accent) 34%, rgba(255, 255, 255, 0.1));
   box-shadow:
-    0 32px 80px -24px rgba(0, 0, 0, 0.78),
-    0 0 50px -18px color-mix(in srgb, var(--track-accent) 35%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    0 30px 72px -22px rgba(0, 0, 0, 0.78),
+    0 0 44px -16px color-mix(in srgb, var(--track-accent) 32%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
   overflow: hidden;
-  transition: border-color 0.5s ease, box-shadow 0.5s ease;
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
 }
 
 .story-stage-aura {
   position: absolute;
-  top: -25%;
-  right: -10%;
-  width: 440px;
-  height: 440px;
+  top: -30%;
+  right: -12%;
+  width: 520px;
+  height: 520px;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--track-accent) 24%, transparent) 0%,
+    color-mix(in srgb, var(--track-accent) 22%, transparent) 0%,
+    color-mix(in srgb, var(--track-accent) 8%, transparent) 38%,
     transparent 70%
   );
-  filter: blur(36px);
   pointer-events: none;
   z-index: 0;
-  transition: background 0.6s ease;
+  transition: background 0.5s ease;
 }
 
 /* 1. Story Progress Bar & Track Selector Strip */
@@ -8621,6 +8619,7 @@ select.input option {
 }
 
 .story-track-pill {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -8634,7 +8633,25 @@ select.input option {
   white-space: nowrap;
   cursor: pointer;
   flex-shrink: 0;
-  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.story-track-active-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--track-accent) 22%, rgba(28, 22, 40, 0.95));
+  border: 1px solid var(--track-accent);
+  box-shadow: 0 6px 20px -6px color-mix(in srgb, var(--track-accent) 55%, transparent);
+  z-index: 0;
+}
+
+.track-pill-num,
+.track-pill-icon,
+.track-pill-title {
+  position: relative;
+  z-index: 1;
 }
 
 .track-pill-num {
@@ -8652,14 +8669,11 @@ select.input option {
 .story-track-pill:hover {
   background: rgba(255, 255, 255, 0.09);
   color: #ffffff;
-  transform: translateY(-1px);
 }
 
 .story-track-pill.is-active {
-  background: color-mix(in srgb, var(--track-accent) 20%, rgba(25, 20, 35, 0.92));
-  border-color: var(--track-accent);
+  border-color: transparent;
   color: #ffffff;
-  box-shadow: 0 8px 22px -6px color-mix(in srgb, var(--track-accent) 55%, transparent);
 }
 
 .story-track-pill.is-active .track-pill-icon {
@@ -8944,26 +8958,17 @@ select.input option {
 }
 
 /* Right Column: Narrative, Bento Meaning Cards, Expandable Drawer */
+.story-narrative-stage {
+  position: relative;
+  min-width: 0;
+}
+
 .story-narrative-col {
   display: flex;
   flex-direction: column;
   gap: 16px;
   min-width: 0;
-}
-
-.story-fade-in {
-  animation: storyQuickSlide 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes storyQuickSlide {
-  from {
-    opacity: 0;
-    transform: translate3d(12px, 0, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
+  will-change: transform, opacity;
 }
 
 .story-track-kicker {
@@ -9062,7 +9067,7 @@ select.input option {
 .story-drawer-block {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .story-drawer-grid {
@@ -9070,8 +9075,8 @@ select.input option {
   grid-template-rows: 0fr;
   opacity: 0;
   transition:
-    grid-template-rows 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.18s ease;
+    grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .story-drawer-grid.is-open {
@@ -9082,6 +9087,16 @@ select.input option {
 .story-drawer-inner {
   overflow: hidden;
   min-height: 0;
+}
+
+.story-drawer-inner .story-extra-body {
+  transform: translate3d(0, -6px, 0);
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  padding-top: 2px;
+}
+
+.story-drawer-grid.is-open .story-drawer-inner .story-extra-body {
+  transform: translate3d(0, 0, 0);
 }
 
 .story-expand-btn {
