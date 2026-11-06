@@ -15,7 +15,7 @@ import { GalleryShowcase, VideoShowcase } from "@/components/site/showcase";
 import { ContactForm, NewsletterForm } from "@/components/site/forms";
 import {
   EditorialStorySection,
-  BiographyChapterNav,
+  BiographyAccordionDeck,
 } from "@/components/site/editorial-story";
 export function Rich({ html }: { html: unknown }) {
   return (
@@ -156,16 +156,15 @@ export function SectionRenderer({
       (!b.starts_at || new Date(b.starts_at).getTime() <= now) &&
       (!b.ends_at || new Date(b.ends_at).getTime() > now),
   );
-  const bioChapters = enabledBlocks
-    .filter((b) => b.id.startsWith("biography-") && b.content.title)
-    .map((b) => ({ id: b.id, title: str(b.content.title) }));
+  const richTextBlocks = enabledBlocks.filter((b) => b.type === "rich_text");
+  const firstRichTextId = richTextBlocks[0]?.id;
+  const isMultiChapterBio = richTextBlocks.length >= 2;
   const hasHeroFirst =
     enabledBlocks[0]?.type === "hero_video" ||
     enabledBlocks[0]?.type === "hero_image";
 
   return (
     <>
-      {bioChapters.length >= 2 && <BiographyChapterNav items={bioChapters} />}
       {enabledBlocks.map((b, index) => {
           const t = b.type;
           const quote =
@@ -440,6 +439,33 @@ export function SectionRenderer({
           const sectionId =
             index === 1 && hasHeroFirst ? "after-hero" : `section-${b.id}`;
           if (t === "rich_text") {
+            if (isMultiChapterBio) {
+              if (b.id !== firstRichTextId) return null;
+              return (
+                <section
+                  key={b.id}
+                  id={sectionId}
+                  className={`site-section section-${t} section-editorial-showcase layout-${b.styles.layout || "wide"}`}
+                  style={style}
+                >
+                  <Reveal enabled={theme.animations}>
+                    <BiographyAccordionDeck
+                      pageHeading={pageHeading && index === 0}
+                      items={richTextBlocks.map((rb) => ({
+                        id: rb.id,
+                        title: str(rb.content.title),
+                        subtitle: str(rb.content.subtitle),
+                        bodyHtml: str(rb.content.body),
+                        image: str(rb.content.image),
+                        imageAlt: str(rb.content.alt),
+                        ctaLabel: str(rb.content.cta_label),
+                        ctaUrl: str(rb.content.cta_url),
+                      }))}
+                    />
+                  </Reveal>
+                </section>
+              );
+            }
             return (
               <section
                 key={b.id}
