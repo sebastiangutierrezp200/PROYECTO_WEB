@@ -7945,6 +7945,37 @@ select.input option {
   }
 }
 
+.hero-eyebrow-stage {
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.hero-eyebrow-stage .eyebrow {
+  margin-bottom: 0 !important;
+}
+
+.hero-slide-stage {
+  min-height: 86px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-slide-body {
+  width: 100%;
+}
+
+.hero-actions-stage {
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .hero-tagline {
   font-size: clamp(13px, 1.1vw, 16px);
   color: var(--muted);
@@ -7958,14 +7989,15 @@ select.input option {
   display: flex;
   align-items: center;
   gap: 8px;
-  width: min(100%, 560px);
+  width: min(100%, 580px);
   margin: 34px auto 0;
   padding: 6px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
   border: 1px solid var(--line);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.45);
 }
 
 .hero-slider-steps {
@@ -7976,29 +8008,46 @@ select.input option {
 }
 
 .hero-slider-step {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 6px 8px 7px;
+  padding: 7px 10px 8px;
   border: 0;
   border-radius: 999px;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
   text-align: left;
-  transition: color 0.2s ease, background 0.2s ease;
+  transition: color 0.35s ease;
 }
 
 .hero-slider-step:hover {
   color: var(--ink);
-  background: rgba(255, 255, 255, 0.04);
 }
 
 .hero-slider-step.active {
   color: var(--ink);
 }
 
+/* Gliding active pill driven by Framer Motion layoutId */
+.step-active-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--yellow) 22%, transparent),
+    color-mix(in srgb, var(--yellow) 8%, transparent)
+  );
+  border: 1px solid color-mix(in srgb, var(--yellow) 45%, transparent);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--yellow) 22%, transparent);
+  z-index: -1;
+}
+
 .step-label {
+  position: relative;
   font-family: "Inter", sans-serif;
   font-size: 10.5px;
   font-weight: 600;
@@ -8015,6 +8064,7 @@ select.input option {
 }
 
 .step-track {
+  position: relative;
   display: block;
   height: 2px;
   border-radius: 2px;
@@ -8028,6 +8078,11 @@ select.input option {
   background: var(--yellow);
   transform-origin: left center;
   box-shadow: 0 0 8px var(--yellow);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+.step-fill.is-running {
+  transition: none;
 }
 
 .hero-slider-step.done .step-fill {

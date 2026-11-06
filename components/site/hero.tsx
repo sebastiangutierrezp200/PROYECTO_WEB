@@ -4,6 +4,7 @@ import { T, useTranslation } from "@/components/site/language";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Pause,
   Play,
@@ -27,7 +28,8 @@ interface HeroSlide {
   secondary_url: string;
 }
 
-const SLIDE_MS = 6500;
+const SLIDE_MS = 9000;
+const SMOOTH_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export function Hero({ block, theme }: { block: Block; theme: Theme }) {
   const c = block.content;
@@ -92,16 +94,20 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
   ];
 
   const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState<1 | -1>(1);
   const [paused, setPaused] = useState(false);
   const [progress, setProgress] = useState(0);
   const slide = slides[index];
 
   const go = useCallback(
-    (next: number) => {
-      setIndex(((next % slides.length) + slides.length) % slides.length);
+    (next: number, dir?: 1 | -1) => {
+      const normalized = ((next % slides.length) + slides.length) % slides.length;
+      if (normalized === index) return;
+      setDirection(dir ?? (normalized > index ? 1 : -1));
+      setIndex(normalized);
       setProgress(0);
     },
-    [slides.length],
+    [index, slides.length],
   );
 
   useEffect(() => {
@@ -111,7 +117,7 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
     const tick = (now: number) => {
       const pct = ((now - start) / SLIDE_MS) * 100;
       if (pct >= 100) {
-        go(index + 1);
+        go(index + 1, 1);
         return;
       }
       setProgress(pct);
@@ -149,7 +155,10 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
       onTouchEnd={(e) => {
         if (touchX.current === null) return;
         const diff = touchX.current - e.changedTouches[0].clientX;
-        if (Math.abs(diff) > 45) go(index + (diff > 0 ? 1 : -1));
+        if (Math.abs(diff) > 45) {
+          const d: 1 | -1 = diff > 0 ? 1 : -1;
+          go(index + d, d);
+        }
         touchX.current = null;
       }}
     >
@@ -193,9 +202,22 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
       />
 
       <div className="hero-copy">
-        <p className="eyebrow hero-swap" key={`eb-${slide.id}`}>
-          {slide.eyebrow}
-        </p>
+        <div className="hero-eyebrow-stage">
+          <AnimatePresence mode="wait" custom={direction} initial={false}>
+            <motion.p
+              key={`eb-${slide.id}`}
+              className="eyebrow"
+              custom={direction}
+              initial={{ opacity: 0, x: direction * 24, filter: "blur(6px)" }}
+              animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, x: direction * -24, filter: "blur(6px)" }}
+              transition={{ duration: 0.65, ease: SMOOTH_EASE }}
+            >
+              {slide.eyebrow}
+            </motion.p>
+          </AnimatePresence>
+        </div>
+
         <h1>
           {theme.logo && c.title?.toUpperCase() === "LEYMAR" ? (
             <Image
@@ -211,9 +233,40 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
             c.title
           )}
         </h1>
-        <div className="hero-swap" key={`sub-${slide.id}`}>
-          <p className="hero-subtitle">{slide.subtitle}</p>
-          <p className="hero-tagline">{slide.tagline}</p>
+
+        <div className="hero-slide-stage">
+          <AnimatePresence mode="wait" custom={direction} initial={false}>
+            <motion.div
+              key={`sub-${slide.id}`}
+              className="hero-slide-body"
+              custom={direction}
+              initial={{
+                opacity: 0,
+                x: direction * 38,
+                y: 8,
+                scale: 0.985,
+                filter: "blur(8px)",
+              }}
+              animate={{
+                opacity: 1,
+                x: 0,
+                y: 0,
+                scale: 1,
+                filter: "blur(0px)",
+              }}
+              exit={{
+                opacity: 0,
+                x: direction * -38,
+                y: -6,
+                scale: 0.985,
+                filter: "blur(8px)",
+              }}
+              transition={{ duration: 0.78, ease: SMOOTH_EASE }}
+            >
+              <p className="hero-subtitle">{slide.subtitle}</p>
+              <p className="hero-tagline">{slide.tagline}</p>
+            </motion.div>
+          </AnimatePresence>
         </div>
 
         {(background === "gradient" || background === "solid") && (
@@ -249,28 +302,43 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
           </div>
         )}
 
-        <div className="hero-actions hero-swap" key={`cta-${slide.id}`}>
-          {safeUrl(slide.cta_url) && (
-            <Link className="button hero-cta-btn" href={safeUrl(slide.cta_url)}>
-              <span className="btn-shimmer-sweep" aria-hidden="true" />
-              <Play size={16} fill="currentColor" />
-              {slide.cta_label}
-            </Link>
-          )}
-          {safeUrl(slide.secondary_url) && (
-            <Link
-              className="text-link hero-secondary-link"
-              href={safeUrl(slide.secondary_url)}
+        <div className="hero-actions-stage">
+          <AnimatePresence mode="wait" custom={direction} initial={false}>
+            <motion.div
+              key={`cta-${slide.id}`}
+              className="hero-actions"
+              custom={direction}
+              initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
+              transition={{ duration: 0.65, ease: SMOOTH_EASE, delay: 0.06 }}
             >
-              {slide.secondary_label}
-              <span className="arrow-hover" aria-hidden="true">
-                →
-              </span>
-            </Link>
-          )}
+              {safeUrl(slide.cta_url) && (
+                <Link
+                  className="button hero-cta-btn"
+                  href={safeUrl(slide.cta_url)}
+                >
+                  <span className="btn-shimmer-sweep" aria-hidden="true" />
+                  <Play size={16} fill="currentColor" />
+                  {slide.cta_label}
+                </Link>
+              )}
+              {safeUrl(slide.secondary_url) && (
+                <Link
+                  className="text-link hero-secondary-link"
+                  href={safeUrl(slide.secondary_url)}
+                >
+                  {slide.secondary_label}
+                  <span className="arrow-hover" aria-hidden="true">
+                    →
+                  </span>
+                </Link>
+              )}
+            </motion.div>
+          </AnimatePresence>
         </div>
 
-        {/* Compact slide navigator */}
+        {/* Compact slide navigator with smooth gliding active pill */}
         <div
           className="hero-slider"
           role="group"
@@ -281,34 +349,50 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
           <button
             type="button"
             className="hero-slider-arrow"
-            onClick={() => go(index - 1)}
+            onClick={() => go(index - 1, -1)}
             aria-label={t("Anterior")}
           >
             <ChevronLeft size={15} />
           </button>
           <div className="hero-slider-steps">
-            {slides.map((s, i) => (
-              <button
-                key={s.id}
-                type="button"
-                className={`hero-slider-step ${i === index ? "active" : ""} ${i < index ? "done" : ""}`}
-                onClick={() => go(i)}
-                aria-label={s.label}
-                aria-current={i === index ? "true" : undefined}
-              >
-                <span className="step-label">
-                  <b>0{i + 1}</b> {s.label}
-                </span>
-                <span className="step-track">
-                  <span
-                    className="step-fill"
-                    style={{
-                      transform: `scaleX(${i === index ? progress / 100 : i < index ? 1 : 0})`,
-                    }}
-                  />
-                </span>
-              </button>
-            ))}
+            {slides.map((s, i) => {
+              const isActive = i === index;
+              const isDone = i < index;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={`hero-slider-step ${isActive ? "active" : ""} ${isDone ? "done" : ""}`}
+                  onClick={() => go(i)}
+                  aria-label={s.label}
+                  aria-current={isActive ? "true" : undefined}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="heroSlideActivePill"
+                      className="step-active-pill"
+                      transition={{
+                        type: "spring",
+                        stiffness: 165,
+                        damping: 24,
+                        mass: 0.95,
+                      }}
+                    />
+                  )}
+                  <span className="step-label">
+                    <b>0{i + 1}</b> {s.label}
+                  </span>
+                  <span className="step-track">
+                    <span
+                      className={`step-fill ${isActive ? "is-running" : ""}`}
+                      style={{
+                        transform: `scaleX(${isActive ? progress / 100 : isDone ? 1 : 0})`,
+                      }}
+                    />
+                  </span>
+                </button>
+              );
+            })}
           </div>
           <button
             type="button"
@@ -321,7 +405,7 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
           <button
             type="button"
             className="hero-slider-arrow"
-            onClick={() => go(index + 1)}
+            onClick={() => go(index + 1, 1)}
             aria-label={t("Siguiente")}
           >
             <ChevronRight size={15} />
