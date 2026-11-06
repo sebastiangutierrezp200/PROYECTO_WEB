@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useEffect, type CSSProperties } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Sparkles,
@@ -12,7 +12,11 @@ import {
   Crown,
   Music2,
   ChevronDown,
-  ArrowRight,
+  SkipBack,
+  SkipForward,
+  Play,
+  Pause,
+  Disc3,
 } from "lucide-react";
 import { cleanHtml } from "@/lib/utils/sanitize";
 import { str, safeUrl } from "@/lib/utils";
@@ -20,56 +24,127 @@ import { T } from "./language";
 
 interface ChapterMeta {
   tag: string;
-  summary: string;
+  accent: string;
+  quote: string;
   photo: string;
+  photoCaption: string;
   icon: "crown" | "sparkles" | "heart" | "compass" | "clock" | "award" | "music";
-  chips: string[];
+  highlights: { title: string; desc: string }[];
 }
 
 const BIO_CHAPTER_META: Record<string, ChapterMeta> = {
   "biography-identity": {
-    tag: "Identidad & Significado",
-    summary: "El origen de Ley Mar: orden, justicia, profundidad y libertad.",
+    tag: "TRACK 01 · IDENTIDAD & ORIGEN",
+    accent: "#fe2cfe",
+    quote: "“Ley” es orden y justicia; “Mar” es profundidad, movimiento, libertad y vida.",
     photo: "/fotos/WhatsApp%20Image%202026-11-05%20at%2012.05.15%20PM.jpeg",
+    photoCaption: "Leydi Marcela Satizabal Campo",
     icon: "crown",
-    chips: ["LEY · Orden y Justicia", "MAR · Libertad y Vida"],
+    highlights: [
+      { title: "“LEY”", desc: "Orden, justicia, equidad y bien común" },
+      { title: "“MAR”", desc: "Profundidad, amplitud, libertad y vida" },
+    ],
   },
   "biography-essence": {
-    tag: "Esencia & Alegría",
-    summary: "Mujer de fe, cantante, bailarina y DJ que conecta corazones.",
+    tag: "TRACK 02 · ESENCIA & ESCENARIO",
+    accent: "#a855f7",
+    quote: "La música y la alegría son mi forma de conectar, transmitir emociones y hacer sonreír.",
     photo: "/fotos/WhatsApp%20Image%202026-11-05%20at%2012.05.13%20PM.jpeg",
+    photoCaption: "Cantante · Bailarina · DJ",
     icon: "sparkles",
-    chips: ["Cantante & DJ", "Fe & Optimismo", "Autenticidad"],
+    highlights: [
+      { title: "FE & VIDA", desc: "Cristiana, optimista, perseverante y auténtica" },
+      { title: "EN ESCENA", desc: "Cantar, bailar, ser DJ y crear momentos únicos" },
+    ],
   },
   "biography-faith": {
-    tag: "Historia & Fe",
-    summary: "Resiliencia, gratitud familiar y dirección en manos de Dios.",
+    tag: "TRACK 03 · HISTORIA & FE",
+    accent: "#f43f5e",
+    quote: "He decidido entregar todo mi dolor a Dios; Él me brinda dirección y discernimiento.",
     photo: "/fotos/WhatsApp%20Image%202026-11-05%20at%2012.05.11%20PM.jpeg",
+    photoCaption: "Resiliencia, Familia & Gratitud",
     icon: "heart",
-    chips: ["Resiliencia", "Familia & Propósito"],
+    highlights: [
+      { title: "RESILIENCIA", desc: "Sanar cada etapa difícil de la mano de Dios" },
+      { title: "GRATITUD", desc: "Pastores, padres, hermanos, sobrinos y amigos" },
+    ],
   },
   "biography-service": {
-    tag: "Emprender & Servir",
-    summary: "Vocación social, integridad, perdón y compromiso con la comunidad.",
+    tag: "TRACK 04 · EMPRENDER & SERVIR",
+    accent: "#f59e0b",
+    quote: "Aunque me hayan hecho daño, elijo perdonar. De los errores se aprende.",
     photo: "/fotos/WhatsApp%20Image%202026-11-05%20at%2012.04.08%20PM.jpeg",
+    photoCaption: "Vocación Social & Liderazgo",
     icon: "compass",
-    chips: ["Derechos Humanos", "Servicio Excelente", "Perdón"],
+    highlights: [
+      { title: "VOCACIÓN", desc: "Derechos humanos, niñez, mayores y naturaleza" },
+      { title: "INTEGRIDAD", desc: "Servir con excelencia, perdonar y reparar" },
+    ],
   },
   "biography-wellbeing": {
-    tag: "Tómate Tu Tiempo",
-    summary: "Equilibrio integral en las 5 dimensiones del ser humano.",
+    tag: "TRACK 05 · FILOSOFÍA DE VIDA",
+    accent: "#06b6d4",
+    quote: "“Tómate tu tiempo”: respirar, conversar y vivir el aquí y el ahora.",
     photo: "/fotos/WhatsApp%20Image%202026-11-05%20at%2012.05.12%20PM.jpeg",
+    photoCaption: "Equilibrio & Bienestar Integral",
     icon: "clock",
-    chips: ["5 Dimensiones", "Aquí y Ahora", "Naturaleza"],
+    highlights: [
+      { title: "5 DIMENSIONES", desc: "Espiritual, mental, emocional, física y social" },
+      { title: "PAUSA ACTIVA", desc: "Reconectar con la naturaleza y las personas" },
+    ],
   },
   "biography-saty": {
-    tag: "SATY PRODUCTIONS",
-    summary: "De un apodo familiar de infancia a sello oficial en Texas, EE. UU.",
+    tag: "TRACK 06 · VISIÓN EMPRESARIAL",
+    accent: "#ec4899",
+    quote: "Unir el significado de la justicia y la inmensidad del mar con un corazón dispuesto a servir.",
     photo: "/fotos/WhatsApp%20Image%202026-11-05%20at%2012.05.14%20PM.jpeg",
+    photoCaption: "SATY PRODUCTIONS LLC · Texas, USA",
     icon: "award",
-    chips: ["SATY PRODUCTIONS LLC", "Texas, USA"],
+    highlights: [
+      { title: "ORIGEN “SATY”", desc: "Apodo cariñoso de infancia por Satizabal" },
+      { title: "SELLO OFICIAL", desc: "SATY PRODUCTIONS LLC registrada en Texas, EE. UU." },
+    ],
   },
 };
+
+const DEFAULT_CHAPTERS: AccordionChapterItem[] = [
+  {
+    id: "biography-identity",
+    title: "Soy Ley Mar",
+    bodyHtml:
+      "<p>Mi nombre es Leydi Marcela Satizabal Campo y mi nombre artístico es Ley Mar. “Ley” representa el orden y la justicia, un valor ético y moral que consiste en dar a cada persona lo que le corresponde o pertenece, buscando la equidad, la imparcialidad y el bien común. “Mar” representa esa gran masa de agua salada que cubre la mayor parte de la superficie de la Tierra: un símbolo de profundidad, amplitud, movimiento, libertad y vida.</p>",
+  },
+  {
+    id: "biography-essence",
+    title: "Mi esencia",
+    bodyHtml:
+      "<p>Soy una mujer de fe, cristiana, emprendedora, optimista, perseverante y luchadora. Soy una mujer natural y auténtica, con virtudes, errores y sueños. Me considero clásica y bonita; disfruto cuidarme, sentirme bien conmigo misma y expresar mi feminidad.</p><p>Me gusta cantar, bailar y ser feliz. También disfruto ser DJ, compartir la música y ver sonreír a las personas. Para mí, la música y la alegría son formas de conectar con los demás, transmitir emociones y crear momentos especiales.</p>",
+  },
+  {
+    id: "biography-faith",
+    title: "Mi historia y mi fe",
+    bodyHtml:
+      "<p>A lo largo de mi vida he vivido momentos difíciles y experiencias dolorosas en distintas etapas: en mi niñez, adolescencia y vida adulta. Sin embargo, he decidido entregar todo ese dolor a Dios, confiando en Su amor y en Su propósito para mi vida.</p><p>Doy gracias a Dios y a la vida por mi iglesia, mis pastores, mis padres, mis hermanos, mis sobrinos, mis familiares, mis amigos y todas las personas que he conocido a lo largo de mi camino.</p>",
+  },
+  {
+    id: "biography-service",
+    title: "Crear, emprender y servir",
+    bodyHtml:
+      "<p>Me apasiona crear, innovar, emprender y trabajar en equipo. Me gusta ayudar, servir y aportar positivamente a la vida de otros. Defiendo los derechos humanos y siento un profundo respeto y sensibilidad por los niños, los adultos mayores, la naturaleza y los animales.</p><p>Creo firmemente en el valor del perdón. Aunque me hayan hecho daño, elijo perdonar, porque entiendo que todos somos seres humanos y podemos equivocarnos.</p>",
+  },
+  {
+    id: "biography-wellbeing",
+    title: "Tómate tu tiempo",
+    bodyHtml:
+      "<p>Para mí es fundamental recordar la importancia del equilibrio y del bienestar integral del ser humano en sus cinco dimensiones: espiritual, mental, emocional, física y social.</p><p> De ahí nace el mensaje de “Tómate tu tiempo”: una invitación a detenernos, respirar, compartir, conversar, disfrutar de la naturaleza, cuidar nuestra salud y vivir el aquí y el ahora.</p>",
+  },
+  {
+    id: "biography-saty",
+    title: "De Saty a SATY PRODUCTIONS",
+    bodyHtml:
+      "<p>Desde niña, mi familia y mis amigos me llamaban con cariño “Saty”, una forma cercana y especial derivada de mi primer apellido, Satizabal.</p><p>Con el tiempo, ese nombre lleno de identidad, historia y afecto dio origen a mi empresa: SATY PRODUCTIONS LLC, creada en Texas, Estados Unidos. Mi propósito es seguir construyendo mis sueños con fe, disciplina, amor y excelencia.</p>",
+  },
+];
 
 function ChapterIcon({ name }: { name: ChapterMeta["icon"] }) {
   switch (name) {
@@ -102,235 +177,342 @@ export interface AccordionChapterItem {
 }
 
 /**
- * Multi-chapter interactive accordion deck (used on /leymar or any page with multiple rich_text sections).
- * Mobile-first, sleek, expandable ("desplegable") with zero visual clutter.
+ * Split HTML into first paragraph (always visible) and remaining paragraphs (expandable on demand).
+ */
+function splitParagraphs(html: string): { lead: string; rest: string; extraCount: number } {
+  const cleaned = cleanHtml(str(html)).trim();
+  if (!cleaned) return { lead: "", rest: "", extraCount: 0 };
+  const matches = cleaned.match(/<p[\s\S]*?<\/p>/gi);
+  if (!matches || matches.length <= 1) {
+    return { lead: cleaned, rest: "", extraCount: 0 };
+  }
+  return {
+    lead: matches[0],
+    rest: matches.slice(1).join(""),
+    extraCount: matches.length - 1,
+  };
+}
+
+/**
+ * Interactive Vinyl Story Stage ("Lado A · La Historia en 6 Tracks")
+ * Combines an Instagram-Story progress bar, a collector's vinyl sleeve stage,
+ * interactive key-meaning bento cards, swipe navigation, and an on-demand expandable drawer.
  */
 export function BiographyAccordionDeck({
   items,
   pageHeading = false,
+  actionSlot,
 }: {
   items: AccordionChapterItem[];
   pageHeading?: boolean;
+  actionSlot?: React.ReactNode;
 }) {
-  const [openId, setOpenId] = useState<string | null>(items[0]?.id || null);
+  const chapters = items.length >= 2 ? items : DEFAULT_CHAPTERS;
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const [expandedRest, setExpandedRest] = useState(false);
+  const [autoPlay, setAutoPlay] = useState(false);
 
-  if (!items.length) return null;
+  const safeIdx = ((activeIdx % chapters.length) + chapters.length) % chapters.length;
+  const current = chapters[safeIdx];
+  const meta = BIO_CHAPTER_META[current.id] || BIO_CHAPTER_META["biography-identity"];
+  const photo = safeUrl(current.image) || meta.photo;
+  const { lead, rest, extraCount } = splitParagraphs(current.bodyHtml || "");
 
-  const activeIndex = Math.max(
-    0,
-    items.findIndex((item) => item.id === openId),
-  );
-  const activeItem = items[activeIndex] || items[0];
-  const activeMeta = BIO_CHAPTER_META[activeItem.id];
-  const activePhoto = safeUrl(activeItem.image) || activeMeta?.photo || "";
+  const goTo = (nextIndex: number) => {
+    const normalized = ((nextIndex % chapters.length) + chapters.length) % chapters.length;
+    setDirection(normalized > safeIdx ? 1 : -1);
+    setActiveIdx(normalized);
+    setExpandedRest(false);
+  };
+
+  useEffect(() => {
+    if (!autoPlay) return;
+    const timer = window.setInterval(() => {
+      setDirection(1);
+      setActiveIdx((prev) => (prev + 1) % chapters.length);
+      setExpandedRest(false);
+    }, 8000);
+    return () => window.clearInterval(timer);
+  }, [autoPlay, chapters.length]);
+
+  const stageStyle = {
+    "--track-accent": meta.accent,
+  } as CSSProperties;
 
   return (
-    <div className="bio-deck-shell">
-      {/* Top Compact Header with Active Chapter Preview Pill */}
-      <div className="bio-deck-header">
-        <div className="bio-deck-header-left">
-          <span className="bio-deck-kicker">
-            <Sparkles size={12} />
-            <T text="HISTORIA INTERACTIVA · TOCA PARA DESPLEGAR" />
-          </span>
-          {pageHeading ? (
-            <h1 className="bio-deck-main-title">
-              {items[0]?.title || "Soy Ley Mar"}
-            </h1>
-          ) : (
-            <h2 className="bio-deck-main-title">
-              {items[0]?.title || "Soy Ley Mar"}
-            </h2>
-          )}
+    <div className="story-stage-shell" style={stageStyle}>
+      {/* Ambient dynamic glow behind the stage */}
+      <div className="story-stage-aura" aria-hidden="true" />
+
+      {/* 1. Instagram-Story Style Segmented Progress Bar + Header */}
+      <div className="story-stage-top">
+        <div className="story-segments-bar" role="tablist" aria-label="Progreso de capítulos">
+          {chapters.map((ch, idx) => {
+            const isCurrent = idx === safeIdx;
+            const isPast = idx < safeIdx;
+            return (
+              <button
+                key={ch.id}
+                type="button"
+                role="tab"
+                aria-selected={isCurrent}
+                aria-label={`Capítulo ${idx + 1}: ${ch.title}`}
+                onClick={() => goTo(idx)}
+                className={`story-segment ${isCurrent ? "is-current" : ""} ${
+                  isPast ? "is-past" : ""
+                }`}
+              >
+                <span className="story-segment-fill" />
+              </button>
+            );
+          })}
         </div>
 
-        {/* Mini Visual Preview Pill that updates dynamically with active chapter */}
-        {activePhoto && (
-          <div className="bio-deck-live-pill">
-            <div className="bio-deck-live-thumb">
-              <Image
-                src={activePhoto}
-                alt={activeItem.title}
-                fill
-                unoptimized
-                sizes="56px"
-              />
-            </div>
-            <div className="bio-deck-live-info">
-              <span className="bio-deck-live-step">
-                CAPÍTULO {String(activeIndex + 1).padStart(2, "0")} /{" "}
-                {String(items.length).padStart(2, "0")}
-              </span>
-              <strong>{activeItem.title}</strong>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Quick Horizontal Step Dots for Mobile & Desktop */}
-      <div className="bio-deck-progress-bar" role="tablist" aria-label="Capítulos">
-        {items.map((item, idx) => {
-          const isOpen = item.id === openId;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={isOpen}
-              onClick={() => setOpenId(isOpen ? null : item.id)}
-              className={`bio-step-chip ${isOpen ? "is-active" : ""}`}
-            >
-              <b>0{idx + 1}</b>
-              <span>{item.title}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Expandable Accordion List ("Desplegable") */}
-      <div className="bio-accordion-list">
-        {items.map((item, idx) => {
-          const isOpen = item.id === openId;
-          const meta = BIO_CHAPTER_META[item.id];
-          const photo = safeUrl(item.image) || meta?.photo || "";
-          const num = String(idx + 1).padStart(2, "0");
-          const nextItem = items[(idx + 1) % items.length];
-
-          return (
-            <div
-              key={item.id}
-              id={`section-${item.id}`}
-              className={`bio-accordion-item ${isOpen ? "is-open" : ""}`}
-            >
-              <button
-                type="button"
-                aria-expanded={isOpen}
-                onClick={() => setOpenId(isOpen ? null : item.id)}
-                className="bio-accordion-trigger"
-              >
-                <div className="bio-trigger-left">
-                  <span className="bio-trigger-num">{num}</span>
-                  <span className="bio-trigger-icon">
-                    <ChapterIcon name={meta?.icon || "music"} />
+        {/* Scrollable Track Selector Pills */}
+        <div className="story-tracks-strip">
+          <div className="story-tracks-scroll">
+            {chapters.map((ch, idx) => {
+              const isCurrent = idx === safeIdx;
+              const chMeta = BIO_CHAPTER_META[ch.id];
+              return (
+                <button
+                  key={ch.id}
+                  type="button"
+                  onClick={() => goTo(idx)}
+                  className={`story-track-pill ${isCurrent ? "is-active" : ""}`}
+                >
+                  <span className="track-pill-num">0{idx + 1}</span>
+                  <span className="track-pill-icon">
+                    <ChapterIcon name={chMeta?.icon || "music"} />
                   </span>
-                  <div className="bio-trigger-titles">
-                    <div className="bio-trigger-title-row">
-                      <span className="bio-trigger-title">{item.title}</span>
-                      {(item.subtitle || meta?.tag) && (
-                        <span className="bio-trigger-tag">
-                          {item.subtitle || meta?.tag}
-                        </span>
-                      )}
-                    </div>
-                    {!isOpen && meta?.summary && (
-                      <p className="bio-trigger-summary">{meta.summary}</p>
-                    )}
+                  <span className="track-pill-title">{ch.title}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setAutoPlay((p) => !p)}
+            className={`story-autoplay-btn ${autoPlay ? "is-playing" : ""}`}
+            aria-label={autoPlay ? "Pausar historia" : "Reproducir historia"}
+          >
+            {autoPlay ? <Pause size={13} /> : <Play size={13} />}
+            <span>{autoPlay ? <T text="En curso" /> : <T text="Auto-Play" />}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 2. Main Interactive Vinyl & Story Stage (Swipeable on Phone!) */}
+      <div className="story-stage-viewport">
+        <AnimatePresence mode="wait" custom={direction}>
+          <motion.div
+            key={current.id}
+            custom={direction}
+            initial={{
+              opacity: 0,
+              x: direction >= 0 ? 38 : -38,
+              scale: 0.98,
+              filter: "blur(6px)",
+            }}
+            animate={{
+              opacity: 1,
+              x: 0,
+              scale: 1,
+              filter: "blur(0px)",
+            }}
+            exit={{
+              opacity: 0,
+              x: direction >= 0 ? -38 : 38,
+              scale: 0.98,
+              filter: "blur(6px)",
+            }}
+            transition={{
+              duration: 0.44,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.18}
+            onDragEnd={(_, info) => {
+              if (info.offset.x < -55) goTo(safeIdx + 1);
+              else if (info.offset.x > 55) goTo(safeIdx - 1);
+            }}
+            className="story-stage-grid"
+          >
+            {/* Left / Top: Collector's Album Sleeve + Spinning Vinyl */}
+            <div className="story-visual-col">
+              <div className="story-sleeve-assembly">
+                {/* Spinning Vinyl Record peeking out from behind the sleeve */}
+                <div className="story-vinyl-disc" aria-hidden="true">
+                  <div className="story-vinyl-grooves" />
+                  <div className="story-vinyl-label">
+                    <span>LEYMAR</span>
+                    <i className="story-vinyl-hole" />
                   </div>
                 </div>
 
-                <span className="bio-trigger-Action">
-                  <span className="bio-trigger-action-label">
-                    {isOpen ? <T text="Cerrar" /> : <T text="Leer" />}
-                  </span>
-                  <span className={`bio-trigger-chevron ${isOpen ? "rotated" : ""}`}>
-                    <ChevronDown size={18} />
-                  </span>
-                </span>
-              </button>
+                {/* Portrait Sleeve Card */}
+                <div className="story-sleeve-card">
+                  <Image
+                    src={photo}
+                    alt={current.imageAlt || current.title}
+                    fill
+                    unoptimized
+                    sizes="(max-width: 860px) 88vw, 340px"
+                    className="story-sleeve-img"
+                  />
+                  <div className="story-sleeve-shade" />
 
-              <AnimatePresence initial={false}>
-                {isOpen && (
-                  <motion.div
-                    key="content"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{
-                      height: { duration: 0.38, ease: [0.16, 1, 0.3, 1] },
-                      opacity: { duration: 0.25 },
-                    }}
-                    className="bio-accordion-panel-wrap"
-                  >
-                    <div className="bio-accordion-panel">
-                      {/* Compact top row inside drawer: thumbnail + chips */}
-                      {(photo || (meta?.chips && meta.chips.length > 0)) && (
-                        <div className="bio-panel-top">
-                          {photo && (
-                            <div className="bio-panel-avatar">
-                              <Image
-                                src={photo}
-                                alt={item.imageAlt || item.title}
-                                fill
-                                unoptimized
-                                sizes="96px"
-                              />
-                            </div>
-                          )}
-                          {meta?.chips && meta.chips.length > 0 && (
-                            <div className="bio-panel-chips">
-                              {meta.chips.map((chip) => (
-                                <span key={chip} className="bio-mini-chip">
-                                  {chip}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      )}
+                  <div className="story-sleeve-top-row">
+                    <span className="story-sleeve-badge">
+                      <Disc3 size={13} className="spin-slow" />
+                      <span>
+                        0{safeIdx + 1} / 0{chapters.length}
+                      </span>
+                    </span>
+                    <span className="story-live-eq" aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                  </div>
 
-                      {/* Clean readable narrative body */}
-                      {item.bodyHtml && (
-                        <div
-                          className="rich-text bio-panel-body"
-                          dangerouslySetInnerHTML={{
-                            __html: cleanHtml(str(item.bodyHtml)),
-                          }}
-                        />
-                      )}
-
-                      {/* Footer inside drawer: CTA + Next Chapter quick button */}
-                      <div className="bio-panel-footer">
-                        {item.ctaLabel && safeUrl(item.ctaUrl) ? (
-                          <a
-                            href={safeUrl(item.ctaUrl)}
-                            className="button button-sm"
-                          >
-                            {item.ctaLabel}
-                          </a>
-                        ) : (
-                          <span />
-                        )}
-
-                        {items.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => setOpenId(nextItem.id)}
-                            className="bio-next-chapter-btn"
-                          >
-                            <span>
-                              {idx + 1 < items.length
-                                ? `Siguiente: ${nextItem.title}`
-                                : `Volver al inicio: ${nextItem.title}`}
-                            </span>
-                            <ArrowRight size={14} />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                  <div className="story-sleeve-quote-box">
+                    <p>“{meta.quote.replace(/^[“"]|[”"]$/g, "")}”</p>
+                    <span>{meta.photoCaption}</span>
+                  </div>
+                </div>
+              </div>
             </div>
-          );
-        })}
+
+            {/* Right / Bottom: Interactive Narrative + Highlights + Expandable Drawer */}
+            <div className="story-narrative-col">
+              <div className="story-kicker-row">
+                <span className="story-track-kicker">
+                  <ChapterIcon name={meta.icon} />
+                  <span>{current.subtitle || meta.tag}</span>
+                </span>
+              </div>
+
+              {pageHeading && safeIdx === 0 ? (
+                <h1 className="story-stage-title">{current.title}</h1>
+              ) : (
+                <h2 className="story-stage-title">{current.title}</h2>
+              )}
+
+              {/* Interactive Bento Meaning Cards (e.g. LEY + MAR) */}
+              {meta.highlights && meta.highlights.length > 0 && (
+                <div className="story-highlights-row">
+                  {meta.highlights.map((hl) => (
+                    <div key={hl.title} className="story-highlight-card">
+                      <span className="hl-card-title">{hl.title}</span>
+                      <span className="hl-card-desc">{hl.desc}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Lead Paragraph (Always visible, crisp & concise) */}
+              {lead && (
+                <div
+                  className="rich-text story-lead-body"
+                  dangerouslySetInnerHTML={{ __html: lead }}
+                />
+              )}
+
+              {/* On-Demand Expandable Drawer ("Desplegable") for additional paragraphs */}
+              {extraCount > 0 && (
+                <div className="story-drawer-block">
+                  <AnimatePresence initial={false}>
+                    {expandedRest && (
+                      <motion.div
+                        key="extra-paragraphs"
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{
+                          height: { duration: 0.35, ease: [0.16, 1, 0.3, 1] },
+                          opacity: { duration: 0.25 },
+                        }}
+                        className="story-drawer-overflow"
+                      >
+                        <div
+                          className="rich-text story-extra-body"
+                          dangerouslySetInnerHTML={{ __html: rest }}
+                        />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  <button
+                    type="button"
+                    aria-expanded={expandedRest}
+                    onClick={() => setExpandedRest((v) => !v)}
+                    className={`story-expand-btn ${expandedRest ? "is-open" : ""}`}
+                  >
+                    <span>
+                      {expandedRest ? (
+                        <T text="Plegar lectura" />
+                      ) : (
+                        <T text="Desplegar historia completa" />
+                      )}
+                    </span>
+                    <ChevronDown
+                      size={15}
+                      className={`expand-chevron ${expandedRest ? "rotated" : ""}`}
+                    />
+                  </button>
+                </div>
+              )}
+
+              {/* Music-Player Style Bottom Control Deck */}
+              <div className="story-player-controls">
+                <button
+                  type="button"
+                  onClick={() => goTo(safeIdx - 1)}
+                  className="story-ctrl-btn is-prev"
+                  aria-label="Capítulo anterior"
+                >
+                  <SkipBack size={15} />
+                  <span>
+                    <T text="Anterior" />
+                  </span>
+                </button>
+
+                <div className="story-Swipe-hint">
+                  <span>
+                    TRACK 0{safeIdx + 1} · DESLIZA O TOCA
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => goTo(safeIdx + 1)}
+                  className="story-ctrl-btn is-next"
+                >
+                  <span>
+                    {chapters[(safeIdx + 1) % chapters.length]?.title || "Siguiente"}
+                  </span>
+                  <SkipForward size={15} />
+                </button>
+              </div>
+
+              {actionSlot && <div className="story-stage-cta">{actionSlot}</div>}
+            </div>
+          </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );
 }
 
 /**
- * Single expandable rich_text card (used when a page has just 1 rich_text section, e.g. on Homepage).
- * Compact by default with a smooth "Desplegar historia" toggle so mobile stays super clean.
+ * Used when a single rich_text block is rendered (e.g. on Homepage "/").
+ * If it is the artist biography ("biography-identity"), renders the full interactive
+ * 6-Track Story Stage so the Homepage itself feels like an interactive music story!
  */
 export function EditorialStorySection({
   blockId,
@@ -353,109 +535,42 @@ export function EditorialStorySection({
   imageAlt?: string;
   actionSlot?: React.ReactNode;
 }) {
-  const [expanded, setExpanded] = useState(false);
-  const meta = BIO_CHAPTER_META[blockId];
-  const photo = safeUrl(image) || meta?.photo || "";
-  const cleaned = cleanHtml(str(bodyHtml));
+  if (blockId.startsWith("biography-")) {
+    const merged = DEFAULT_CHAPTERS.map((ch, idx) =>
+      idx === 0
+        ? {
+            ...ch,
+            title: title || ch.title,
+            subtitle: subtitle || ch.subtitle,
+            bodyHtml: bodyHtml || ch.bodyHtml,
+            image: image || ch.image,
+            imageAlt: imageAlt || ch.imageAlt,
+          }
+        : ch,
+    );
+    return (
+      <BiographyAccordionDeck
+        items={merged}
+        pageHeading={pageHeading && index === 0}
+        actionSlot={actionSlot}
+      />
+    );
+  }
 
   return (
-    <div className={`bio-single-card ${expanded ? "is-expanded" : ""}`}>
-      <div className="bio-single-top">
-        <div className="bio-single-heading">
-          {photo && (
-            <div className="bio-single-avatar">
-              <Image
-                src={photo}
-                alt={imageAlt || title || "Leymar"}
-                fill
-                unoptimized
-                sizes="72px"
-              />
-            </div>
-          )}
-          <div>
-            <span className="bio-deck-kicker">
-              <Sparkles size={12} />
-              <span>{subtitle || meta?.tag || "PERFIL OFICIAL"}</span>
-            </span>
-            {title &&
-              (pageHeading && index === 0 ? (
-                <h1 className="bio-single-title">{title}</h1>
-              ) : (
-                <h2 className="bio-single-title">{title}</h2>
-              ))}
-          </div>
-        </div>
-
-        <button
-          type="button"
-          aria-expanded={expanded}
-          onClick={() => setExpanded((prev) => !prev)}
-          className="bio-expand-pill"
-        >
-          <span>
-            {expanded ? (
-              <T text="Ocultar detalles" />
-            ) : (
-              <T text="Desplegar historia" />
-            )}
-          </span>
-          <span className={`bio-trigger-chevron ${expanded ? "rotated" : ""}`}>
-            <ChevronDown size={16} />
-          </span>
-        </button>
-      </div>
-
-      {/* Short preview always visible when collapsed */}
-      {!expanded && (
-        <p className="bio-single-preview">
-          {meta?.summary ||
-            cleaned.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 155) +
-              "…"}
-        </p>
-      )}
-
-      {/* Expandable full story */}
-      <AnimatePresence initial={false}>
-        {expanded && (
-          <motion.div
-            key="single-body"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{
-              height: { duration: 0.36, ease: [0.16, 1, 0.3, 1] },
-              opacity: { duration: 0.24 },
-            }}
-            className="bio-accordion-panel-wrap"
-          >
-            <div className="bio-single-expanded-inner">
-              {meta?.chips && (
-                <div className="bio-panel-chips">
-                  {meta.chips.map((chip) => (
-                    <span key={chip} className="bio-mini-chip">
-                      {chip}
-                    </span>
-                  ))}
-                </div>
-              )}
-              {cleaned && (
-                <div
-                  className="rich-text bio-panel-body"
-                  dangerouslySetInnerHTML={{ __html: cleaned }}
-                />
-              )}
-              {actionSlot && (
-                <div className="bio-single-actions">{actionSlot}</div>
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {!expanded && actionSlot && (
-        <div className="bio-single-actions-compact">{actionSlot}</div>
-      )}
-    </div>
+    <BiographyAccordionDeck
+      items={[
+        {
+          id: blockId,
+          title: title || "Ley Mar",
+          subtitle,
+          bodyHtml,
+          image,
+          imageAlt,
+        },
+      ]}
+      pageHeading={pageHeading && index === 0}
+      actionSlot={actionSlot}
+    />
   );
 }
