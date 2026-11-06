@@ -8815,16 +8815,33 @@ select.input option {
 .story-sleeve-img {
   object-fit: cover;
   object-position: center 18%;
-  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+  transition:
+    opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.story-sleeve-card:hover .story-sleeve-img {
-  transform: scale(1.05);
+.story-sleeve-img.is-active-img {
+  opacity: 1;
+  transform: scale(1);
+  z-index: 1;
+}
+
+.story-sleeve-img.is-hidden-img {
+  opacity: 0;
+  transform: scale(1.04);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.story-sleeve-card:hover .story-sleeve-img.is-active-img {
+  transform: scale(1.045);
 }
 
 .story-sleeve-shade {
   position: absolute;
   inset: 0;
+  z-index: 2;
   background: linear-gradient(
     180deg,
     rgba(10, 10, 16, 0.35) 0%,
@@ -8836,6 +8853,7 @@ select.input option {
 
 .story-sleeve-top-row {
   position: absolute;
+  z-index: 3;
   top: 12px;
   left: 12px;
   right: 12px;
@@ -8850,9 +8868,7 @@ select.input option {
   gap: 6px;
   padding: 5px 11px;
   border-radius: 999px;
-  background: rgba(14, 13, 22, 0.76);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(14, 13, 22, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.16);
   font-size: 10px;
   font-weight: 800;
@@ -8875,8 +8891,7 @@ select.input option {
   height: 14px;
   padding: 3px 8px;
   border-radius: 999px;
-  background: rgba(14, 13, 22, 0.72);
-  backdrop-filter: blur(10px);
+  background: rgba(14, 13, 22, 0.86);
 }
 
 .story-live-eq i {
@@ -8899,14 +8914,13 @@ select.input option {
 
 .story-sleeve-quote-box {
   position: absolute;
+  z-index: 3;
   left: 12px;
   right: 12px;
   bottom: 12px;
   padding: 12px 14px;
   border-radius: 15px;
-  background: rgba(16, 14, 24, 0.78);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(16, 14, 24, 0.9);
   border: 1px solid rgba(255, 255, 255, 0.12);
   display: flex;
   flex-direction: column;
@@ -8935,6 +8949,21 @@ select.input option {
   flex-direction: column;
   gap: 16px;
   min-width: 0;
+}
+
+.story-fade-in {
+  animation: storyQuickSlide 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes storyQuickSlide {
+  from {
+    opacity: 0;
+    transform: translate3d(12px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 .story-track-kicker {
@@ -9029,15 +9058,30 @@ select.input option {
   margin-bottom: 0;
 }
 
-/* On-Demand Expandable Drawer ("Desplegable") */
+/* On-Demand Expandable Drawer ("Desplegable" - 120fps GPU CSS Grid) */
 .story-drawer-block {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
-.story-drawer-overflow {
+.story-drawer-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.18s ease;
+}
+
+.story-drawer-grid.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.story-drawer-inner {
   overflow: hidden;
+  min-height: 0;
 }
 
 .story-expand-btn {

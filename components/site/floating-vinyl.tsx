@@ -24,8 +24,12 @@ export function FloatingVinylBackground() {
     if (reduced.matches) return;
 
     let raf = 0;
-    let lastY = window.scrollY;
+    let currentScrollY = window.scrollY;
+    let lastY = currentScrollY;
     let lastT = performance.now();
+    let vw = window.innerWidth;
+    let vh = window.innerHeight;
+    let maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
     let angle = 0; // accumulated rotation (deg)
     let velocity = 0; // smoothed px/ms
     let tiltX = 0;
@@ -37,19 +41,27 @@ export function FloatingVinylBackground() {
     let curScale = 1;
     let curOpacity = 1;
 
+    const onScroll = () => {
+      currentScrollY = window.scrollY;
+    };
+
+    const onResize = () => {
+      vw = window.innerWidth;
+      vh = window.innerHeight;
+      maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+    };
+
     const onPointer = (e: PointerEvent) => {
-      pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
-      pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
+      pointerX = (e.clientX / vw - 0.5) * 2;
+      pointerY = (e.clientY / vh - 0.5) * 2;
     };
 
     const frame = (now: number) => {
       const dt = Math.min(64, now - lastT) || 16;
       lastT = now;
 
-      const y = window.scrollY;
-      const vh = window.innerHeight;
-      const max = Math.max(1, document.documentElement.scrollHeight - vh);
-      const p = Math.min(1, Math.max(0, y / max)); // page progress 0..1
+      const y = currentScrollY;
+      const p = Math.min(1, Math.max(0, y / maxScroll)); // page progress 0..1
       const heroP = Math.min(1, y / (vh * 0.9)); // hero exit progress 0..1
 
       // Scroll velocity (smoothed) → turntable spin boost + tilt
@@ -60,7 +72,7 @@ export function FloatingVinylBackground() {
       // Idle spin 33⅓ rpm-ish + scroll-driven turntable spin boost
       angle += dt * 0.025 + velocity * dt * 0.48;
 
-      const mobile = window.innerWidth < 1100;
+      const mobile = vw < 1100;
       const amp = mobile ? 0.18 : 0.15; // horizontal travel (fraction of vw)
 
       // Gentle continuous levitation bob + scroll-driven figure-8 path along the page
@@ -68,8 +80,8 @@ export function FloatingVinylBackground() {
       const floatBobX = Math.cos(now * 0.0013) * 10;
 
       const targetX =
-        (mobile ? 0.14 : 0.14) * (1 - heroP) * window.innerWidth +
-        Math.sin(p * Math.PI * 3.5) * amp * window.innerWidth * heroP +
+        (mobile ? 0.14 : 0.14) * (1 - heroP) * vw +
+        Math.sin(p * Math.PI * 3.5) * amp * vw * heroP +
         floatBobX;
       const targetY =
         (-0.04 + 0.12 * heroP) * vh +
@@ -100,10 +112,14 @@ export function FloatingVinylBackground() {
       raf = requestAnimationFrame(frame);
     };
 
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
     window.addEventListener("pointermove", onPointer, { passive: true });
     raf = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onPointer);
     };
   }, []);

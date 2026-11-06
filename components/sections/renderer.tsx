@@ -40,7 +40,6 @@ function Cover({ src, alt }: { src: unknown; alt: string }) {
           src={safeUrl(src)}
           alt={alt}
           fill
-          unoptimized
           sizes="(max-width: 640px) 90vw, 35vw"
         />
       ) : (

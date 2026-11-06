@@ -252,7 +252,6 @@ export function GalleryShowcase({
                     src={card.url}
                     alt={card.alt}
                     fill
-                    unoptimized
                     sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 32vw"
                     className="showcase-photo-img"
                   />

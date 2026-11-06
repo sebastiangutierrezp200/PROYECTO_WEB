@@ -96,23 +96,24 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [paused, setPaused] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const progressRef = useRef(0);
+  const activeFillRef = useRef<HTMLSpanElement | null>(null);
   const slide = slides[index];
 
   const go = useCallback(
     (next: number, dir?: 1 | -1) => {
       const normalized = ((next % slides.length) + slides.length) % slides.length;
       if (normalized === index) return;
+      progressRef.current = 0;
       setDirection(dir ?? (normalized > index ? 1 : -1));
       setIndex(normalized);
-      setProgress(0);
     },
     [index, slides.length],
   );
 
   useEffect(() => {
     if (paused || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const start = performance.now() - (progress / 100) * SLIDE_MS;
+    const start = performance.now() - (progressRef.current / 100) * SLIDE_MS;
     let raf = 0;
     const tick = (now: number) => {
       const pct = ((now - start) / SLIDE_MS) * 100;
@@ -120,12 +121,14 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
         go(index + 1, 1);
         return;
       }
-      setProgress(pct);
+      progressRef.current = pct;
+      if (activeFillRef.current) {
+        activeFillRef.current.style.transform = `scaleX(${(pct / 100).toFixed(3)})`;
+      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paused, index, go]);
 
   const touchX = useRef<number | null>(null);
@@ -208,10 +211,10 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
               key={`eb-${slide.id}`}
               className="eyebrow"
               custom={direction}
-              initial={{ opacity: 0, x: direction * 24, filter: "blur(6px)" }}
-              animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, x: direction * -24, filter: "blur(6px)" }}
-              transition={{ duration: 0.65, ease: SMOOTH_EASE }}
+              initial={{ opacity: 0, x: direction * 18 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: direction * -18 }}
+              transition={{ duration: 0.28, ease: SMOOTH_EASE }}
             >
               {slide.eyebrow}
             </motion.p>
@@ -234,26 +237,20 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
               custom={direction}
               initial={{
                 opacity: 0,
-                x: direction * 38,
-                y: 8,
-                scale: 0.985,
-                filter: "blur(8px)",
+                x: direction * 26,
+                y: 4,
               }}
               animate={{
                 opacity: 1,
                 x: 0,
                 y: 0,
-                scale: 1,
-                filter: "blur(0px)",
               }}
               exit={{
                 opacity: 0,
-                x: direction * -38,
-                y: -6,
-                scale: 0.985,
-                filter: "blur(8px)",
+                x: direction * -26,
+                y: -4,
               }}
-              transition={{ duration: 0.78, ease: SMOOTH_EASE }}
+              transition={{ duration: 0.32, ease: SMOOTH_EASE }}
             >
               <p className="hero-subtitle">{slide.subtitle}</p>
               <p className="hero-tagline">{slide.tagline}</p>
@@ -300,10 +297,10 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
               key={`cta-${slide.id}`}
               className="hero-actions"
               custom={direction}
-              initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
-              transition={{ duration: 0.65, ease: SMOOTH_EASE, delay: 0.06 }}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.28, ease: SMOOTH_EASE }}
             >
               {safeUrl(slide.cta_url) && (
                 <Link
@@ -365,9 +362,9 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
                       className="step-active-pill"
                       transition={{
                         type: "spring",
-                        stiffness: 165,
-                        damping: 24,
-                        mass: 0.95,
+                        stiffness: 260,
+                        damping: 26,
+                        mass: 0.8,
                       }}
                     />
                   )}
@@ -376,9 +373,10 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
                   </span>
                   <span className="step-track">
                     <span
+                      ref={isActive ? activeFillRef : undefined}
                       className={`step-fill ${isActive ? "is-running" : ""}`}
                       style={{
-                        transform: `scaleX(${isActive ? progress / 100 : isDone ? 1 : 0})`,
+                        transform: `scaleX(${isActive ? 0 : isDone ? 1 : 0})`,
                       }}
                     />
                   </span>
