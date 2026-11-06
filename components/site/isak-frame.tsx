@@ -6,6 +6,7 @@ import { ArrowUp, ArrowUpRight, Disc3, Sun, Moon } from "lucide-react";
 import type { Theme, RecordData } from "@/types/cms";
 import { safeUrl, str } from "@/lib/utils";
 import { LanguageContext, LanguageSwitch } from "./language";
+import { FloatingVinylBackground } from "./floating-vinyl";
 import { translate, type Locale } from "@/lib/i18n";
 
 // Adapted from the supplied Isak UserSidebar/HomeShell; content comes from LEYMAR CMS.
@@ -35,6 +36,7 @@ export function IsakFrame({
         data-mode={mode}
         style={style}
       >
+        {theme.animations !== false && <FloatingVinylBackground />}
         <aside className="isak-profile" aria-label={t("Perfil de la artista")}>
           <div className="isak-art" aria-hidden="true">
             <div className="isak-record">
