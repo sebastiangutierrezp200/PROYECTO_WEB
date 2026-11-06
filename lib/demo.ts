@@ -222,16 +222,47 @@ export const demoData: Record<string, RecordData[]> = {
   releases: [
     {
       id: "20000000-0000-4000-8000-000000000001",
-      title: "Tu próximo lanzamiento",
-      slug: "lanzamiento-demo",
+      title: "Corazón en Clave (A la Luz de las Velas)",
+      slug: "corazon-en-clave",
       release_type: "single",
+      cover_url: "/fotos/WhatsApp%20Image%202026-11-05%20at%2012.05.15%20PM.jpeg",
       description:
-        "<p>Contenido de demostración editable. Añade una portada y los enlaces oficiales de tu música.</p>",
-      is_demo: true,
+        "<p>Una salsa romántica e íntima donde el piano montuno y la clave acompañan una historia de fe y amor verdadero.</p>",
+      is_demo: false,
       status: "published",
       featured: true,
-      position: 0,
-      tracks: [],
+      position: 1,
+      tracks: [
+        {
+          id: "21000000-0000-4000-8000-000000000001",
+          title: "Corazón en Clave (A la Luz de las Velas)",
+          track_number: 1,
+          duration: "0:24",
+          audio_preview_url: "/audio/leymar-corazon-en-clave.wav",
+        },
+      ],
+    },
+    {
+      id: "20000000-0000-4000-8000-000000000002",
+      title: "Tómate Tu Tiempo (Brisa del Mar)",
+      slug: "tomate-tu-tiempo",
+      release_type: "single",
+      cover_url: "/fotos/WhatsApp%20Image%202026-11-05%20at%2012.05.13%20PM.jpeg",
+      description:
+        "<p>Fusión vibrante de salsa colombiana y pop tropical que invita a respirar, vivir el presente y celebrar la vida.</p>",
+      is_demo: false,
+      status: "published",
+      featured: false,
+      position: 2,
+      tracks: [
+        {
+          id: "21000000-0000-4000-8000-000000000002",
+          title: "Tómate Tu Tiempo (Brisa del Mar)",
+          track_number: 1,
+          duration: "0:24",
+          audio_preview_url: "/audio/leymar-tomate-tu-tiempo.wav",
+        },
+      ],
     },
   ],
   videos: [

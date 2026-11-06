@@ -6,6 +6,7 @@ import { getPublicData, getSettings, getTheme } from "@/lib/queries/public";
 import { SectionRenderer, Rich, DemoTag } from "@/components/sections/renderer";
 import { Embed } from "@/components/site/embed";
 import { GalleryShowcase } from "@/components/site/showcase";
+import { SpotifyVinylShowcase } from "@/components/site/music-player";
 import { pageMetadata, jsonLd } from "@/lib/seo";
 import { str, safeUrl } from "@/lib/utils";
 import { configured } from "@/lib/supabase/server";
@@ -84,7 +85,7 @@ export default async function PublicPage({ params }: Props) {
       </Link>
       <DemoTag record={record} />
       <h1>{str(record.title)}</h1>
-      {image && table !== "galleries" && (
+      {image && table !== "galleries" && table !== "releases" && (
         <div className="detail-image">
           <Image
             src={image}
@@ -95,9 +96,14 @@ export default async function PublicPage({ params }: Props) {
           />
         </div>
       )}
-      <Rich html={record.description} />
+      {table !== "releases" && <Rich html={record.description} />}
       {table === "releases" && (
         <>
+          <SpotifyVinylShowcase
+            records={data.releases?.length ? data.releases : [record]}
+            initialSlug={str(record.slug)}
+            showDeck
+          />
           <div className="platforms">
             {[
               "spotify",

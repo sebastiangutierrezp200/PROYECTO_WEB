@@ -17,6 +17,7 @@ import {
   EditorialStorySection,
   BiographyAccordionDeck,
 } from "@/components/site/editorial-story";
+import { SpotifyVinylShowcase } from "@/components/site/music-player";
 export function Rich({ html }: { html: unknown }) {
   return (
     <div
@@ -51,24 +52,14 @@ function Cover({ src, alt }: { src: unknown; alt: string }) {
     </div>
   );
 }
-export function MusicCards({ records }: { records: RecordData[] }) {
-  return (
-    <div className="card-grid">
-      {records.map((r) => (
-        <article className="music-card" key={str(r.id)}>
-          <Link href={`/musica/${r.slug}`}>
-            <Cover src={r.cover_url} alt={str(r.title)} />
-            <div className="card-meta">
-              <span>{str(r.release_type) || <T text="MÚSICA" />}</span>
-              <Play size={18} />
-            </div>
-            <h3>{str(r.title)}</h3>
-          </Link>
-          <DemoTag record={r} />
-        </article>
-      ))}
-    </div>
-  );
+export function MusicCards({
+  records,
+  showDeck = true,
+}: {
+  records: RecordData[];
+  showDeck?: boolean;
+}) {
+  return <SpotifyVinylShowcase records={records} showDeck={showDeck} />;
 }
 function EventList({
   records,
@@ -233,9 +224,15 @@ export function SectionRenderer({
           const releases = [...(data.releases || [])].sort(
             (a, b) => Number(a.position || 0) - Number(b.position || 0),
           );
+          const hasMusicReleaseBlock = enabledBlocks.some(
+            (eb) => eb.type === "music_release",
+          );
           if (t === "music_grid")
             body = releases.length ? (
-              <MusicCards records={releases} />
+              <MusicCards
+                records={releases}
+                showDeck={!hasMusicReleaseBlock}
+              />
             ) : (
               <p className="empty-state">
                 {str(settings.empty_music) ||
@@ -243,21 +240,8 @@ export function SectionRenderer({
               </p>
             );
           if (t === "music_release") {
-            const r = releases.find((r) => r.featured) || releases[0];
-            body = r ? (
-              <div className="featured-release">
-                <Cover src={r.cover_url} alt={str(r.title)} />
-                <div>
-                  <DemoTag record={r} />
-                  <p className="eyebrow">{str(r.release_type)}</p>
-                  <h3>{str(r.title)}</h3>
-                  <Rich html={r.description} />
-                  <Link className="button" href={`/musica/${r.slug}`}>
-                    <Music2 size={16} />
-                    <T text={"EXPLORAR LANZAMIENTO"} />
-                  </Link>
-                </div>
-              </div>
+            body = releases.length ? (
+              <SpotifyVinylShowcase records={releases} showDeck={true} />
             ) : null;
           }
           if (["rich_text", "heading", "image_text", "quote"].includes(t))
