@@ -183,14 +183,23 @@ function splitParagraphs(html: string): {
   const cleaned = cleanHtml(str(html)).trim();
   if (!cleaned) return { lead: "", rest: "", extraCount: 0 };
   const matches = cleaned.match(/<p[\s\S]*?<\/p>/gi);
-  if (!matches || matches.length <= 1) {
-    return { lead: cleaned, rest: "", extraCount: 0 };
+  if (matches && matches.length > 1) {
+    return {
+      lead: matches[0],
+      rest: matches.slice(1).join(""),
+      extraCount: matches.length - 1,
+    };
   }
-  return {
-    lead: matches[0],
-    rest: matches.slice(1).join(""),
-    extraCount: matches.length - 1,
-  };
+  const plain = cleaned.replace(/^<p[^>]*>|<\/p>$/gi, "").trim();
+  const sentenceSplit = plain.match(/^([^.!?]+[.!?]+)\s+([\s\S]+)$/);
+  if (sentenceSplit && sentenceSplit[2].length > 40) {
+    return {
+      lead: `<p>${sentenceSplit[1].trim()}</p>`,
+      rest: `<p>${sentenceSplit[2].trim()}</p>`,
+      extraCount: 1,
+    };
+  }
+  return { lead: cleaned, rest: "", extraCount: 0 };
 }
 
 /**
