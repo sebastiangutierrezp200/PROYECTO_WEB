@@ -13,6 +13,10 @@ import { Reveal } from "@/components/site/motion";
 import { Embed } from "@/components/site/embed";
 import { GalleryShowcase, VideoShowcase } from "@/components/site/showcase";
 import { ContactForm, NewsletterForm } from "@/components/site/forms";
+import {
+  EditorialStorySection,
+  BiographyChapterNav,
+} from "@/components/site/editorial-story";
 export function Rich({ html }: { html: unknown }) {
   return (
     <div
@@ -146,16 +150,23 @@ export function SectionRenderer({
   pageHeading?: boolean;
 }) {
   const now = Date.now();
+  const enabledBlocks = blocks.filter(
+    (b) =>
+      b.enabled &&
+      (!b.starts_at || new Date(b.starts_at).getTime() <= now) &&
+      (!b.ends_at || new Date(b.ends_at).getTime() > now),
+  );
+  const bioChapters = enabledBlocks
+    .filter((b) => b.id.startsWith("biography-") && b.content.title)
+    .map((b) => ({ id: b.id, title: str(b.content.title) }));
+  const hasHeroFirst =
+    enabledBlocks[0]?.type === "hero_video" ||
+    enabledBlocks[0]?.type === "hero_image";
+
   return (
     <>
-      {blocks
-        .filter(
-          (b) =>
-            b.enabled &&
-            (!b.starts_at || new Date(b.starts_at).getTime() <= now) &&
-            (!b.ends_at || new Date(b.ends_at).getTime() > now),
-        )
-        .map((b, index) => {
+      {bioChapters.length >= 2 && <BiographyChapterNav items={bioChapters} />}
+      {enabledBlocks.map((b, index) => {
           const t = b.type;
           const quote =
             t === "quote"
@@ -426,10 +437,36 @@ export function SectionRenderer({
             );
           if (t === "cta") body = <Action content={c} />;
           if (t === "custom_html") body = <Rich html={c.html} />;
+          const sectionId =
+            index === 1 && hasHeroFirst ? "after-hero" : `section-${b.id}`;
+          if (t === "rich_text") {
+            return (
+              <section
+                key={b.id}
+                id={sectionId}
+                className={`site-section section-${t} section-editorial-showcase layout-${b.styles.layout || "wide"}`}
+                style={style}
+              >
+                <Reveal enabled={theme.animations}>
+                  <EditorialStorySection
+                    blockId={b.id}
+                    index={index}
+                    pageHeading={pageHeading}
+                    title={c.title}
+                    subtitle={c.subtitle}
+                    bodyHtml={c.body}
+                    image={c.image}
+                    imageAlt={c.alt}
+                    actionSlot={<Action content={c} />}
+                  />
+                </Reveal>
+              </section>
+            );
+          }
           return (
             <section
               key={b.id}
-              id={index === 1 ? "after-hero" : `section-${b.id}`}
+              id={sectionId}
               className={`site-section section-${t} layout-${b.styles.layout || "wide"}`}
               style={style}
             >
