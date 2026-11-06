@@ -2,7 +2,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import {
   Menu,
   Home,
@@ -46,9 +46,23 @@ export function Header({
   };
   return (
     <header className={`site-header ${sticky ? "sticky" : ""}`}>
-      <Link className="brand" href="/" aria-label={`${name}, inicio`}>
+      <Link
+        className="brand"
+        href="/"
+        aria-label={`${name}, inicio`}
+        style={
+          logo
+            ? ({
+                "--logo-mask": `url("${safeUrl(logo)}")`,
+              } as CSSProperties)
+            : undefined
+        }
+      >
         {logo ? (
-          <Image src={safeUrl(logo)} alt={name} width={150} height={50} />
+          <span className="brand-logo-fx">
+            <Image src={safeUrl(logo)} alt={name} width={150} height={50} />
+            <span className="brand-logo-sheen" aria-hidden="true" />
+          </span>
         ) : (
           name
         )}

@@ -61,15 +61,25 @@ export function IsakFrame({
             href="/"
             className="isak-monogram"
             aria-label={`${name}, inicio`}
+            style={
+              safeUrl(theme.logo)
+                ? ({
+                    "--logo-mask": `url("${safeUrl(theme.logo)}")`,
+                  } as CSSProperties)
+                : undefined
+            }
           >
             {safeUrl(theme.logo) ? (
-              <Image
-                src={safeUrl(theme.logo)}
-                width={420}
-                height={149}
-                sizes="210px"
-                alt={name}
-              />
+              <span className="brand-logo-fx">
+                <Image
+                  src={safeUrl(theme.logo)}
+                  width={420}
+                  height={149}
+                  sizes="210px"
+                  alt={name}
+                />
+                <span className="brand-logo-sheen" aria-hidden="true" />
+              </span>
             ) : (
               <span>
                 {name.slice(0, 1)}

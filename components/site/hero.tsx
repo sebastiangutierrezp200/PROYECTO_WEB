@@ -220,15 +220,7 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
 
         <h1>
           {theme.logo && c.title?.toUpperCase() === "LEYMAR" ? (
-            <Image
-              className="hero-brand-logo"
-              src={safeUrl(theme.logo)}
-              alt={c.title}
-              width={2813}
-              height={999}
-              priority
-              sizes="(min-width: 1100px) 50vw, 88vw"
-            />
+            <HeroBrandLogo src={safeUrl(theme.logo)} alt={c.title} />
           ) : (
             c.title
           )}
@@ -461,6 +453,74 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
         </a>
       </div>
     </section>
+  );
+}
+
+function HeroBrandLogo({ src, alt }: { src: string; alt: string }) {
+  const stageRef = useRef<HTMLSpanElement>(null);
+
+  const handleMove = (e: React.PointerEvent<HTMLSpanElement>) => {
+    const el = stageRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    el.style.setProperty("--logo-rx", `${(-ny * 12).toFixed(2)}deg`);
+    el.style.setProperty("--logo-ry", `${(nx * 14).toFixed(2)}deg`);
+    el.style.setProperty("--spot-x", `${((nx + 0.5) * 100).toFixed(1)}%`);
+    el.style.setProperty("--spot-y", `${((ny + 0.5) * 100).toFixed(1)}%`);
+  };
+
+  const handleLeave = () => {
+    const el = stageRef.current;
+    if (!el) return;
+    el.style.setProperty("--logo-rx", "0deg");
+    el.style.setProperty("--logo-ry", "0deg");
+    el.style.setProperty("--spot-x", "50%");
+    el.style.setProperty("--spot-y", "50%");
+  };
+
+  return (
+    <motion.span
+      ref={stageRef}
+      className="hero-logo-stage"
+      onPointerMove={handleMove}
+      onPointerLeave={handleLeave}
+      initial={{ opacity: 0, scale: 0.9, y: 16, filter: "blur(12px)" }}
+      animate={{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }}
+      transition={{ duration: 1.05, ease: SMOOTH_EASE }}
+      style={
+        {
+          "--logo-mask": `url("${src}")`,
+        } as React.CSSProperties
+      }
+    >
+      <span className="hero-logo-backlight" aria-hidden="true" />
+      <span className="hero-logo-tilt">
+        <img
+          src={src}
+          alt=""
+          aria-hidden="true"
+          className="hero-logo-echo"
+        />
+        <Image
+          className="hero-brand-logo"
+          src={src}
+          alt={alt}
+          width={2813}
+          height={999}
+          priority
+          sizes="(min-width: 1100px) 50vw, 88vw"
+        />
+        <span className="hero-logo-shimmer" aria-hidden="true" />
+        <span className="hero-logo-glints" aria-hidden="true">
+          <i className="glint g-1">✦</i>
+          <i className="glint g-2">✦</i>
+          <i className="glint g-3">♪</i>
+          <i className="glint g-4">✦</i>
+        </span>
+      </span>
+    </motion.span>
   );
 }
 
