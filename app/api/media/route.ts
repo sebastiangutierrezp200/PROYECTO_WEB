@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
+import { rememberSignedUpload } from "@/lib/demo-db";
 import { z } from "zod";
 const formats: Record<string, { bucket: string; ext: string; max: number }> = {
   "image/jpeg": { bucket: "images", ext: "jpg", max: 10 },
@@ -34,6 +35,7 @@ export async function POST(request: Request) {
       );
     if (input.step === "sign") {
       const path = `${user.id}/${crypto.randomUUID()}.${format.ext}`;
+      rememberSignedUpload(path, input.mime, input.size);
       const { data, error } = await db.storage
         .from(format.bucket)
         .createSignedUploadUrl(path);

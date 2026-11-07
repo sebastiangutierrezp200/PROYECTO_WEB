@@ -1,10 +1,40 @@
 import "server-only";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { configured, supabaseServer } from "@/lib/supabase/server";
 import { can } from "@/lib/permissions";
+import {
+  createDemoDb,
+  DEMO_ADMIN_COOKIE,
+  DEMO_ADMIN_ID,
+  DEMO_ADMIN_TOKEN,
+} from "@/lib/demo-db";
 import type { Role } from "@/types/cms";
+
 export async function requireUser(category = "content", action = "read") {
-  if (!configured()) redirect("/admin/login");
+  if (!configured()) {
+    const cookieStore = await cookies();
+    const session = cookieStore.get(DEMO_ADMIN_COOKIE)?.value;
+    if (session !== DEMO_ADMIN_TOKEN) {
+      redirect("/admin/login");
+    }
+    const role: Role = "super_admin";
+    if (!can(role, category, action)) {
+      throw new Error("Tu rol no tiene permiso para esta acción.");
+    }
+    const db = createDemoDb() as unknown as Awaited<
+      ReturnType<typeof supabaseServer>
+    >;
+    const user = { id: DEMO_ADMIN_ID, email: "admin@leymar.com" };
+    const profile = {
+      id: DEMO_ADMIN_ID,
+      display_name: "Leymar · Super Admin",
+      avatar_url: "/brand/leymar-portrait.png",
+      role: "super_admin" as Role,
+    };
+    return { db, user, profile, role };
+  }
+
   const db = await supabaseServer();
   const {
     data: { user },
