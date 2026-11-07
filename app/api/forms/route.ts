@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createHmac } from "node:crypto";
 import { contactSchema, newsletterSchema } from "@/lib/validators";
-import { serviceClient } from "@/lib/supabase/server";
+import { configured, serviceClient } from "@/lib/supabase/server";
 export async function POST(request: Request) {
   try {
     if (Number(request.headers.get("content-length") || 0) > 15000)
@@ -35,6 +35,9 @@ export async function POST(request: Request) {
         { error: "Origen no permitido." },
         { status: 403 },
       );
+    if (!configured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      return NextResponse.json({ ok: true, demo: true });
+    }
     const db = serviceClient();
     const ip = process.env.VERCEL
       ? request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||

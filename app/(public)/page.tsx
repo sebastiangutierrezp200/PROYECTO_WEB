@@ -32,9 +32,7 @@ export default async function Home() {
           data={data}
           theme={theme}
           settings={settings}
-          formsAvailable={
-            configured() && !!process.env.SUPABASE_SERVICE_ROLE_KEY
-          }
+          formsAvailable={true}
         />
       ) : (
         <section className="site-section">

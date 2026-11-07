@@ -58,9 +58,7 @@ export default async function PublicPage({ params }: Props) {
           data={data}
           theme={theme}
           settings={settings}
-          formsAvailable={
-            configured() && !!process.env.SUPABASE_SERVICE_ROLE_KEY
-          }
+          formsAvailable={true}
         />
       </div>
     );
