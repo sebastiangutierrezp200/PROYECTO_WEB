@@ -74,6 +74,7 @@ export default async function PublicLayout({
                 alt={str(settings.name) || "LEYMAR"}
                 width={200}
                 height={80}
+                unoptimized
               />
             ) : (
               str(settings.name) || "LEYMAR"

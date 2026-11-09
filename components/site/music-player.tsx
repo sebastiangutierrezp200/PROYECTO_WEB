@@ -297,6 +297,7 @@ export function SpotifyVinylShowcase({
                 alt={current.title}
                 fill
                 priority
+                unoptimized
                 sizes="(max-width: 768px) 240px, 280px"
                 className="sp-sleeve-photo"
               />
@@ -555,6 +556,7 @@ export function SpotifyVinylShowcase({
                           src={song.coverUrl}
                           alt=""
                           fill
+                          unoptimized
                           sizes="54px"
                           className="sp-vinyl-label-img"
                         />
@@ -568,6 +570,7 @@ export function SpotifyVinylShowcase({
                       src={song.coverUrl}
                       alt={song.title}
                       fill
+                      unoptimized
                       sizes="(max-width: 640px) 110px, 130px"
                       className="sp-card-cover-img"
                     />

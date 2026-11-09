@@ -323,6 +323,7 @@ export function GalleryShowcase({
                   alt={activeSlideCard.alt}
                   fill
                   priority
+                  unoptimized
                   sizes="(max-width: 768px) 94vw, 720px"
                   className="showcase-carousel-img"
                 />
@@ -413,6 +414,7 @@ export function GalleryShowcase({
                       src={c.url}
                       alt={c.alt}
                       fill
+                      unoptimized
                       sizes="68px"
                       className="showcase-thumb-img"
                     />
@@ -451,6 +453,7 @@ export function GalleryShowcase({
                         src={card.url}
                         alt={card.alt}
                         fill
+                        unoptimized
                         sizes="(max-width: 640px) 46vw, (max-width: 1024px) 32vw, 24vw"
                         className="showcase-photo-img"
                       />

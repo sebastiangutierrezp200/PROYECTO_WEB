@@ -380,32 +380,42 @@ async function publishMediaToGalleryInternal(
     .maybeSingle();
 
   if (!existingItem) {
-    const { data: maxPos } = await db
+    const { data: minPosRow } = await db
       .from("gallery_items")
       .select("position")
       .eq("gallery_id", targetGallery.id)
-      .order("position", { ascending: false })
+      .order("position", { ascending: true })
       .limit(1)
       .maybeSingle();
 
-    const nextPos = (Number(maxPos?.position) || 0) + 1;
+    const currentMin = Number(minPosRow?.position ?? 1);
+    const topPos = currentMin <= 0 ? currentMin - 1 : 0;
+
     const { error: itemErr } = await db.rpc("cms_write", {
       p_table: "gallery_items",
       p_mode: "save",
       p_data: {
         gallery_id: targetGallery.id,
         media_id: media.id,
-        position: nextPos,
+        position: topPos,
         caption: options?.caption || media.caption || media.title || "",
       },
     });
     if (itemErr) throw new Error(itemErr.message);
   }
 
-  const newCover =
-    options?.asCover || !targetGallery.cover_url
-      ? media.url
-      : targetGallery.cover_url;
+  // Mark media record itself as in_gallery = true and published
+  await db.rpc("cms_write", {
+    p_table: "media",
+    p_mode: "save",
+    p_data: {
+      id: media.id,
+      in_gallery: true,
+      status: "published",
+    },
+  });
+
+  const newCover = media.url || targetGallery.cover_url;
 
   const { error: pubErr } = await db.rpc("cms_write", {
     p_table: "galleries",
@@ -536,6 +546,17 @@ async function unpublishMediaFromGalleryInternal(
       }
     }
   }
+
+  // Update media record in_gallery status
+  await db.rpc("cms_write", {
+    p_table: "media",
+    p_mode: "save",
+    p_data: {
+      id: mediaId,
+      in_gallery: false,
+    },
+  });
+
   revalidateAllPublicPaths();
 }
 
