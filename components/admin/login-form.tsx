@@ -1,34 +1,64 @@
 "use client";
 import { useActionState, useState } from "react";
-import { Eye, EyeOff, KeyRound, Sparkles } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  KeyRound,
+  Sparkles,
+  Mail,
+  Lock,
+  ArrowRight,
+  AlertCircle,
+  CheckCircle2,
+} from "lucide-react";
 import { login } from "@/lib/actions/auth";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 
 export function LoginForm() {
   const [state, action, pending] = useActionState(login, { error: "" });
   const [email, setEmail] = useState("admin@leymar.com");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [filledNotice, setFilledNotice] = useState(false);
+
+  const handleQuickFill = () => {
+    setEmail("admin@leymar.com");
+    setPassword("LeymarAdmin2026!");
+    setFilledNotice(true);
+    setTimeout(() => setFilledNotice(false), 3000);
+  };
 
   return (
-    <form action={action} className="login-form">
-      <label>
-        Correo electrónico
-        <Input
-          name="email"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="admin@leymar.com"
-          autoComplete="username"
-          required
-        />
-      </label>
-      <label>
-        Contraseña
-        <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
-          <Input
+    <form action={action} className="login-form-ultra">
+      {/* Email Input Field */}
+      <div className="login-field-group">
+        <label htmlFor="login-email" className="login-field-label">
+          <span>Correo electrónico</span>
+        </label>
+        <div className="login-input-wrap">
+          <Mail size={17} className="login-input-icon" />
+          <input
+            id="login-email"
+            name="email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="admin@leymar.com"
+            autoComplete="username"
+            required
+            className="login-input-modern"
+          />
+        </div>
+      </div>
+
+      {/* Password Input Field */}
+      <div className="login-field-group">
+        <div className="login-field-label">
+          <label htmlFor="login-password">Contraseña</label>
+        </div>
+        <div className="login-input-wrap">
+          <Lock size={17} className="login-input-icon" />
+          <input
+            id="login-password"
             name="password"
             type={showPassword ? "text" : "password"}
             value={password}
@@ -37,73 +67,67 @@ export function LoginForm() {
             autoComplete="current-password"
             minLength={6}
             required
-            style={{ paddingRight: "42px", width: "100%" }}
+            className="login-input-modern"
           />
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
             aria-label={showPassword ? "Ocultar contraseña" : "Ver contraseña"}
-            style={{
-              position: "absolute",
-              right: "10px",
-              background: "transparent",
-              border: "none",
-              color: "#94a3b8",
-              cursor: "pointer",
-              padding: "4px",
-              display: "flex",
-              alignItems: "center",
-            }}
+            className="login-password-toggle"
           >
-            {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
         </div>
-      </label>
+      </div>
 
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: "8px",
-          flexWrap: "wrap",
-          marginTop: "2px",
-        }}
-      >
+      {/* Quick Fill Official Credentials */}
+      <div className="login-quickfill-box">
         <button
           type="button"
-          onClick={() => {
-            setEmail("admin@leymar.com");
-            setPassword("LeymarAdmin2026!");
-          }}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "6px",
-            fontSize: "12px",
-            fontWeight: 600,
-            color: "#f5a1ff",
-            background: "rgba(254, 44, 254, 0.12)",
-            border: "1px solid rgba(254, 44, 254, 0.28)",
-            borderRadius: "999px",
-            padding: "5px 12px",
-            cursor: "pointer",
-          }}
+          onClick={handleQuickFill}
+          className="login-quickfill-btn"
+          title="Autocompletar usuario y contraseña oficiales"
         >
-          <KeyRound size={13} />
-          <span>Autocompletar acceso oficial</span>
+          {filledNotice ? (
+            <>
+              <CheckCircle2 size={14} className="text-emerald-400" />
+              <span>¡Credenciales aplicadas!</span>
+            </>
+          ) : (
+            <>
+              <KeyRound size={13} />
+              <span>Autocompletar acceso oficial (admin@leymar.com)</span>
+            </>
+          )}
         </button>
       </div>
 
+      {/* Error Message */}
       {state.error && (
-        <p role="alert" className="error-text">
-          {state.error}
-        </p>
+        <div role="alert" className="login-error-alert">
+          <AlertCircle size={16} className="shrink-0" />
+          <span>{state.error}</span>
+        </div>
       )}
-      <Button disabled={pending}>
-        <Sparkles size={15} style={{ marginRight: "6px" }} />
-        {pending ? "Ingresando al estudio…" : "Entrar al estudio"}
-      </Button>
+
+      {/* Submit Button */}
+      <button
+        type="submit"
+        disabled={pending}
+        className="login-submit-btn"
+      >
+        {pending ? (
+          <>
+            <span className="login-spinner" />
+            <span>Ingresando al estudio…</span>
+          </>
+        ) : (
+          <>
+            <span>Entrar al estudio</span>
+            <ArrowRight size={17} />
+          </>
+        )}
+      </button>
     </form>
   );
 }
