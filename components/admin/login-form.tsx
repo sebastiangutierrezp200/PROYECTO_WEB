@@ -4,12 +4,11 @@ import {
   Eye,
   EyeOff,
   KeyRound,
-  Sparkles,
   Mail,
   Lock,
   ArrowRight,
   AlertCircle,
-  CheckCircle2,
+  Check,
 } from "lucide-react";
 import { login } from "@/lib/actions/auth";
 
@@ -24,18 +23,18 @@ export function LoginForm() {
     setEmail("admin@leymar.com");
     setPassword("LeymarAdmin2026!");
     setFilledNotice(true);
-    setTimeout(() => setFilledNotice(false), 3000);
+    setTimeout(() => setFilledNotice(false), 2500);
   };
 
   return (
-    <form action={action} className="login-form-ultra">
+    <form action={action} className="login-form-clean">
       {/* Email Input Field */}
-      <div className="login-field-group">
-        <label htmlFor="login-email" className="login-field-label">
-          <span>Correo electrónico</span>
+      <div className="login-input-group">
+        <label htmlFor="login-email" className="login-label">
+          Correo electrónico
         </label>
-        <div className="login-input-wrap">
-          <Mail size={17} className="login-input-icon" />
+        <div className="login-input-wrapper">
+          <Mail size={16} className="login-input-icon" />
           <input
             id="login-email"
             name="email"
@@ -45,18 +44,18 @@ export function LoginForm() {
             placeholder="admin@leymar.com"
             autoComplete="username"
             required
-            className="login-input-modern"
+            className="login-input-field"
           />
         </div>
       </div>
 
       {/* Password Input Field */}
-      <div className="login-field-group">
-        <div className="login-field-label">
-          <label htmlFor="login-password">Contraseña</label>
-        </div>
-        <div className="login-input-wrap">
-          <Lock size={17} className="login-input-icon" />
+      <div className="login-input-group">
+        <label htmlFor="login-password" className="login-label">
+          Contraseña
+        </label>
+        <div className="login-input-wrapper">
+          <Lock size={16} className="login-input-icon" />
           <input
             id="login-password"
             name="password"
@@ -67,36 +66,36 @@ export function LoginForm() {
             autoComplete="current-password"
             minLength={6}
             required
-            className="login-input-modern"
+            className="login-input-field"
           />
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
             aria-label={showPassword ? "Ocultar contraseña" : "Ver contraseña"}
-            className="login-password-toggle"
+            className="login-eye-btn"
           >
-            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
           </button>
         </div>
       </div>
 
       {/* Quick Fill Official Credentials */}
-      <div className="login-quickfill-box">
+      <div>
         <button
           type="button"
           onClick={handleQuickFill}
-          className="login-quickfill-btn"
+          className="login-autofill-btn"
           title="Autocompletar usuario y contraseña oficiales"
         >
           {filledNotice ? (
             <>
-              <CheckCircle2 size={14} className="text-emerald-400" />
-              <span>¡Credenciales aplicadas!</span>
+              <Check size={13} />
+              <span>Credenciales aplicadas</span>
             </>
           ) : (
             <>
               <KeyRound size={13} />
-              <span>Autocompletar acceso oficial (admin@leymar.com)</span>
+              <span>Autocompletar acceso oficial</span>
             </>
           )}
         </button>
@@ -104,8 +103,8 @@ export function LoginForm() {
 
       {/* Error Message */}
       {state.error && (
-        <div role="alert" className="login-error-alert">
-          <AlertCircle size={16} className="shrink-0" />
+        <div role="alert" className="login-error-msg">
+          <AlertCircle size={15} style={{ display: "inline", verticalAlign: "middle", marginRight: "6px" }} />
           <span>{state.error}</span>
         </div>
       )}
@@ -114,19 +113,10 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={pending}
-        className="login-submit-btn"
+        className="login-submit-gold"
       >
-        {pending ? (
-          <>
-            <span className="login-spinner" />
-            <span>Ingresando al estudio…</span>
-          </>
-        ) : (
-          <>
-            <span>Entrar al estudio</span>
-            <ArrowRight size={17} />
-          </>
-        )}
+        <span>{pending ? "Ingresando al estudio…" : "Entrar al estudio"}</span>
+        <ArrowRight size={16} />
       </button>
     </form>
   );
