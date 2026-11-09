@@ -101,14 +101,37 @@ export default async function AdminPage({
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
     if (key === "media") {
-      const { data: galleryItems } = await db
-        .from("gallery_items")
-        .select("media_id, gallery_id");
-      const inGalleryMediaIds = (galleryItems || []).map((gi) => gi.media_id);
+      const [{ data: galleryItems }, { data: pubVideos }, { data: pubTracks }] =
+        await Promise.all([
+          db.from("gallery_items").select("media_id, gallery_id"),
+          db.from("videos").select("video_url, status"),
+          db.from("tracks").select("audio_preview_url, status"),
+        ]);
+      const pubVidUrls = new Set(
+        (pubVideos || [])
+          .filter((v) => v.status === "published")
+          .map((v) => String(v.video_url)),
+      );
+      const pubTrackUrls = new Set(
+        (pubTracks || [])
+          .filter((t) => t.status !== "draft" && t.status !== "archived")
+          .map((t) => String(t.audio_preview_url)),
+      );
+      const inGallerySet = new Set<string>(
+        (galleryItems || []).map((gi) => String(gi.media_id)),
+      );
+      for (const m of data || []) {
+        if (
+          pubVidUrls.has(String(m.url)) ||
+          pubTrackUrls.has(String(m.url))
+        ) {
+          inGallerySet.add(String(m.id));
+        }
+      }
       return (
         <MediaLibrary
           records={data || []}
-          inGalleryMediaIds={inGalleryMediaIds}
+          inGalleryMediaIds={[...inGallerySet]}
         />
       );
     }
@@ -146,6 +169,20 @@ export default async function AdminPage({
       if (gi) {
         initial.in_gallery = true;
         initial.gallery_info = gi.galleries;
+      } else if (String(initial.mime_type || "").startsWith("video/")) {
+        const { data: vid } = await db
+          .from("videos")
+          .select("id, status")
+          .eq("video_url", String(initial.url))
+          .maybeSingle();
+        initial.in_gallery = Boolean(vid && vid.status === "published");
+      } else if (String(initial.mime_type || "").startsWith("audio/")) {
+        const { data: trk } = await db
+          .from("tracks")
+          .select("id, status")
+          .eq("audio_preview_url", String(initial.url))
+          .maybeSingle();
+        initial.in_gallery = Boolean(trk && trk.status !== "draft");
       } else {
         initial.in_gallery = false;
       }
@@ -163,6 +200,28 @@ export default async function AdminPage({
       options[s] = data || [];
     }),
   );
+  if (id === "new") {
+    if (key === "tracks" && !initial.release_id && options.music?.[0]?.id) {
+      initial.release_id = options.music[0].id;
+      initial.track_number = 1;
+    }
+    if (
+      key === "gallery_items" &&
+      !initial.gallery_id &&
+      options.galleries?.[0]?.id
+    ) {
+      initial.gallery_id = options.galleries[0].id;
+      initial.position = 1;
+    }
+    if (key === "navigation" && !initial.menu_id && options.menus?.[0]?.id) {
+      initial.menu_id = options.menus[0].id;
+    }
+    if (key === "events") {
+      initial.start_at = new Date(Date.now() + 7 * 86400_000).toISOString();
+      initial.country = "Colombia";
+      initial.venue = "Escenario Principal";
+    }
+  }
   let revisions: RecordData[] = [];
   if (key === "pages" && id !== "new") {
     const { data } = await db

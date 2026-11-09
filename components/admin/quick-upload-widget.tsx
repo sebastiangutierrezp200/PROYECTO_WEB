@@ -57,7 +57,9 @@ export function QuickUploadWidget() {
         if (!completeRes.ok) throw new Error(result.error);
 
         if (
-          (file.type.startsWith("image/") || file.type.startsWith("video/")) &&
+          (file.type.startsWith("image/") ||
+            file.type.startsWith("video/") ||
+            file.type.startsWith("audio/")) &&
           result.id
         ) {
           await publishMediaToGallery(result.id);

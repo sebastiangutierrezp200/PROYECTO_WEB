@@ -9,7 +9,7 @@ export async function deleteMedia(id: string): Promise<ActionResult> {
     const { data, error } = await db
       .from("media")
       .select("*")
-      .eq("id", z.uuid().parse(id))
+      .eq("id", z.string().min(1).parse(id))
       .single();
     if (error || !data) throw new Error("Archivo no encontrado.");
     const { data: publicData, error: publicError } =

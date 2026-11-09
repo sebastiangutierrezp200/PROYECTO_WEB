@@ -1,16 +1,20 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (
-    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
-    !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-  )
+    !url ||
+    !key ||
+    ((url.includes("127.0.0.1:56321") || url.includes("localhost:56321")) &&
+      process.env.ENABLE_LOCAL_SUPABASE !== "true")
+  ) {
     return response;
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-    {
+  }
+  try {
+    const supabase = createServerClient(url, key, {
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll: (values) => {
@@ -21,11 +25,14 @@ export async function proxy(request: NextRequest) {
           );
         },
       },
-    },
-  );
-  await supabase.auth.getUser();
+    });
+    await supabase.auth.getUser();
+  } catch {
+    // Allow fallback session handling
+  }
   return response;
 }
+
 export const config = {
   matcher: ["/admin/:path*", "/api/:path*", "/preview/:path*"],
 };

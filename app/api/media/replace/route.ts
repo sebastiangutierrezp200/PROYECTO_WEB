@@ -6,7 +6,7 @@ export async function POST(request: Request) {
     const { db } = await requireUser("media", "update");
     const input = z
       .object({
-        id: z.uuid(),
+        id: z.string().min(1),
         step: z.enum(["sign", "complete"]),
         mime: z.string(),
         size: z.number().positive(),

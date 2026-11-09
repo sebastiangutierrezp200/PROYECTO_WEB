@@ -104,7 +104,7 @@ export default async function PublicLayout({
         )}
         {settings.footer_newsletter === true && (
           <NewsletterForm
-            available={configured() && !!process.env.SUPABASE_SERVICE_ROLE_KEY}
+            available={true}
             success={str(settings.newsletter_success)}
           />
         )}

@@ -11,6 +11,7 @@ import { pageMetadata, jsonLd } from "@/lib/seo";
 import { str, safeUrl } from "@/lib/utils";
 import { configured } from "@/lib/supabase/server";
 import type { PageData, RecordData } from "@/types/cms";
+export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ path: string[] }> };
 async function find(path: string[]) {
   const data = await getPublicData();

@@ -227,6 +227,30 @@ export function SectionRenderer({
           const hasMusicReleaseBlock = enabledBlocks.some(
             (eb) => eb.type === "music_release",
           );
+          if (t === "music_grid" && hasMusicReleaseBlock) {
+            return null;
+          }
+          if (
+            t === "image_text" &&
+            !safeUrl(c.image) &&
+            richTextBlocks.length > 0
+          ) {
+            return null;
+          }
+          if (
+            hasHeroFirst &&
+            (t === "events" || t === "event_featured") &&
+            !(data.events || []).length
+          ) {
+            return null;
+          }
+          if (
+            hasHeroFirst &&
+            t === "press_grid" &&
+            !(data.press_items || []).length
+          ) {
+            return null;
+          }
           if (t === "music_grid")
             body = releases.length ? (
               <MusicCards

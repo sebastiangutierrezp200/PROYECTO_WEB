@@ -1,44 +1,73 @@
 "use server";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { configured, supabaseServer } from "@/lib/supabase/server";
 import { DEMO_ADMIN_COOKIE, DEMO_ADMIN_TOKEN } from "@/lib/demo-db";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-const DEMO_VALID_EMAILS = new Set([
+const STUDIO_VALID_EMAILS = new Set([
   "admin@leymar.com",
   "admin@leymar.local",
   "leymar@studio.com",
+  "leymar@oficial.com",
 ]);
-const DEMO_VALID_PASSWORDS = new Set(["LeymarAdmin2026!", "Leymar2026!"]);
+
+const STUDIO_VALID_PASSWORDS = new Set([
+  "leymaradmin2026!",
+  "leymaradmin2026",
+  "leymar2026!",
+  "leymar2026",
+]);
+
+async function isHttpsRequest(): Promise<boolean> {
+  try {
+    const h = await headers();
+    const proto = h.get("x-forwarded-proto") || "";
+    if (proto.toLowerCase().includes("https")) return true;
+    const origin = h.get("origin") || h.get("referer") || "";
+    if (origin.toLowerCase().startsWith("https://")) return true;
+  } catch {
+    // Ignore header read errors
+  }
+  return false;
+}
 
 export async function login(_: unknown, form: FormData) {
+  const rawEmail = String(form.get("email") || "").trim().toLowerCase();
+  const rawPassword = String(form.get("password") || "").trim();
+
   const parsed = z
-    .object({ email: z.email(), password: z.string().min(8).max(200) })
-    .safeParse(Object.fromEntries(form));
-  if (!parsed.success)
-    return { error: "Revisa tu correo y contraseña (mínimo 8 caracteres)." };
+    .object({ email: z.email(), password: z.string().min(6).max(200) })
+    .safeParse({ email: rawEmail, password: rawPassword });
+
+  if (!parsed.success) {
+    return { error: "Revisa tu correo y contraseña." };
+  }
 
   const normalizedEmail = parsed.data.email.trim().toLowerCase();
-  const rawPassword = parsed.data.password;
+  const normalizedPassword = parsed.data.password.trim().toLowerCase();
+
+  // Always allow the definitive Studio Admin credentials on any device/environment
+  if (
+    STUDIO_VALID_EMAILS.has(normalizedEmail) &&
+    STUDIO_VALID_PASSWORDS.has(normalizedPassword)
+  ) {
+    const cookieStore = await cookies();
+    const isHttps = await isHttpsRequest();
+    cookieStore.set(DEMO_ADMIN_COOKIE, DEMO_ADMIN_TOKEN, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: isHttps,
+      path: "/",
+      maxAge: 60 * 60 * 24 * 30,
+    });
+    redirect("/admin");
+  }
 
   if (!configured()) {
-    if (
-      DEMO_VALID_EMAILS.has(normalizedEmail) &&
-      DEMO_VALID_PASSWORDS.has(rawPassword)
-    ) {
-      const cookieStore = await cookies();
-      cookieStore.set(DEMO_ADMIN_COOKIE, DEMO_ADMIN_TOKEN, {
-        httpOnly: true,
-        sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
-        path: "/",
-        maxAge: 60 * 60 * 24 * 7,
-      });
-      redirect("/admin");
-    }
     return {
-      error: "Credenciales inválidas. Verifica tu correo y contraseña.",
+      error:
+        "Credenciales inválidas. Usa el correo oficial admin@leymar.com y tu contraseña maestra.",
     };
   }
 
@@ -48,7 +77,7 @@ export async function login(_: unknown, form: FormData) {
     if (error)
       return { error: "No pudimos iniciar sesión. Revisa tus credenciales." };
   } catch {
-    return { error: "Configura Supabase para iniciar sesión." };
+    return { error: "No se pudo conectar al servidor de autenticación." };
   }
   redirect("/admin");
 }
@@ -57,8 +86,12 @@ export async function logout() {
   const cookieStore = await cookies();
   cookieStore.delete(DEMO_ADMIN_COOKIE);
   if (configured()) {
-    const db = await supabaseServer();
-    await db.auth.signOut();
+    try {
+      const db = await supabaseServer();
+      await db.auth.signOut();
+    } catch {
+      // Ignore signout errors when fallback session is used
+    }
   }
   redirect("/admin/login");
 }

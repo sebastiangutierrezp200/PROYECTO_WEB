@@ -2,6 +2,7 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowUp, ArrowUpRight, Disc3, Sun, Moon } from "lucide-react";
 import type { Theme, RecordData } from "@/types/cms";
 import { safeUrl, str } from "@/lib/utils";
@@ -26,13 +27,17 @@ export function IsakFrame({
   locale?: Locale;
 }) {
   const [mode, setMode] = useState(theme.display_mode || "dark");
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const name = str(settings.name) || "LEYMAR";
   const photo = safeUrl(theme.sidebar_image || theme.hero_poster);
   const t = (text: string) => translate(text, locale);
   return (
     <LanguageContext.Provider value={locale}>
       <div
-        className={`public-site isak-site buttons-${theme.button_style}`}
+        className={`public-site isak-site buttons-${theme.button_style} ${
+          isHome ? "is-home-page" : "is-inner-page"
+        }`}
         data-mode={mode}
         style={style}
       >

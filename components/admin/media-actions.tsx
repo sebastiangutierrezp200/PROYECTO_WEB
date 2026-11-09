@@ -157,8 +157,8 @@ export function MediaActions({
         </div>
       )}
 
-      {/* Official Website Publishing Panel (for images & videos) */}
-      {(isImage || isVideo) && (
+      {/* Official Website Publishing Panel (for images, videos & audio) */}
+      {(isImage || isVideo || isAudio) && (
         <div className="media-publishing-card">
           <div className="media-publishing-header">
             <div className="media-publishing-status">
@@ -171,17 +171,23 @@ export function MediaActions({
                 {inGallery
                   ? isVideo
                     ? "Publicado en Videos Oficiales"
-                    : "Publicada en la Galería Oficial"
+                    : isAudio
+                      ? "Publicado en Música Oficial"
+                      : "Publicada en la Galería Oficial"
                   : "Guardado en Biblioteca (Sin publicar en la web)"}
               </span>
               <p className="media-publishing-desc">
                 {inGallery
                   ? isVideo
                     ? "Este video está visible en vivo en la sección de Videos Oficiales de la web."
-                    : "Esta fotografía está visible en vivo para los visitantes en la sección de Galería oficial."
+                    : isAudio
+                      ? "Este audio está disponible en vivo en el reproductor de la sección de Música oficial."
+                      : "Esta fotografía está visible en vivo para los visitantes en la sección de Galería oficial."
                   : isVideo
                     ? "Publica este video para que aparezca inmediatamente como una tarjeta en la sección de Videos Oficiales."
-                    : "Publica esta foto para que aparezca inmediatamente como una tarjeta en la Galería Oficial de Leymar."}
+                    : isAudio
+                      ? "Publica este audio para que aparezca inmediatamente en la sección de Música de Leymar."
+                      : "Publica esta foto para que aparezca inmediatamente como una tarjeta en la Galería Oficial de Leymar."}
               </p>
             </div>
 
@@ -189,7 +195,7 @@ export function MediaActions({
               {inGallery ? (
                 <>
                   <Link
-                    href={isVideo ? "/videos" : "/galeria"}
+                    href={isVideo ? "/videos" : isAudio ? "/musica" : "/galeria"}
                     target="_blank"
                     className="btn-view-live"
                   >
@@ -202,7 +208,11 @@ export function MediaActions({
                     onClick={handleUnpublish}
                     className="btn-remove-gallery"
                   >
-                    {isVideo ? "Retirar de Videos" : "Retirar de Galería"}
+                    {isVideo
+                      ? "Retirar de Videos"
+                      : isAudio
+                        ? "Retirar de Música"
+                        : "Retirar de Galería"}
                   </Button>
                 </>
               ) : (
@@ -217,7 +227,9 @@ export function MediaActions({
                       ? "Publicando…"
                       : isVideo
                         ? "Publicar en Videos Oficiales"
-                        : "Publicar en Galería Oficial"}
+                        : isAudio
+                          ? "Publicar en Música Oficial"
+                          : "Publicar en Galería Oficial"}
                   </span>
                 </Button>
               )}

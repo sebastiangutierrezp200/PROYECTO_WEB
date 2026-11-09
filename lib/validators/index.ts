@@ -52,7 +52,7 @@ export function validateEntity(key: string, input: unknown) {
   const entity = entities[key];
   if (!entity) throw new Error("Módulo desconocido.");
   const shape: Record<string, z.ZodType> = {
-    id: z.uuid().optional(),
+    id: z.string().min(1).max(100).optional(),
     scheduled_at: z.string().nullable().optional(),
     is_demo: z.boolean().optional(),
   };
@@ -61,7 +61,7 @@ export function validateEntity(key: string, input: unknown) {
     if (field.type === "boolean") schema = z.boolean();
     else if (field.type === "number") schema = z.number().finite().nullable();
     else if (field.type === "relation")
-      schema = z.union([z.uuid(), z.literal("")]).nullable();
+      schema = z.string().max(100).nullable();
     else if (["image", "video", "audio", "url"].includes(field.type || ""))
       schema = url.nullable();
     else if (field.type === "select")
@@ -82,9 +82,8 @@ export function validateEntity(key: string, input: unknown) {
     if (f.required && !result[f.key])
       throw new Error(`${f.label} es obligatorio.`);
   const required: Record<string, string[]> = {
-    tracks: ["release_id"],
-    gallery_items: ["gallery_id", "media_id"],
-    navigation: ["menu_id", "label", "url"],
+    gallery_items: ["media_id"],
+    navigation: ["label", "url"],
     menus: ["name", "location"],
     social: ["platform", "url"],
     redirects: ["source_path", "destination_path"],

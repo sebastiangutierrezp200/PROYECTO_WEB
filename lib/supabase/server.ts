@@ -2,11 +2,20 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-export const configured = () =>
-  !!(
-    process.env.NEXT_PUBLIC_SUPABASE_URL &&
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-  );
+
+export const configured = () => {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) return false;
+  if (
+    (url.includes("127.0.0.1:56321") || url.includes("localhost:56321")) &&
+    process.env.ENABLE_LOCAL_SUPABASE !== "true"
+  ) {
+    return false;
+  }
+  return true;
+};
+
 export async function supabaseServer() {
   if (!configured())
     throw new Error("Configura Supabase en .env.local para utilizar el CMS.");
@@ -30,6 +39,7 @@ export async function supabaseServer() {
     },
   );
 }
+
 export function serviceClient() {
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY || !configured())
     throw new Error("El servicio de formularios aún no está configurado.");

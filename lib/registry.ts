@@ -57,6 +57,7 @@ export const entities: Record<string, Entity> = {
     table: "tracks",
     label: "Canciones",
     singular: "Canción",
+    publishing: true,
     fields: [
       title,
       { ...f("release_id", "Lanzamiento", "relation"), relation: "music" },

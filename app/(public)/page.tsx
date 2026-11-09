@@ -7,6 +7,7 @@ import {
 } from "@/lib/queries/public";
 import { configured } from "@/lib/supabase/server";
 import { pageMetadata, jsonLd } from "@/lib/seo";
+export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   return pageMetadata(await getPage("inicio"), "/");
 }

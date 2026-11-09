@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+import os from "node:os";
 import { demoData, defaultTheme } from "@/lib/demo";
 import type { RecordData } from "@/types/cms";
 
@@ -7,8 +10,67 @@ export const DEMO_ADMIN_TOKEN = "leymar_super_admin_v1";
 
 type TableMap = Record<string, RecordData[]>;
 
-let memoryTables: TableMap | null = null;
-const signedUploads = new Map<string, { mime: string; size: number }>();
+type GlobalCmsState = {
+  __leymarCmsStore?: TableMap;
+  __leymarSignedUploads?: Map<string, { mime: string; size: number }>;
+  __leymarMemoryBlobs?: Map<string, { buffer: Buffer; mime: string }>;
+};
+
+const gState = globalThis as unknown as GlobalCmsState;
+const signedUploads =
+  gState.__leymarSignedUploads ||
+  (gState.__leymarSignedUploads = new Map<
+    string,
+    { mime: string; size: number }
+  >());
+const memoryBlobs =
+  gState.__leymarMemoryBlobs ||
+  (gState.__leymarMemoryBlobs = new Map<
+    string,
+    { buffer: Buffer; mime: string }
+  >());
+
+function getStoreFilePaths(): string[] {
+  const paths: string[] = [];
+  if (!process.env.VERCEL) {
+    paths.push(path.join(process.cwd(), ".cms-data", "store.json"));
+  }
+  paths.push(path.join(os.tmpdir(), "leymar-cms-store.json"));
+  return paths;
+}
+
+function loadStoreFromDisk(): TableMap | null {
+  for (const filePath of getStoreFilePaths()) {
+    try {
+      if (fs.existsSync(filePath)) {
+        const raw = fs.readFileSync(filePath, "utf8");
+        const parsed = JSON.parse(raw) as TableMap;
+        if (parsed && typeof parsed === "object" && Array.isArray(parsed.pages)) {
+          return parsed;
+        }
+      }
+    } catch {
+      // Ignore read errors and fall back
+    }
+  }
+  return null;
+}
+
+function persistStoreToDisk(store: TableMap) {
+  const serialized = JSON.stringify(store, null, 2);
+  for (const filePath of getStoreFilePaths()) {
+    try {
+      const dir = path.dirname(filePath);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
+      fs.writeFileSync(filePath, serialized, "utf8");
+      return;
+    } catch {
+      // Try next writable location (/tmp on Vercel)
+    }
+  }
+}
 
 function initTables(): TableMap {
   const gallery = demoData.galleries?.[0] as
@@ -17,7 +79,10 @@ function initTables(): TableMap {
   const galleryItemsRaw = (gallery?.items || []) as RecordData[];
 
   const mediaRows: RecordData[] = galleryItemsRaw.map((item, idx) => ({
-    id: String(item.id || `41000000-0000-4000-8000-${String(idx + 1).padStart(12, "0")}`),
+    id: String(
+      item.id ||
+        `41000000-0000-4000-8000-${String(idx + 1).padStart(12, "0")}`,
+    ),
     file_name: `leymar-foto-${idx + 1}.jpeg`,
     original_name: String(item.caption || `Fotografía Oficial ${idx + 1}`),
     mime_type: "image/jpeg",
@@ -41,6 +106,7 @@ function initTables(): TableMap {
 
   const releases = (demoData.releases || []).map((r, idx) => ({
     ...r,
+    status: r.status || "published",
     created_at: new Date(Date.now() - idx * 86400_000).toISOString(),
   }));
 
@@ -50,6 +116,7 @@ function initTables(): TableMap {
       tracks.push({
         ...t,
         release_id: rel.id,
+        status: t.status || "published",
         created_at: rel.created_at,
       });
     }
@@ -58,17 +125,23 @@ function initTables(): TableMap {
   return {
     pages: (demoData.pages || []).map((p, idx) => ({
       ...p,
+      status: p.status || "published",
       created_at: new Date(Date.now() - idx * 86400_000).toISOString(),
     })),
     releases,
     tracks,
     videos: (demoData.videos || []).map((v, idx) => ({
       ...v,
+      status: v.status || "published",
       created_at: new Date(Date.now() - idx * 86400_000).toISOString(),
     })),
-    events: (demoData.events || []).map((e) => ({ ...e })),
+    events: (demoData.events || []).map((e) => ({
+      ...e,
+      status: e.status || "published",
+    })),
     galleries: (demoData.galleries || []).map((g) => ({
       ...g,
+      status: g.status || "published",
       created_at: new Date().toISOString(),
     })),
     gallery_items: galleryItems,
@@ -76,7 +149,10 @@ function initTables(): TableMap {
     press_items: [...(demoData.press_items || [])],
     testimonials: [...(demoData.testimonials || [])],
     social_links: [...(demoData.social_links || [])],
-    navigation_items: [...(demoData.navigation_items || [])],
+    navigation_items: (demoData.navigation_items || []).map((n) => ({
+      ...n,
+      menu_id: n.menu_id || "60000000-0000-4000-8000-000000000001",
+    })),
     navigation_menus: [
       {
         id: "60000000-0000-4000-8000-000000000001",
@@ -124,15 +200,323 @@ function initTables(): TableMap {
   };
 }
 
-function getStore(): TableMap {
-  if (!memoryTables) {
-    memoryTables = initTables();
+export function getStore(): TableMap {
+  if (
+    gState.__leymarCmsStore?.contact_messages?.some(
+      (m) => m.email === "cliente@leymar.com",
+    )
+  ) {
+    gState.__leymarCmsStore = undefined;
   }
-  return memoryTables;
+  if (!gState.__leymarCmsStore) {
+    const fromDisk = loadStoreFromDisk();
+    gState.__leymarCmsStore = fromDisk || initTables();
+  }
+  return gState.__leymarCmsStore;
 }
 
-export function rememberSignedUpload(path: string, mime: string, size: number) {
-  signedUploads.set(path, { mime, size });
+function isRecordPublished(r: RecordData, nowMs: number): boolean {
+  const st = String(r.status || "published");
+  if (st === "published") return true;
+  if (st === "scheduled" && r.scheduled_at) {
+    const due = new Date(String(r.scheduled_at)).getTime();
+    if (!Number.isNaN(due) && due <= nowMs) return true;
+  }
+  return false;
+}
+
+export function getPublicContentFromStore(): Record<string, RecordData[]> {
+  const store = getStore();
+  const nowMs = Date.now();
+
+  const publishedPages = (store.pages || []).filter((p) =>
+    isRecordPublished(p, nowMs),
+  );
+
+  const allTracks = (store.tracks || []).filter(
+    (t) => t.status !== "draft" && t.status !== "archived",
+  );
+
+  const publishedReleasesRaw = (store.releases || [])
+    .filter((r) => isRecordPublished(r, nowMs))
+    .sort((a, b) => Number(a.position ?? 99) - Number(b.position ?? 99));
+
+  const publishedReleases: RecordData[] = publishedReleasesRaw.map((rel) => {
+    const relTracks = allTracks
+      .filter((t) => String(t.release_id) === String(rel.id))
+      .sort(
+        (a, b) => Number(a.track_number ?? 1) - Number(b.track_number ?? 1),
+      );
+    return {
+      ...rel,
+      tracks: relTracks.length > 0 ? relTracks : (rel.tracks as RecordData[]) || [],
+    };
+  });
+
+  // Also ensure any published track whose release_id is missing or not in publishedReleases is still playable
+  const attachedTrackIds = new Set(
+    publishedReleases.flatMap((r) =>
+      ((r.tracks as RecordData[]) || []).map((t) => String(t.id)),
+    ),
+  );
+  const orphanTracks = allTracks.filter(
+    (t) => !attachedTrackIds.has(String(t.id)),
+  );
+  if (orphanTracks.length > 0) {
+    if (publishedReleases.length > 0) {
+      publishedReleases[0] = {
+        ...publishedReleases[0],
+        tracks: [
+          ...((publishedReleases[0].tracks as RecordData[]) || []),
+          ...orphanTracks,
+        ],
+      };
+    } else {
+      publishedReleases.push({
+        id: "20000000-0000-4000-8000-000000000099",
+        title: String(orphanTracks[0].title || "Lanzamiento Oficial"),
+        slug: "sencillos-oficiales",
+        release_type: "single",
+        cover_url:
+          "/fotos/WhatsApp%20Image%202026-11-05%20at%2012.05.15%20PM.jpeg",
+        status: "published",
+        featured: true,
+        tracks: orphanTracks,
+      });
+    }
+  }
+
+  const publishedVideos = (store.videos || [])
+    .filter((v) => isRecordPublished(v, nowMs))
+    .sort((a, b) => {
+      if (Boolean(b.featured) !== Boolean(a.featured)) {
+        return b.featured ? 1 : -1;
+      }
+      return String(b.created_at || "").localeCompare(String(a.created_at || ""));
+    });
+
+  const publishedEvents = (store.events || [])
+    .filter((e) => isRecordPublished(e, nowMs))
+    .sort((a, b) =>
+      String(a.start_at || "").localeCompare(String(b.start_at || "")),
+    );
+
+  const mediaMap = new Map<string, RecordData>();
+  for (const m of store.media || []) {
+    mediaMap.set(String(m.id), m);
+  }
+
+  const publishedGalleries = (store.galleries || [])
+    .filter((g) => isRecordPublished(g, nowMs))
+    .map((gal) => {
+      const gItems = (store.gallery_items || [])
+        .filter((gi) => String(gi.gallery_id) === String(gal.id))
+        .sort((a, b) => Number(a.position ?? 0) - Number(b.position ?? 0));
+
+      const hydratedItems: RecordData[] = [];
+      for (const gi of gItems) {
+        const med = mediaMap.get(String(gi.media_id));
+        if (med && med.url) {
+          hydratedItems.push({
+            id: String(med.id),
+            url: String(med.url),
+            caption: String(gi.caption || med.caption || med.title || ""),
+            alt_text: String(
+              med.alt_text || gi.caption || med.caption || med.title || "Leymar",
+            ),
+            position: Number(gi.position ?? hydratedItems.length + 1),
+          });
+        }
+      }
+
+      return {
+        ...gal,
+        items:
+          hydratedItems.length > 0
+            ? hydratedItems
+            : ((gal.items as RecordData[]) || []),
+      };
+    });
+
+  const publishedPress = (store.press_items || []).filter((p) =>
+    isRecordPublished(p, nowMs),
+  );
+
+  const publishedTestimonials = (store.testimonials || [])
+    .filter((t) => isRecordPublished(t, nowMs))
+    .sort((a, b) => Number(a.position ?? 0) - Number(b.position ?? 0));
+
+  const activeSocials = (store.social_links || [])
+    .filter((s) => s.enabled !== false)
+    .sort((a, b) => Number(a.position ?? 0) - Number(b.position ?? 0));
+
+  const menuLocations = new Map<string, string>();
+  for (const m of store.navigation_menus || []) {
+    menuLocations.set(String(m.id), String(m.location || "header"));
+  }
+
+  const activeNav = (store.navigation_items || [])
+    .filter((n) => n.enabled !== false)
+    .sort((a, b) => Number(a.position ?? 0) - Number(b.position ?? 0))
+    .map((n) => ({
+      ...n,
+      location: String(
+        n.location || menuLocations.get(String(n.menu_id)) || "header",
+      ),
+    }));
+
+  const activeThemes = (store.theme_settings || []).filter(
+    (t) => t.is_active !== false,
+  );
+  const publicSettings = (store.site_settings || []).filter(
+    (s) => s.is_public !== false,
+  );
+  const activeRedirects = (store.redirects || []).filter(
+    (r) => r.enabled !== false,
+  );
+
+  return {
+    pages: publishedPages,
+    releases: publishedReleases,
+    videos: publishedVideos,
+    events: publishedEvents,
+    galleries: publishedGalleries,
+    press_items: publishedPress,
+    testimonials: publishedTestimonials,
+    social_links: activeSocials,
+    navigation_items: activeNav,
+    theme_settings: activeThemes,
+    site_settings: publicSettings,
+    redirects: activeRedirects,
+  };
+}
+
+export function rememberSignedUpload(pathKey: string, mime: string, size: number) {
+  signedUploads.set(pathKey, { mime, size });
+}
+
+export function saveUploadedBlob(
+  bucket: string,
+  objectPath: string,
+  buffer: Buffer,
+  mime: string,
+): { url: string; size: number } {
+  const safeRelPath = `${bucket}/${objectPath}`.replace(/\.\./g, "");
+  memoryBlobs.set(safeRelPath, { buffer, mime });
+  signedUploads.set(objectPath, { mime, size: buffer.byteLength });
+
+  // Try saving to public/uploads locally so static serving also works
+  if (!process.env.VERCEL) {
+    try {
+      const publicTarget = path.join(
+        process.cwd(),
+        "public",
+        "uploads",
+        ...safeRelPath.split("/"),
+      );
+      fs.mkdirSync(path.dirname(publicTarget), { recursive: true });
+      fs.writeFileSync(publicTarget, buffer);
+    } catch {
+      // Fallback to tmp
+    }
+  }
+
+  // Always save to os.tmpdir() for serverless durability
+  try {
+    const tmpTarget = path.join(
+      os.tmpdir(),
+      "leymar-uploads",
+      ...safeRelPath.split("/"),
+    );
+    fs.mkdirSync(path.dirname(tmpTarget), { recursive: true });
+    fs.writeFileSync(tmpTarget, buffer);
+  } catch {
+    // In-memory map still holds it
+  }
+
+  return {
+    url: `/api/media?file=${encodeURIComponent(safeRelPath)}`,
+    size: buffer.byteLength,
+  };
+}
+
+export function readUploadedBlob(
+  safeRelPath: string,
+): { buffer: Buffer; mime: string } | null {
+  const clean = safeRelPath.replace(/\.\./g, "");
+  const mem = memoryBlobs.get(clean);
+  if (mem) return mem;
+
+  const ext = path.extname(clean).toLowerCase();
+  const mimeMap: Record<string, string> = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".webp": "image/webp",
+    ".avif": "image/avif",
+    ".gif": "image/gif",
+    ".mp4": "video/mp4",
+    ".webm": "video/webm",
+    ".mp3": "audio/mpeg",
+    ".wav": "audio/wav",
+    ".ogg": "audio/ogg",
+    ".pdf": "application/pdf",
+  };
+  const mime = mimeMap[ext] || "application/octet-stream";
+
+  const candidates = [
+    path.join(os.tmpdir(), "leymar-uploads", ...clean.split("/")),
+    path.join(process.cwd(), "public", "uploads", ...clean.split("/")),
+  ];
+
+  for (const candidate of candidates) {
+    try {
+      if (fs.existsSync(candidate)) {
+        const buffer = fs.readFileSync(candidate);
+        return { buffer, mime };
+      }
+    } catch {
+      // Continue
+    }
+  }
+  return null;
+}
+
+export function submitPublicFormToStore(
+  kind: "contact" | "newsletter",
+  data: RecordData,
+) {
+  const store = getStore();
+  if (kind === "contact") {
+    store.contact_messages = store.contact_messages || [];
+    store.contact_messages.unshift({
+      id: crypto.randomUUID(),
+      name: String(data.name || ""),
+      email: String(data.email || "").toLowerCase(),
+      phone: String(data.phone || ""),
+      subject: String(data.subject || "Mensaje desde la web"),
+      message: String(data.message || ""),
+      status: "new",
+      created_at: new Date().toISOString(),
+    });
+  } else {
+    store.newsletter_subscribers = store.newsletter_subscribers || [];
+    const email = String(data.email || "").toLowerCase();
+    const exists = store.newsletter_subscribers.some(
+      (s) => String(s.email || "").toLowerCase() === email,
+    );
+    if (!exists) {
+      store.newsletter_subscribers.unshift({
+        id: crypto.randomUUID(),
+        email,
+        name: String(data.name || ""),
+        source: "website",
+        status: "subscribed",
+        created_at: new Date().toISOString(),
+      });
+    }
+  }
+  persistStoreToDisk(store);
 }
 
 export function createDemoDb(): any {
@@ -214,6 +598,7 @@ export function createDemoDb(): any {
               ...item,
             });
           }
+          persistStoreToDisk(store);
           return { data: list, error: null };
         },
         async upsert(payload: RecordData) {
@@ -227,6 +612,7 @@ export function createDemoDb(): any {
           };
           if (idx >= 0) store[table][idx] = next;
           else store[table].unshift(next);
+          persistStoreToDisk(store);
           return { data: next, error: null };
         },
         then(
@@ -244,7 +630,7 @@ export function createDemoDb(): any {
     },
     async rpc(fnName: string, args?: Record<string, any>) {
       if (fnName === "public_content") {
-        return { data: demoData, error: null };
+        return { data: getPublicContentFromStore(), error: null };
       }
       if (fnName === "cms_write" && args) {
         const table = String(args.p_table || "");
@@ -255,23 +641,26 @@ export function createDemoDb(): any {
         if (mode === "delete") {
           const targetId = String(data.id || "");
           store[table] = store[table].filter((r) => String(r.id) !== targetId);
+          persistStoreToDisk(store);
           return { data: targetId, error: null };
         }
 
         const targetId = String(data.id || crypto.randomUUID());
         const idx = store[table].findIndex((r) => String(r.id) === targetId);
-        const status =
-          mode === "publish"
-            ? "published"
-            : mode === "unpublish"
-              ? "draft"
-              : (data.status ?? (idx >= 0 ? store[table][idx].status : "published"));
+        const existingStatus = idx >= 0 ? store[table][idx].status : undefined;
+
+        let status = data.status ?? existingStatus ?? "published";
+        if (mode === "publish") status = "published";
+        else if (mode === "schedule") status = "scheduled";
+        else if (mode === "unpublish") status = "draft";
+        else if (mode === "archive") status = "archived";
 
         const record: RecordData = {
           ...(idx >= 0 ? store[table][idx] : {}),
           ...data,
           id: targetId,
           status,
+          updated_at: new Date().toISOString(),
           created_at:
             idx >= 0
               ? store[table][idx].created_at
@@ -281,21 +670,37 @@ export function createDemoDb(): any {
         if (idx >= 0) store[table][idx] = record;
         else store[table].unshift(record);
 
+        if (table === "pages") {
+          store.page_revisions = store.page_revisions || [];
+          store.page_revisions.unshift({
+            id: crypto.randomUUID(),
+            page_id: targetId,
+            snapshot: record,
+            created_by: DEMO_ADMIN_ID,
+            created_at: new Date().toISOString(),
+          });
+        }
+
+        persistStoreToDisk(store);
         return { data: targetId, error: null };
       }
       return { data: null, error: null };
     },
     storage: {
-      from(_bucket: string) {
+      from(bucket: string) {
         return {
-          async createSignedUploadUrl(path: string) {
+          async createSignedUploadUrl(objectPath: string) {
             return {
-              data: { signedUrl: `/api/media?path=${encodeURIComponent(path)}`, token: "demo-upload-token", path },
+              data: {
+                signedUrl: `/api/media?bucket=${encodeURIComponent(bucket)}&path=${encodeURIComponent(objectPath)}`,
+                token: "demo-upload-token",
+                path: objectPath,
+              },
               error: null,
             };
           },
-          async info(path: string) {
-            const meta = signedUploads.get(path) || {
+          async info(objectPath: string) {
+            const meta = signedUploads.get(objectPath) || {
               mime: "image/jpeg",
               size: 250000,
             };
@@ -308,15 +713,19 @@ export function createDemoDb(): any {
               error: null,
             };
           },
-          getPublicUrl(_path: string) {
+          getPublicUrl(objectPath: string) {
+            const safeRel = `${bucket}/${objectPath}`.replace(/\.\./g, "");
             return {
               data: {
-                publicUrl:
-                  "/fotos/WhatsApp%20Image%202026-11-05%20at%2012.05.15%20PM.jpeg",
+                publicUrl: `/api/media?file=${encodeURIComponent(safeRel)}`,
               },
             };
           },
-          async remove(_paths: string[]) {
+          async remove(paths: string[]) {
+            for (const p of paths) {
+              const safeRel = `${bucket}/${p}`.replace(/\.\./g, "");
+              memoryBlobs.delete(safeRel);
+            }
             return { data: [], error: null };
           },
         };

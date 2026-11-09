@@ -2,19 +2,22 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Play,
   Maximize2,
   X,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
   Sparkles,
   Film,
   Camera,
   ExternalLink,
   Grid,
   LayoutGrid,
+  GalleryHorizontalEnd,
   Star,
 } from "lucide-react";
 import { T } from "@/components/site/language";
@@ -71,8 +74,21 @@ export function GalleryShowcase({
   singleAlbumMode?: boolean;
 }) {
   const [activeAlbum, setActiveAlbum] = useState<string>("all");
-  const [columns, setColumns] = useState<"standard" | "compact">("standard");
+  const [viewMode, setViewMode] = useState<"carousel" | "compact" | "standard">(
+    "carousel"
+  );
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [expandedGrid, setExpandedGrid] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const touchStartX = useRef<number | null>(null);
+  const thumbsRef = useRef<HTMLDivElement | null>(null);
+
+  // Switch default to compact mosaic on wide desktop if preferred, but keep carousel default on mobile/touch
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth > 960) {
+      setViewMode("compact");
+    }
+  }, []);
 
   // Build ordered list of photo cards from galleries and their items
   const allCards: GalleryPhotoCard[] = [];
@@ -127,6 +143,32 @@ export function GalleryShowcase({
       ? allCards
       : allCards.filter((c) => c.albumId === activeAlbum);
 
+  const safeSlide = filteredCards.length
+    ? ((currentSlide % filteredCards.length) + filteredCards.length) %
+      filteredCards.length
+    : 0;
+  const activeSlideCard = filteredCards[safeSlide];
+
+  const goSlide = (next: number) => {
+    if (!filteredCards.length) return;
+    const normalized =
+      ((next % filteredCards.length) + filteredCards.length) %
+      filteredCards.length;
+    setCurrentSlide(normalized);
+    if (thumbsRef.current) {
+      const thumbEl = thumbsRef.current.children[normalized] as
+        | HTMLElement
+        | undefined;
+      if (thumbEl) {
+        thumbEl.scrollIntoView({
+          behavior: "smooth",
+          block: "nearest",
+          inline: "center",
+        });
+      }
+    }
+  };
+
   // Keyboard navigation for lightbox
   useEffect(() => {
     if (lightboxIndex === null) return;
@@ -156,6 +198,12 @@ export function GalleryShowcase({
   const activeLightboxCard =
     lightboxIndex !== null ? filteredCards[lightboxIndex] : null;
 
+  const initialLimit = viewMode === "compact" ? 6 : 4;
+  const visibleGridCards = expandedGrid
+    ? filteredCards
+    : filteredCards.slice(0, initialLimit);
+  const hasMoreGrid = filteredCards.length > initialLimit;
+
   return (
     <div className="showcase-wrapper">
       {/* Top Organization & Filter Bar */}
@@ -165,7 +213,10 @@ export function GalleryShowcase({
             <>
               <button
                 type="button"
-                onClick={() => setActiveAlbum("all")}
+                onClick={() => {
+                  setActiveAlbum("all");
+                  setCurrentSlide(0);
+                }}
                 className={`showcase-filter-pill ${
                   activeAlbum === "all" ? "active" : ""
                 }`}
@@ -179,7 +230,10 @@ export function GalleryShowcase({
                 <button
                   key={str(g.id)}
                   type="button"
-                  onClick={() => setActiveAlbum(str(g.id))}
+                  onClick={() => {
+                    setActiveAlbum(str(g.id));
+                    setCurrentSlide(0);
+                  }}
                   className={`showcase-filter-pill ${
                     activeAlbum === str(g.id) ? "active" : ""
                   }`}
@@ -207,131 +261,283 @@ export function GalleryShowcase({
         <div className="showcase-view-controls">
           <button
             type="button"
-            onClick={() => setColumns("standard")}
+            onClick={() => setViewMode("carousel")}
             className={`showcase-layout-btn ${
-              columns === "standard" ? "active" : ""
+              viewMode === "carousel" ? "active" : ""
             }`}
-            title="Vista editorial"
+            title="Vista Carrusel Dinámico (sin bajar)"
           >
-            <Grid size={15} />
-            <span>Editorial</span>
+            <GalleryHorizontalEnd size={15} />
+            <span>Carrusel</span>
           </button>
           <button
             type="button"
-            onClick={() => setColumns("compact")}
+            onClick={() => setViewMode("compact")}
             className={`showcase-layout-btn ${
-              columns === "compact" ? "active" : ""
+              viewMode === "compact" ? "active" : ""
             }`}
             title="Vista mosaico compacto"
           >
             <LayoutGrid size={15} />
             <span>Mosaico</span>
           </button>
+          <button
+            type="button"
+            onClick={() => setViewMode("standard")}
+            className={`showcase-layout-btn ${
+              viewMode === "standard" ? "active" : ""
+            }`}
+            title="Vista editorial"
+          >
+            <Grid size={15} />
+            <span>Editorial</span>
+          </button>
         </div>
       </div>
 
-      {/* Organized Multi-Card Grid */}
-      <div
-        className={`showcase-cards-grid ${
-          columns === "compact" ? "grid-compact" : "grid-standard"
-        }`}
-      >
-        {filteredCards.map((card, idx) => (
-          <article
-            key={card.id}
-            className="showcase-photo-card"
-            style={{ animationDelay: `${Math.min(idx * 70, 450)}ms` }}
-          >
-            <div
-              className="showcase-photo-stage"
-              onClick={() => card.url && setLightboxIndex(idx)}
-            >
-              {card.url ? (
-                <>
-                  <Image
-                    src={card.url}
-                    alt={card.alt}
-                    fill
-                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 32vw"
-                    className="showcase-photo-img"
-                  />
-                  <div className="showcase-photo-overlay">
-                    <span className="showcase-index-badge">
-                      #{String(card.index).padStart(2, "0")}
-                    </span>
-                    <button
-                      type="button"
-                      className="showcase-zoom-btn"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setLightboxIndex(idx);
-                      }}
-                      aria-label="Ampliar fotografía"
-                    >
-                      <Maximize2 size={16} />
-                      <span>
-                        <T text="Ampliar" />
-                      </span>
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <div className="showcase-photo-placeholder">
-                  <Camera size={42} strokeWidth={1.2} />
-                  <span>LEYMAR · GALERÍA</span>
-                </div>
-              )}
+      {/* MODE 1: DYNAMIC INTERACTIVE SWIPE CAROUSEL + THUMBNAIL STRIP (Zero Endless Vertical Scroll!) */}
+      {viewMode === "carousel" && activeSlideCard && (
+        <div
+          className="showcase-carousel-deck"
+          onTouchStart={(e) => {
+            touchStartX.current = e.touches[0].clientX;
+          }}
+          onTouchEnd={(e) => {
+            if (touchStartX.current === null) return;
+            const delta = touchStartX.current - e.changedTouches[0].clientX;
+            if (Math.abs(delta) > 40) {
+              goSlide(delta > 0 ? safeSlide + 1 : safeSlide - 1);
+            }
+            touchStartX.current = null;
+          }}
+        >
+          <div className="showcase-carousel-stage">
+            {activeSlideCard.url ? (
+              <div
+                className="showcase-carousel-img-wrap"
+                onClick={() => setLightboxIndex(safeSlide)}
+              >
+                <Image
+                  key={activeSlideCard.id}
+                  src={activeSlideCard.url}
+                  alt={activeSlideCard.alt}
+                  fill
+                  priority
+                  sizes="(max-width: 768px) 94vw, 720px"
+                  className="showcase-carousel-img"
+                />
+                <div className="showcase-carousel-gradient" />
+              </div>
+            ) : (
+              <div className="showcase-photo-placeholder">
+                <Camera size={42} strokeWidth={1.2} />
+                <span>LEYMAR · GALERÍA</span>
+              </div>
+            )}
+
+            {/* Top Floating Badges */}
+            <div className="showcase-carousel-top-bar">
+              <span className="showcase-index-badge">
+                FOTO {String(safeSlide + 1).padStart(2, "0")} /{" "}
+                {String(filteredCards.length).padStart(2, "0")}
+              </span>
+              <button
+                type="button"
+                className="showcase-zoom-btn"
+                onClick={() => setLightboxIndex(safeSlide)}
+                aria-label="Pantalla completa"
+              >
+                <Maximize2 size={14} />
+                <span>Ampliar</span>
+              </button>
             </div>
 
-            <div className="showcase-photo-body">
-              <div className="showcase-photo-meta">
+            {/* Left / Right Floating Navigation Arrows */}
+            {filteredCards.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  className="showcase-carousel-arrow prev"
+                  onClick={() => goSlide(safeSlide - 1)}
+                  aria-label="Foto anterior"
+                >
+                  <ChevronLeft size={22} />
+                </button>
+                <button
+                  type="button"
+                  className="showcase-carousel-arrow next"
+                  onClick={() => goSlide(safeSlide + 1)}
+                  aria-label="Siguiente foto"
+                >
+                  <ChevronRight size={22} />
+                </button>
+              </>
+            )}
+
+            {/* Bottom Overlay Info inside Stage */}
+            <div className="showcase-carousel-caption-overlay">
+              <div className="showcase-carousel-caption-text">
                 <span className="showcase-album-chip">
                   <Sparkles size={11} />
-                  {card.albumTitle}
+                  {activeSlideCard.albumTitle}
                 </span>
-                {card.isDemo && (
-                  <span className="demo-tag">
-                    <T text="DEMO" />
-                  </span>
-                )}
+                <h3>{activeSlideCard.title}</h3>
               </div>
-
-              <h3 className="showcase-photo-title">{card.title}</h3>
-
-              {card.caption && card.caption !== card.title && (
-                <p className="showcase-photo-caption">{card.caption}</p>
+              {!singleAlbumMode && (
+                <Link
+                  href={`/galeria/${activeSlideCard.albumSlug}`}
+                  className="showcase-carousel-album-btn"
+                >
+                  <span>Álbum</span>
+                  <ChevronRight size={14} />
+                </Link>
               )}
-
-              <div className="showcase-photo-footer">
-                {card.url ? (
-                  <button
-                    type="button"
-                    onClick={() => setLightboxIndex(idx)}
-                    className="showcase-action-link"
-                  >
-                    <Maximize2 size={13} />
-                    <span>
-                      <T text="Ver foto completa" />
-                    </span>
-                  </button>
-                ) : null}
-
-                {!singleAlbumMode && (
-                  <Link
-                    href={`/galeria/${card.albumSlug}`}
-                    className="showcase-album-link"
-                  >
-                    <span>
-                      <T text="Abrir álbum" />
-                    </span>
-                    <ChevronRight size={14} />
-                  </Link>
-                )}
-              </div>
             </div>
-          </article>
-        ))}
-      </div>
+          </div>
+
+          {/* Horizontal Touch-Scrollable Thumbnail Strip */}
+          {filteredCards.length > 1 && (
+            <div className="showcase-thumbs-strip" ref={thumbsRef}>
+              {filteredCards.map((c, idx) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => goSlide(idx)}
+                  className={`showcase-thumb-item ${
+                    idx === safeSlide ? "is-active" : ""
+                  }`}
+                  aria-label={`Ver foto ${idx + 1}: ${c.title}`}
+                >
+                  {c.url ? (
+                    <Image
+                      src={c.url}
+                      alt={c.alt}
+                      fill
+                      sizes="68px"
+                      className="showcase-thumb-img"
+                    />
+                  ) : (
+                    <Camera size={16} />
+                  )}
+                  <span className="showcase-thumb-num">{idx + 1}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* MODE 2 & 3: COMPACT MOSAIC / EDITORIAL GRID WITH COLLAPSIBLE EXPAND */}
+      {viewMode !== "carousel" && (
+        <>
+          <div
+            className={`showcase-cards-grid ${
+              viewMode === "compact" ? "grid-compact" : "grid-standard"
+            }`}
+          >
+            {visibleGridCards.map((card, idx) => (
+              <article
+                key={card.id}
+                className="showcase-photo-card"
+                style={{ animationDelay: `${Math.min(idx * 50, 300)}ms` }}
+              >
+                <div
+                  className="showcase-photo-stage"
+                  onClick={() => card.url && setLightboxIndex(idx)}
+                >
+                  {card.url ? (
+                    <>
+                      <Image
+                        src={card.url}
+                        alt={card.alt}
+                        fill
+                        sizes="(max-width: 640px) 46vw, (max-width: 1024px) 32vw, 24vw"
+                        className="showcase-photo-img"
+                      />
+                      <div className="showcase-photo-overlay">
+                        <span className="showcase-index-badge">
+                          #{String(card.index).padStart(2, "0")}
+                        </span>
+                        <button
+                          type="button"
+                          className="showcase-zoom-btn"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setLightboxIndex(idx);
+                          }}
+                          aria-label="Ampliar fotografía"
+                        >
+                          <Maximize2 size={15} />
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="showcase-photo-placeholder">
+                      <Camera size={36} strokeWidth={1.2} />
+                      <span>LEYMAR</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="showcase-photo-body">
+                  <h3 className="showcase-photo-title">{card.title}</h3>
+                  <div className="showcase-photo-footer">
+                    {card.url ? (
+                      <button
+                        type="button"
+                        onClick={() => setLightboxIndex(idx)}
+                        className="showcase-action-link"
+                      >
+                        <Maximize2 size={12} />
+                        <span>
+                          <T text="Ampliar" />
+                        </span>
+                      </button>
+                    ) : null}
+
+                    {!singleAlbumMode && (
+                      <Link
+                        href={`/galeria/${card.albumSlug}`}
+                        className="showcase-album-link"
+                      >
+                        <span>
+                          <T text="Abrir álbum" />
+                        </span>
+                        <ChevronRight size={13} />
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {hasMoreGrid && (
+            <div className="showcase-expand-bar">
+              <button
+                type="button"
+                onClick={() => setExpandedGrid((v) => !v)}
+                className="showcase-expand-toggle-btn"
+              >
+                {expandedGrid ? (
+                  <>
+                    <ChevronUp size={16} />
+                    <span>Minimizar galería</span>
+                  </>
+                ) : (
+                  <>
+                    <ChevronDown size={16} />
+                    <span>
+                      Ver las {filteredCards.length} fotografías (
+                      +{filteredCards.length - initialLimit} más)
+                    </span>
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+        </>
+      )}
 
       {/* Interactive Lightbox Modal */}
       {activeLightboxCard && (
@@ -434,6 +640,7 @@ export function VideoShowcase({
   emptyText?: string;
 }) {
   const [playingId, setPlayingId] = useState<string | null>(null);
+  const [activeVideoIdx, setActiveVideoIdx] = useState(0);
   const [filter, setFilter] = useState<"all" | "featured">("all");
 
   const items: RecordData[] =
@@ -461,9 +668,13 @@ export function VideoShowcase({
     return <p className="empty-state">{emptyText}</p>;
   }
 
+  const safeVidIdx = filtered.length
+    ? ((activeVideoIdx % filtered.length) + filtered.length) % filtered.length
+    : 0;
+
   return (
     <div className="showcase-wrapper">
-      {/* Top Organization Bar */}
+      {/* Top Organization Bar + Quick Video Switcher Pills */}
       <div className="showcase-toolbar">
         <div className="showcase-filter-group">
           <div className="showcase-status-tag">
@@ -479,34 +690,42 @@ export function VideoShowcase({
             </span>
           </div>
 
-          {hasFeatured && items.length > 1 && (
-            <>
+          {filtered.length > 1 &&
+            filtered.map((v, idx) => (
               <button
+                key={str(v.id) || idx}
                 type="button"
-                onClick={() => setFilter("all")}
+                onClick={() => setActiveVideoIdx(idx)}
                 className={`showcase-filter-pill ${
-                  filter === "all" ? "active" : ""
+                  safeVidIdx === idx ? "active" : ""
                 }`}
               >
-                <T text="Todos" />
+                <Play size={11} fill="currentColor" />
+                <span>
+                  0{idx + 1} · {str(v.title).split(":")[0]}
+                </span>
               </button>
-              <button
-                type="button"
-                onClick={() => setFilter("featured")}
-                className={`showcase-filter-pill ${
-                  filter === "featured" ? "active" : ""
-                }`}
-              >
-                <Star size={13} />
-                <T text="Destacados" />
-              </button>
-            </>
+            ))}
+
+          {hasFeatured && items.length > 2 && (
+            <button
+              type="button"
+              onClick={() =>
+                setFilter((f) => (f === "all" ? "featured" : "all"))
+              }
+              className={`showcase-filter-pill ${
+                filter === "featured" ? "active" : ""
+              }`}
+            >
+              <Star size={13} />
+              <T text="Destacados" />
+            </button>
           )}
         </div>
       </div>
 
-      {/* Multi-Card Video Grid */}
-      <div className="showcase-video-grid">
+      {/* Horizontal Snap Video Deck on Mobile / Grid on Desktop */}
+      <div className="showcase-video-grid showcase-video-snap-deck">
         {filtered.map((v, idx) => {
           const id = str(v.id) || `video-${idx}`;
           const title = str(v.title) || "Video Oficial";
@@ -521,6 +740,7 @@ export function VideoShowcase({
             safeUrl(v.thumbnail_url) ||
             (ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : "");
           const isPlaying = playingId === id;
+          const isSelectedMobile = idx === safeVidIdx;
           const platformBadge = isDirectFile
             ? "VIDEO HD"
             : ytId || v.platform === "youtube"
@@ -534,7 +754,7 @@ export function VideoShowcase({
               key={id}
               className={`showcase-video-card ${
                 v.featured ? "is-featured" : ""
-              }`}
+              } ${isSelectedMobile ? "is-active-mobile-video" : "is-inactive-mobile-video"}`}
               style={{ animationDelay: `${Math.min(idx * 90, 450)}ms` }}
             >
               {/* 16:9 Cinema Stage */}
@@ -611,17 +831,12 @@ export function VideoShowcase({
                 <div className="showcase-video-meta">
                   <span className="showcase-video-badge">
                     <Sparkles size={11} />
-                    {platformBadge}
+                    {platformBadge} · 0{idx + 1}/{filtered.length}
                   </span>
                   {Boolean(v.featured) && (
                     <span className="showcase-featured-chip">
                       <Star size={11} fill="currentColor" />
                       <T text="DESTACADO" />
-                    </span>
-                  )}
-                  {Boolean(v.is_demo) && (
-                    <span className="demo-tag">
-                      <T text="DEMOSTRACIÓN EDITABLE" />
                     </span>
                   )}
                 </div>
@@ -638,17 +853,31 @@ export function VideoShowcase({
                 )}
 
                 <div className="showcase-video-footer">
-                  {rawUrl && !isDirectFile && validEmbed && !isPlaying && (
-                    <button
-                      type="button"
-                      onClick={() => setPlayingId(id)}
-                      className="showcase-action-link"
-                    >
-                      <Play size={13} fill="currentColor" />
-                      <span>
-                        <T text="Reproducir video" />
-                      </span>
-                    </button>
+                  {filtered.length > 1 && (
+                    <div className="mobile-video-Quick-nav">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setActiveVideoIdx(
+                            (idx - 1 + filtered.length) % filtered.length
+                          )
+                        }
+                        className="showcase-action-link"
+                      >
+                        <ChevronLeft size={14} />
+                        <span>Anterior</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setActiveVideoIdx((idx + 1) % filtered.length)
+                        }
+                        className="showcase-action-link"
+                      >
+                        <span>Siguiente video</span>
+                        <ChevronRight size={14} />
+                      </button>
+                    </div>
                   )}
 
                   {rawUrl && (
@@ -659,7 +888,7 @@ export function VideoShowcase({
                       className="showcase-album-link"
                     >
                       <span>
-                        <T text="Abrir enlace directo" />
+                        <T text="Pantalla completa" />
                       </span>
                       <ExternalLink size={13} />
                     </a>

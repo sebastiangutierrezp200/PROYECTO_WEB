@@ -32,12 +32,13 @@ import { str, safeUrl } from "@/lib/utils";
 import type { RecordData } from "@/types/cms";
 
 export function MediaLibrary({
-  records,
+  records: initialRecords,
   inGalleryMediaIds = [],
 }: {
   records: RecordData[];
   inGalleryMediaIds?: string[];
 }) {
+  const [items, setItems] = useState<RecordData[]>(initialRecords);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("");
   const [view, setView] = useState<"grid" | "list">("grid");
@@ -51,6 +52,13 @@ export function MediaLibrary({
   } | null>(null);
   const picker = useRef<HTMLInputElement>(null);
   const router = useRouter();
+
+  // Keep items updated when server updates
+  const [prevInitial, setPrevInitial] = useState(initialRecords);
+  if (initialRecords !== prevInitial) {
+    setPrevInitial(initialRecords);
+    setItems(initialRecords);
+  }
 
   const showToast = (text: string, type: "success" | "error" = "success") => {
     setToast({ text, type });
@@ -91,8 +99,28 @@ export function MediaLibrary({
         const result = await complete.json();
         if (!complete.ok) throw new Error(result.error);
 
-        // Auto-publish to official gallery if option enabled
-        if (autoPublishGallery && file.type.startsWith("image/") && result.id) {
+        // Optimistically add the uploaded item immediately so it shows without waiting
+        if (result.id && result.url) {
+          const newItem: RecordData = {
+            id: result.id,
+            title: file.name.replace(/\.[^.]+$/, ""),
+            original_name: file.name,
+            mime_type: file.type,
+            url: result.url,
+            file_size: file.size,
+            created_at: new Date().toISOString(),
+          };
+          setItems((prev) => [newItem, ...prev.filter((p) => p.id !== result.id)]);
+        }
+
+        // Auto-publish to official web if option enabled
+        if (
+          autoPublishGallery &&
+          (file.type.startsWith("image/") ||
+            file.type.startsWith("video/") ||
+            file.type.startsWith("audio/")) &&
+          result.id
+        ) {
           await publishMediaToGallery(result.id);
           setGalleryIds((prev) => [...prev, result.id]);
         }
@@ -113,7 +141,7 @@ export function MediaLibrary({
     }
   }
 
-  const filtered = records.filter(
+  const filtered = items.filter(
     (m) =>
       (!filter || str(m.mime_type).startsWith(filter)) &&
       `${m.title} ${m.original_name} ${m.alt_text}`
@@ -233,7 +261,7 @@ export function MediaLibrary({
             className={`filter-pill ${filter === "" ? "active" : ""}`}
             onClick={() => setFilter("")}
           >
-            Todos ({records.length})
+            Todos ({items.length})
           </button>
           <button
             className={`filter-pill ${filter === "image/" ? "active" : ""}`}
@@ -317,8 +345,8 @@ export function MediaLibrary({
                       {str(m.mime_type).split("/")[1]?.toUpperCase() || "FILE"}
                     </span>
 
-                    {/* Official gallery / videos status badge */}
-                    {(isImage || isVideo) && (
+                    {/* Official gallery / videos / music status badge */}
+                    {(isImage || isVideo || isAudio) && (
                       <span
                         className={`media-gallery-chip ${
                           inGal ? "is-live" : "is-library"
@@ -327,7 +355,9 @@ export function MediaLibrary({
                         {inGal
                           ? isVideo
                             ? "● En Videos Oficiales"
-                            : "● En Galería Oficial"
+                            : isAudio
+                              ? "● En Música Oficial"
+                              : "● En Galería Oficial"
                           : "Biblioteca"}
                       </span>
                     )}
@@ -364,8 +394,8 @@ export function MediaLibrary({
                       <span>{isCopied ? "¡Copiado!" : "Copiar URL"}</span>
                     </button>
 
-                    {/* Quick 1-click publish button for images and videos */}
-                    {(isImage || isVideo) && (
+                    {/* Quick 1-click publish button for images, videos, and audio */}
+                    {(isImage || isVideo || isAudio) && (
                       <button
                         className={`media-quick-pub-btn ${
                           inGal ? "is-active" : ""
@@ -384,7 +414,9 @@ export function MediaLibrary({
                               showToast(
                                 isVideo
                                   ? "Video retirado de la sección oficial"
-                                  : "Foto retirada de la galería oficial"
+                                  : isAudio
+                                    ? "Canción retirada de la sección oficial"
+                                    : "Foto retirada de la galería oficial"
                               );
                               router.refresh();
                             }
@@ -395,7 +427,9 @@ export function MediaLibrary({
                               showToast(
                                 isVideo
                                   ? "¡Video publicado con éxito en Videos Oficiales!"
-                                  : "¡Foto publicada con éxito en la Galería Oficial!"
+                                  : isAudio
+                                    ? "¡Canción publicada con éxito en Música Oficial!"
+                                    : "¡Foto publicada con éxito en la Galería Oficial!"
                               );
                               router.refresh();
                             }
@@ -406,7 +440,9 @@ export function MediaLibrary({
                             ? "Retirar de la web pública"
                             : isVideo
                               ? "Publicar en Videos Oficiales"
-                              : "Publicar en la Galería Oficial"
+                              : isAudio
+                                ? "Publicar en Música Oficial"
+                                : "Publicar en la Galería Oficial"
                         }
                       >
                         <Globe size={13} />

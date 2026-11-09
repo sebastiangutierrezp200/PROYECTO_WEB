@@ -842,7 +842,7 @@ export function Collection({
                         onClick={async () => {
                           const recordId = str(r.id);
                           setPublishingId(recordId);
-                          const nextMode = isPublished ? "save" : "publish";
+                          const nextMode = isPublished ? "unpublish" : "publish";
                           const res = await saveEntity(
                             entityKey,
                             {
@@ -1003,7 +1003,7 @@ export function Collection({
                             onClick={async () => {
                               const recordId = str(r.id);
                               setPublishingId(recordId);
-                              const nextMode = isPublished ? "save" : "publish";
+                              const nextMode = isPublished ? "unpublish" : "publish";
                               const res = await saveEntity(
                                 entityKey,
                                 {

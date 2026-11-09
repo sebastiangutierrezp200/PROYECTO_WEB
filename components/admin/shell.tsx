@@ -8,12 +8,11 @@ import {
   Upload,
   Music,
   Video,
-  Plus,
 } from "lucide-react";
 import { navigation, entities } from "@/lib/registry";
 import { can } from "@/lib/permissions";
 import { logout } from "@/lib/actions/auth";
-import { SidebarNav } from "./sidebar-nav";
+import { SidebarNav, AdminMobileMenu } from "./sidebar-nav";
 import type { Role } from "@/types/cms";
 
 export function AdminShell({
@@ -36,6 +35,15 @@ export function AdminShell({
       ),
     )
     .map((n) => n.key);
+
+  const logoutForm = (
+    <form action={logout} style={{ width: "100%" }}>
+      <button className="icon-button logout-btn" title="Cerrar sesión">
+        <LogOut size={15} />
+        <span>Cerrar sesión</span>
+      </button>
+    </form>
+  );
 
   return (
     <div className="admin-shell">
@@ -74,23 +82,18 @@ export function AdminShell({
             <ExternalLink size={15} />
             <span>Ver sitio oficial en vivo</span>
           </Link>
-          <form action={logout}>
-            <button className="icon-button logout-btn" title="Cerrar sesión">
-              <LogOut size={15} />
-              <span>Cerrar sesión</span>
-            </button>
-          </form>
+          {logoutForm}
         </div>
       </aside>
 
       <div className="admin-main">
         <header className="admin-topbar">
-          <details className="admin-mobile-nav">
-            <summary>Menú</summary>
-            <div className="admin-mobile-dropdown">
-              <SidebarNav allowedKeys={allowedKeys} />
-            </div>
-          </details>
+          <AdminMobileMenu
+            allowedKeys={allowedKeys}
+            name={name}
+            role={role}
+            logoutSlot={logoutForm}
+          />
 
           <div className="admin-topbar-left">
             <span className="live-status-pill">

@@ -8,5 +8,7 @@ playwright-report/
 .vercel/
 
 .local/
+.cms-data/
+public/uploads/
 supabase/.temp/
 supabase/.branches/

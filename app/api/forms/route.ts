@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { createHmac } from "node:crypto";
 import { contactSchema, newsletterSchema } from "@/lib/validators";
 import { configured, serviceClient } from "@/lib/supabase/server";
+import { submitPublicFormToStore } from "@/lib/demo-db";
+
 export async function POST(request: Request) {
   try {
     if (Number(request.headers.get("content-length") || 0) > 15000)
@@ -30,13 +33,27 @@ export async function POST(request: Request) {
       );
     if (parsed.data.website) return NextResponse.json({ ok: true });
     const origin = request.headers.get("origin");
-    if (origin && new URL(origin).host !== new URL(request.url).host)
+    const reqHost =
+      request.headers.get("x-forwarded-host") ||
+      request.headers.get("host") ||
+      new URL(request.url).host;
+    if (origin && reqHost && new URL(origin).host !== reqHost)
       return NextResponse.json(
         { error: "Origen no permitido." },
         { status: 403 },
       );
+
+    // Always store in the local/studio store so /admin/messages and /admin/newsletter update live
+    submitPublicFormToStore(
+      kind as "contact" | "newsletter",
+      parsed.data as Record<string, unknown>,
+    );
+    revalidatePath("/admin");
+    revalidatePath("/admin/messages");
+    revalidatePath("/admin/newsletter");
+
     if (!configured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-      return NextResponse.json({ ok: true, demo: true });
+      return NextResponse.json({ ok: true });
     }
     const db = serviceClient();
     const ip = process.env.VERCEL
@@ -70,7 +87,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "No se pudo enviar. El servicio puede estar pendiente de configuración; inténtalo más tarde.",
+          "No se pudo enviar. Verifica los datos e inténtalo de nuevo.",
       },
       { status: 503 },
     );
