@@ -248,6 +248,7 @@ export function MediaActions({
                 alt={str(record.alt_text || record.title)}
                 width={800}
                 height={600}
+                unoptimized
                 className="media-image-display"
               />
             </div>

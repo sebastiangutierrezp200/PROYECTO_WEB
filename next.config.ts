@@ -7,6 +7,16 @@ const config: NextConfig = {
   images: {
     dangerouslyAllowLocalIP: localStorage,
     maximumRedirects: 0,
+    localPatterns: [
+      {
+        pathname: "/**",
+        search: "?**",
+      },
+      {
+        pathname: "/**",
+        search: "",
+      },
+    ],
     remotePatterns: [
       ...(supabase
         ? [
