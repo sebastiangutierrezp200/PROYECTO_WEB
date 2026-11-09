@@ -9,68 +9,70 @@ export const metadata = {
 
 export default function Login() {
   return (
-    <main className="login-page">
-      <div className="login-brand">
-        <Link href="/" className="login-brand-header">
-          <Image
-            src="/brand/leymar-logo.png"
-            alt="LEYMAR"
-            width={160}
-            height={50}
-            priority
-            unoptimized
-            className="login-brand-logo"
-          />
-          <span className="login-brand-studio-badge">STUDIO</span>
-        </Link>
+    <main className="studio-login-root">
+      <div className="studio-login-overlay-texture" />
 
-        <div className="login-brand-body">
-          <h1 className="login-brand-title">
-            Tu voz.
-            <br />
-            Tu universo.
-            <br />
-            <em>Tu sitio.</em>
-          </h1>
-          <p className="login-brand-text">
-            El espacio donde tu música cobra forma.
-          </p>
-        </div>
-
-        <div className="login-brand-footer">
-          <span>LEYMAR OFICIAL · PANEL DE ADMINISTRACIÓN</span>
-        </div>
-      </div>
-
-      <section className="login-panel">
-        <div className="login-panel-inner">
-          {/* Logo visible on mobile */}
-          <div className="login-mobile-header">
+      <div className="studio-login-card">
+        {/* Top Logo & Studio Badge */}
+        <div className="studio-card-header">
+          <Link href="/" className="studio-logo-wrap" title="Ir a Leymar Oficial">
             <Image
               src="/brand/leymar-logo.png"
               alt="LEYMAR"
-              width={140}
-              height={44}
+              width={170}
+              height={52}
               priority
               unoptimized
-              className="login-mobile-logo"
+              className="studio-logo-img"
             />
-            <span className="login-mobile-badge">STUDIO</span>
-          </div>
-
-          <div className="login-panel-heading">
-            <p className="login-eyebrow">ADMINISTRACIÓN</p>
-            <h2 className="login-title">Bienvenida al estudio.</h2>
-            <p className="login-subtitle">Inicia sesión con tu cuenta autorizada.</p>
-          </div>
-
-          <LoginForm />
-
-          <Link className="login-back-link" href="/">
-            VOLVER AL SITIO
           </Link>
+          <span className="studio-pill-badge">STUDIO CMS</span>
         </div>
-      </section>
+
+        {/* Artist Profile Banner */}
+        <div className="studio-artist-strip">
+          <div className="studio-avatar-box">
+            <Image
+              src="/brand/leymar-portrait.png"
+              alt="Leymar"
+              width={48}
+              height={48}
+              priority
+              unoptimized
+              className="studio-avatar-img"
+            />
+            <span className="studio-verified-dot">✓</span>
+          </div>
+          <div className="studio-artist-meta">
+            <strong className="studio-artist-name">LEYMAR</strong>
+            <span className="studio-artist-tagline">LA PSICÓLOGA DE LA SALSA</span>
+          </div>
+          <span className="studio-genre-tag">Salsa · Colombia</span>
+        </div>
+
+        {/* Editorial Heading */}
+        <div className="studio-intro-block">
+          <h1 className="studio-main-headline">
+            Tu voz. Tu universo. <span className="studio-text-accent">Tu sitio.</span>
+          </h1>
+          <p className="studio-sub-text">
+            Consola oficial de administración. Gestiona música, videos, galería y conciertos en vivo.
+          </p>
+        </div>
+
+        {/* Interactive Form */}
+        <LoginForm />
+
+        {/* Card Footer */}
+        <div className="studio-card-footer">
+          <Link href="/" className="studio-return-link">
+            ← VOLVER AL SITIO OFICIAL
+          </Link>
+          <span className="studio-secure-badge">
+            🔒 Panel Exclusivo · Cifrado SSL
+          </span>
+        </div>
+      </div>
     </main>
   );
 }

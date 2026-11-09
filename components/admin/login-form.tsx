@@ -27,14 +27,14 @@ export function LoginForm() {
   };
 
   return (
-    <form action={action} className="login-form-clean">
-      {/* Email Input Field */}
-      <div className="login-input-group">
-        <label htmlFor="login-email" className="login-label">
+    <form action={action} className="studio-form-root">
+      {/* Email Field */}
+      <div className="studio-form-field">
+        <label htmlFor="login-email" className="studio-form-label">
           Correo electrónico
         </label>
-        <div className="login-input-wrapper">
-          <Mail size={16} className="login-input-icon" />
+        <div className="studio-input-shell">
+          <Mail size={16} className="studio-field-icon" />
           <input
             id="login-email"
             name="email"
@@ -44,18 +44,18 @@ export function LoginForm() {
             placeholder="admin@leymar.com"
             autoComplete="username"
             required
-            className="login-input-field"
+            className="studio-native-input"
           />
         </div>
       </div>
 
-      {/* Password Input Field */}
-      <div className="login-input-group">
-        <label htmlFor="login-password" className="login-label">
+      {/* Password Field */}
+      <div className="studio-form-field">
+        <label htmlFor="login-password" className="studio-form-label">
           Contraseña
         </label>
-        <div className="login-input-wrapper">
-          <Lock size={16} className="login-input-icon" />
+        <div className="studio-input-shell">
+          <Lock size={16} className="studio-field-icon" />
           <input
             id="login-password"
             name="password"
@@ -66,36 +66,36 @@ export function LoginForm() {
             autoComplete="current-password"
             minLength={6}
             required
-            className="login-input-field"
+            className="studio-native-input"
           />
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
             aria-label={showPassword ? "Ocultar contraseña" : "Ver contraseña"}
-            className="login-eye-btn"
+            className="studio-eye-trigger"
           >
-            {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+            {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>
         </div>
       </div>
 
-      {/* Quick Fill Official Credentials */}
-      <div>
+      {/* Quick Autofill Button */}
+      <div className="studio-autofill-wrap">
         <button
           type="button"
           onClick={handleQuickFill}
-          className="login-autofill-btn"
+          className="studio-autofill-button"
           title="Autocompletar usuario y contraseña oficiales"
         >
           {filledNotice ? (
             <>
               <Check size={13} />
-              <span>Credenciales aplicadas</span>
+              <span>Credenciales oficiales aplicadas</span>
             </>
           ) : (
             <>
               <KeyRound size={13} />
-              <span>Autocompletar acceso oficial</span>
+              <span>Autocompletar acceso oficial (admin@leymar.com)</span>
             </>
           )}
         </button>
@@ -103,8 +103,8 @@ export function LoginForm() {
 
       {/* Error Message */}
       {state.error && (
-        <div role="alert" className="login-error-msg">
-          <AlertCircle size={15} style={{ display: "inline", verticalAlign: "middle", marginRight: "6px" }} />
+        <div role="alert" className="studio-error-banner">
+          <AlertCircle size={15} className="shrink-0" />
           <span>{state.error}</span>
         </div>
       )}
@@ -113,9 +113,9 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={pending}
-        className="login-submit-gold"
+        className="studio-submit-button"
       >
-        <span>{pending ? "Ingresando al estudio…" : "Entrar al estudio"}</span>
+        <span>{pending ? "Ingresando al estudio…" : "ENTRAR AL ESTUDIO"}</span>
         <ArrowRight size={16} />
       </button>
     </form>
