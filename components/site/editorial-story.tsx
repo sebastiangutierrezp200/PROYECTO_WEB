@@ -388,6 +388,7 @@ export function BiographyAccordionDeck({
                       alt={ch.imageAlt || ch.title}
                       fill
                       priority={idx === 0}
+                      unoptimized
                       sizes="(max-width: 860px) 260px, 310px"
                       className={`story-sleeve-img ${
                         isCurrent ? "is-active-img" : "is-hidden-img"

@@ -285,6 +285,7 @@ export function SectionRenderer({
                         src={safeUrl(c.image)}
                         alt={c.alt || ""}
                         fill
+                        unoptimized
                         sizes="(max-width: 640px) 90vw, 45vw"
                       />
                     </div>
@@ -307,6 +308,7 @@ export function SectionRenderer({
                   src={safeUrl(c.image)}
                   alt={c.alt || ""}
                   fill
+                  unoptimized
                   sizes="90vw"
                 />
               </div>

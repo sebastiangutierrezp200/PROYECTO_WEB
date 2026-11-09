@@ -10,11 +10,6 @@ const config: NextConfig = {
     localPatterns: [
       {
         pathname: "/**",
-        search: "?**",
-      },
-      {
-        pathname: "/**",
-        search: "",
       },
     ],
     remotePatterns: [
