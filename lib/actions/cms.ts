@@ -185,6 +185,10 @@ export async function saveEntity(
         throw new Error("La fecha final debe ser posterior al inicio.");
     }
 
+    if (key === "media" && mode === "delete" && data.id) {
+      await unpublishMediaFromGalleryInternal(db, str(data.id));
+    }
+
     const dbMode = key === "media" && mode === "publish" ? "save" : mode;
     const { data: id, error } = await db.rpc("cms_write", {
       p_table: entity.table,
@@ -210,7 +214,7 @@ export async function saveEntity(
     }
 
     const targetMediaId = (data.id || id || input.id) as string;
-    if (key === "media" && targetMediaId) {
+    if (key === "media" && targetMediaId && mode !== "delete") {
       if (mode === "publish" || input.in_gallery === true) {
         await publishMediaToGalleryInternal(db, targetMediaId, {
           caption: str(data.caption || data.title),
@@ -220,7 +224,7 @@ export async function saveEntity(
       }
     }
 
-    revalidateAllPublicPaths();
+    await revalidateAllPublicPaths();
     return { ok: true, id: id as string };
   } catch (e) {
     return {

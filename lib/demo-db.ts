@@ -249,18 +249,25 @@ export function getPublicContentFromStore(): Record<string, RecordData[]> {
       );
     return {
       ...rel,
-      tracks: relTracks.length > 0 ? relTracks : (rel.tracks as RecordData[]) || [],
+      tracks: relTracks,
     };
   });
 
-  // Also ensure any published track whose release_id is missing or not in publishedReleases is still playable
+  // Also ensure any published track whose release_id is missing (not belonging to a draft/unpublished release) is still playable
+  const draftReleaseIds = new Set(
+    (store.releases || [])
+      .filter((r) => !isRecordPublished(r, nowMs))
+      .map((r) => String(r.id)),
+  );
   const attachedTrackIds = new Set(
     publishedReleases.flatMap((r) =>
       ((r.tracks as RecordData[]) || []).map((t) => String(t.id)),
     ),
   );
   const orphanTracks = allTracks.filter(
-    (t) => !attachedTrackIds.has(String(t.id)),
+    (t) =>
+      !attachedTrackIds.has(String(t.id)) &&
+      !draftReleaseIds.has(String(t.release_id || "")),
   );
   if (orphanTracks.length > 0) {
     if (publishedReleases.length > 0) {
@@ -337,17 +344,17 @@ export function getPublicContentFromStore(): Record<string, RecordData[]> {
       }
 
       const activeCover =
-        gal.cover_url && hydratedItems.some((item) => item.url === gal.cover_url)
-          ? gal.cover_url
-          : hydratedItems[0]?.url || gal.cover_url;
+        hydratedItems.length > 0
+          ? gal.cover_url &&
+            hydratedItems.some((item) => item.url === gal.cover_url)
+            ? gal.cover_url
+            : hydratedItems[0]?.url
+          : null;
 
       return {
         ...gal,
         cover_url: activeCover,
-        items:
-          hydratedItems.length > 0
-            ? hydratedItems
-            : ((gal.items as RecordData[]) || []),
+        items: hydratedItems,
       };
     });
 
@@ -653,6 +660,28 @@ export function createDemoDb(): any {
 
         if (mode === "delete") {
           const targetId = String(data.id || "");
+          if (table === "media") {
+            const mediaRec = store.media?.find((r) => String(r.id) === targetId);
+            store.gallery_items = (store.gallery_items || []).filter(
+              (gi) => String(gi.media_id) !== targetId,
+            );
+            if (mediaRec?.url) {
+              store.videos = (store.videos || []).filter(
+                (v) => String(v.video_url) !== String(mediaRec.url),
+              );
+              store.tracks = (store.tracks || []).filter(
+                (t) => String(t.audio_preview_url) !== String(mediaRec.url),
+              );
+            }
+          } else if (table === "releases") {
+            store.tracks = (store.tracks || []).filter(
+              (t) => String(t.release_id) !== targetId,
+            );
+          } else if (table === "galleries") {
+            store.gallery_items = (store.gallery_items || []).filter(
+              (gi) => String(gi.gallery_id) !== targetId,
+            );
+          }
           store[table] = store[table].filter((r) => String(r.id) !== targetId);
           persistStoreToDisk(store);
           return { data: targetId, error: null };
