@@ -19,7 +19,7 @@ function extractYouTubeId(url: string): string | null {
   return match ? match[1] : null;
 }
 
-function revalidateAllPublicPaths() {
+export async function revalidateAllPublicPaths() {
   revalidatePath("/", "layout");
   revalidatePath("/");
   revalidatePath("/musica");
@@ -230,8 +230,8 @@ export async function saveEntity(
   }
 }
 
-// Internal helper to publish an image, video, or audio media directly to the official website
-async function publishMediaToGalleryInternal(
+// Helper to publish an image, video, or audio media directly to the official website
+export async function publishMediaToGalleryInternal(
   db: any,
   mediaId: string,
   options?: { galleryId?: string; caption?: string; asCover?: boolean },
@@ -441,8 +441,8 @@ async function publishMediaToGalleryInternal(
   };
 }
 
-// Internal helper to unpublish an image, video, or audio from the public site
-async function unpublishMediaFromGalleryInternal(
+// Helper to unpublish an image, video, or audio from the public site
+export async function unpublishMediaFromGalleryInternal(
   db: any,
   mediaId: string,
   galleryId?: string,

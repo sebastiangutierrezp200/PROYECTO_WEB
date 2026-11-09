@@ -122,19 +122,21 @@ export function GalleryShowcase({
       });
     } else {
       const cover = safeUrl(g.cover_url);
-      allCards.push({
-        id: `${albumId}-cover`,
-        url: cover,
-        title: albumTitle,
-        alt: albumTitle,
-        caption: albumDesc.replace(/<[^>]*>/g, "").trim(),
-        albumId,
-        albumTitle,
-        albumSlug,
-        albumDesc,
-        isDemo,
-        index: globalIdx++,
-      });
+      if (cover) {
+        allCards.push({
+          id: `${albumId}-cover`,
+          url: cover,
+          title: albumTitle,
+          alt: albumTitle,
+          caption: albumDesc.replace(/<[^>]*>/g, "").trim(),
+          albumId,
+          albumTitle,
+          albumSlug,
+          albumDesc,
+          isDemo,
+          index: globalIdx++,
+        });
+      }
     }
   }
 

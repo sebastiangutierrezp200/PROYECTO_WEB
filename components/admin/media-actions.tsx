@@ -351,8 +351,10 @@ export function MediaActions({
                   setBusy(true);
                   const result = await deleteMedia(str(record.id));
                   setBusy(false);
-                  if (result.ok) router.push("/admin/media");
-                  else
+                  if (result.ok) {
+                    router.refresh();
+                    router.push("/admin/media");
+                  } else
                     showNotice(
                       result.error || "No se pudo eliminar.",
                       "error"

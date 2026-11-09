@@ -154,6 +154,8 @@ export async function POST(request: Request) {
         alt_text: cleanTitle,
         caption: cleanTitle,
         file_size: storedSize,
+        in_gallery: false,
+        status: "draft",
       },
     });
     if (error) throw error;

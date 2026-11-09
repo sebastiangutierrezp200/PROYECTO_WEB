@@ -28,6 +28,7 @@ import {
   publishMediaToGallery,
   unpublishMediaFromGallery,
 } from "@/lib/actions/cms";
+import { deleteMedia } from "@/lib/actions/media";
 import { str, safeUrl } from "@/lib/utils";
 import type { RecordData } from "@/types/cms";
 
@@ -64,6 +65,33 @@ export function MediaLibrary({
     setToast({ text, type });
     setTimeout(() => setToast(null), 4000);
   };
+
+  async function handleDelete(m: RecordData) {
+    const title = str(m.title || m.original_name || "este archivo");
+    if (
+      !confirm(
+        `¿Eliminar "${title}" de la biblioteca? Se retirará de la web de inmediato.`
+      )
+    ) {
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await deleteMedia(str(m.id));
+      if (res.ok) {
+        setItems((prev) => prev.filter((item) => item.id !== m.id));
+        setGalleryIds((prev) => prev.filter((id) => id !== str(m.id)));
+        showToast("¡Archivo eliminado y retirado de la web en tiempo real!");
+        router.refresh();
+      } else {
+        showToast(res.error || "No se pudo eliminar el archivo.", "error");
+      }
+    } catch (e) {
+      showToast((e as Error).message, "error");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function upload(files: FileList | null) {
     if (!files || busy) return;
@@ -459,6 +487,20 @@ export function MediaLibrary({
                     >
                       <ExternalLink size={13} />
                     </a>
+
+                    <button
+                      type="button"
+                      className="delete-file-btn"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        void handleDelete(m);
+                      }}
+                      title="Eliminar de la biblioteca y de la web"
+                      aria-label="Eliminar archivo"
+                    >
+                      <Trash2 size={13} />
+                    </button>
                   </div>
                 </div>
               </article>
@@ -564,6 +606,15 @@ export function MediaLibrary({
                           }}
                         >
                           {isCopied ? <Check size={13} /> : <Copy size={13} />}
+                        </button>
+                        <button
+                          type="button"
+                          className="delete-file-btn"
+                          onClick={() => void handleDelete(m)}
+                          title="Eliminar de la biblioteca y de la web"
+                          aria-label="Eliminar archivo"
+                        >
+                          <Trash2 size={13} />
                         </button>
                       </div>
                     </td>

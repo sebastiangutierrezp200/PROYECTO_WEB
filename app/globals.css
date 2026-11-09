@@ -3633,6 +3633,24 @@ select.input option {
   border-color: #cbd5e1;
 }
 
+.delete-file-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 6px;
+  background: #fef2f2;
+  border: 1px solid #fee2e2;
+  color: #ef4444;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+.delete-file-btn:hover {
+  background: #ef4444;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
 @keyframes slideInUp {
   from {
     opacity: 0;

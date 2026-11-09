@@ -316,7 +316,14 @@ export function getPublicContentFromStore(): Record<string, RecordData[]> {
       const hydratedItems: RecordData[] = [];
       for (const gi of gItems) {
         const med = mediaMap.get(String(gi.media_id));
-        if (med && med.url) {
+        // Only include media that is published and explicitly marked in gallery
+        if (
+          med &&
+          med.url &&
+          med.in_gallery !== false &&
+          med.status !== "draft" &&
+          med.status !== "archived"
+        ) {
           hydratedItems.push({
             id: String(med.id),
             url: String(med.url),
@@ -329,8 +336,14 @@ export function getPublicContentFromStore(): Record<string, RecordData[]> {
         }
       }
 
+      const activeCover =
+        gal.cover_url && hydratedItems.some((item) => item.url === gal.cover_url)
+          ? gal.cover_url
+          : hydratedItems[0]?.url || gal.cover_url;
+
       return {
         ...gal,
+        cover_url: activeCover,
         items:
           hydratedItems.length > 0
             ? hydratedItems
@@ -725,6 +738,27 @@ export function createDemoDb(): any {
             for (const p of paths) {
               const safeRel = `${bucket}/${p}`.replace(/\.\./g, "");
               memoryBlobs.delete(safeRel);
+              try {
+                const pub = path.join(
+                  process.cwd(),
+                  "public",
+                  "uploads",
+                  ...safeRel.split("/")
+                );
+                if (fs.existsSync(pub)) fs.unlinkSync(pub);
+              } catch {
+                // ignore
+              }
+              try {
+                const tmp = path.join(
+                  os.tmpdir(),
+                  "leymar-uploads",
+                  ...safeRel.split("/")
+                );
+                if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
+              } catch {
+                // ignore
+              }
             }
             return { data: [], error: null };
           },
