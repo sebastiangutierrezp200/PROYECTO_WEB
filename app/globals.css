@@ -7685,9 +7685,10 @@ select.input option {
    SCROLL-DRIVEN FLOATING VINYL (global background layer)
    ========================================================================== */
 
-.isak-content {
+.isak-content > main,
+.isak-content > .site-footer {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
 .vinyl-scroll-layer {
@@ -11252,14 +11253,19 @@ select.input option {
 
 .floating-rail-wrapper {
   position: fixed;
-  right: 2.4%;
+  right: 2.6%;
   top: 50%;
   transform: translateY(-50%);
-  z-index: 65;
+  z-index: 75;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
+}
+
+.isak-tools,
+.isak-back-top {
+  z-index: 75;
 }
 
 .floating-dock-toggle {
@@ -11628,24 +11634,29 @@ select.input option {
 }
 
 @media (max-width: 1099px) {
-  /* Fixed Top Glass Header Bar */
+  /* Clean inline brand header on inner pages; hidden on Home where Profile/Hero open the screen */
   .isak-site .site-header,
   .isak-site .site-header.sticky {
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    height: 62px !important;
-    padding: 0 14px !important;
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    height: auto !important;
+    padding: 14px 0 6px !important;
     margin: 0 !important;
-    z-index: 66 !important;
-    background: rgba(11, 10, 18, 0.88) !important;
-    backdrop-filter: blur(18px) !important;
-    -webkit-backdrop-filter: blur(18px) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
+    z-index: 30 !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-bottom: 0 !important;
     display: flex !important;
     align-items: center !important;
-    justify-content: space-between !important;
+    justify-content: flex-start !important;
+  }
+
+  .isak-site.is-home-page .site-header,
+  .isak-site.is-home-page .site-header.sticky {
+    display: none !important;
   }
 
   .isak-site .site-header .brand img {
@@ -11653,51 +11664,60 @@ select.input option {
     height: auto !important;
   }
 
-  /* Language & Theme Switcher neatly aligned in the top header bar */
+  /* Right-Side Floating Controls Identical to Desktop Web (no narrowing of cards/text) */
   .isak-tools {
     position: fixed !important;
-    top: 12px !important;
-    right: 58px !important;
-    z-index: 67 !important;
-    width: auto !important;
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 6px !important;
+    right: 2.6% !important;
+    top: calc(50% - 267px) !important;
+    z-index: 75 !important;
+    width: 58px !important;
+    display: grid !important;
+    justify-items: center !important;
+    gap: 0 !important;
   }
 
   .isak-tools .isak-round {
-    width: 38px !important;
-    height: 38px !important;
+    width: 46px !important;
+    height: 46px !important;
+  }
+
+  .isak-tools .language-switch {
+    position: absolute !important;
+    bottom: calc(100% + 12px) !important;
+    top: auto !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
   }
 
   .isak-back-top {
+    position: fixed !important;
+    top: calc(50% + 213px) !important;
+    bottom: auto !important;
+    right: calc(2.6% + 6px) !important;
+    z-index: 75 !important;
+    display: grid !important;
+  }
+
+  .isak-site .mobile-menu-button,
+  .mobile-menu-button {
     display: none !important;
   }
 
-  .isak-site .mobile-menu-button {
-    display: inline-flex !important;
-    width: 38px !important;
-    height: 38px !important;
-    border-radius: 50% !important;
-    background: rgba(254, 44, 254, 0.16) !important;
-    border: 1px solid rgba(254, 44, 254, 0.42) !important;
-    color: #ffffff !important;
-  }
-
-  /* Floating Horizontal Bottom Glass Icon Dock (Zero Horizontal Width Stolen!) */
-  .floating-rail-wrapper {
+  /* Identical Vertical Right-Edge Floating Icon Rail */
+  .floating-rail-wrapper,
+  .isak-site .floating-rail-wrapper {
     position: fixed !important;
-    left: 10px !important;
-    right: 10px !important;
-    bottom: 10px !important;
-    top: auto !important;
-    transform: none !important;
-    z-index: 65 !important;
+    right: 2.6% !important;
+    top: 50% !important;
+    bottom: auto !important;
+    left: auto !important;
+    transform: translateY(-50%) !important;
+    z-index: 75 !important;
     display: flex !important;
-    flex-direction: row !important;
-    justify-content: center !important;
-    pointer-events: none;
+    flex-direction: column !important;
+    align-items: center !important;
+    pointer-events: auto !important;
   }
 
   .floating-dock-toggle {
@@ -11705,41 +11725,46 @@ select.input option {
   }
 
   .isak-site .floating-rail-wrapper .desktop-nav {
-    pointer-events: auto;
-    display: grid !important;
-    grid-template-columns: repeat(8, 1fr) !important;
-    align-items: center !important;
-    justify-items: center !important;
+    position: static !important;
+    transform: none !important;
+    display: flex !important;
+    flex-direction: column !important;
     gap: 2px !important;
-    width: 100% !important;
-    max-width: 480px !important;
-    padding: 6px 8px !important;
-    border-radius: 999px !important;
-    background: rgba(15, 13, 24, 0.92) !important;
-    border: 1px solid rgba(254, 44, 254, 0.36) !important;
-    box-shadow:
-      0 14px 36px rgba(0, 0, 0, 0.68),
-      0 0 22px rgba(254, 44, 254, 0.2) !important;
-    backdrop-filter: blur(18px) !important;
-    -webkit-backdrop-filter: blur(18px) !important;
+    width: auto !important;
+    max-width: none !important;
+    background: var(--surface) !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 40px !important;
+    padding: 12px 7px !important;
+    box-shadow: 0 4px 10px #0001 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
 
   .isak-site .floating-rail-wrapper .desktop-nav > a {
-    width: 38px !important;
-    height: 38px !important;
+    width: 42px !important;
+    height: 42px !important;
     border-radius: 50% !important;
     display: grid !important;
     place-items: center !important;
+    color: var(--muted) !important;
+    position: relative !important;
   }
 
-  .isak-site .floating-rail-wrapper .desktop-nav > a.active {
-    background: linear-gradient(135deg, #fe2cfe, #9333ea) !important;
-    color: #ffffff !important;
-    box-shadow: 0 0 14px rgba(254, 44, 254, 0.55) !important;
+  .isak-site .floating-rail-wrapper .desktop-nav > a.active,
+  .isak-site .floating-rail-wrapper .desktop-nav > a:hover {
+    color: var(--yellow) !important;
+    background: #ffffff08 !important;
+    box-shadow: none !important;
+  }
+
+  .isak-site[data-mode="light"] .floating-rail-wrapper .desktop-nav > a.active {
+    color: var(--primary) !important;
+    background: var(--yellow) !important;
   }
 
   .isak-site .floating-rail-wrapper .desktop-nav > a .isak-nav-label {
-    display: none !important;
+    display: block !important;
   }
 
   /* Full-Width Symmetrical Content Container (100% Screen Width!) */
@@ -11749,8 +11774,8 @@ select.input option {
     margin-right: 0 !important;
     padding-left: 14px !important;
     padding-right: 14px !important;
-    padding-top: 74px !important;
-    padding-bottom: 92px !important;
+    padding-top: 8px !important;
+    padding-bottom: 36px !important;
     width: 100% !important;
     max-width: 100% !important;
   }
@@ -11782,7 +11807,7 @@ select.input option {
     right: auto !important;
     top: auto !important;
     bottom: auto !important;
-    margin: 74px 14px 8px 14px !important;
+    margin: 14px 14px 8px 14px !important;
     width: calc(100% - 28px) !important;
     max-width: none !important;
     height: 320px !important;
@@ -12304,4 +12329,61 @@ select.input option {
     background: rgba(254, 44, 254, 0.22);
     color: #fe2cfe;
   }
+}
+
+/* ==========================================================================
+   LEYMAR WORDMARK WITH EXTRACTED LOGO "L" + TOUCH DOCK GUARD
+   ========================================================================== */
+
+@media (hover: none) {
+  .isak-site .desktop-nav > a:hover .isak-nav-label {
+    opacity: 0 !important;
+  }
+}
+
+.leymar-wordmark {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.leymar-wordmark-l {
+  display: inline-block;
+  height: 1.16em;
+  width: auto;
+  vertical-align: -0.1em;
+  margin-right: -0.05em;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 0 8px rgba(254, 44, 254, 0.35));
+}
+
+.isak-art-letter-img {
+  width: clamp(170px, 24vw, 360px);
+  height: auto;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 0 26px rgba(254, 44, 254, 0.35));
+}
+
+.isak-site .isak-art-letter {
+  opacity: 0.22;
+  mix-blend-mode: normal;
+}
+
+.isak-monogram-l {
+  height: 50px;
+  width: auto;
+  display: inline-block;
+  vertical-align: top;
+  object-fit: contain;
+}
+
+.type-panel-l {
+  height: 1.12em;
+  width: auto;
+  display: inline-block;
+  vertical-align: -0.08em;
+  margin-right: 0.08em;
+  object-fit: contain;
 }

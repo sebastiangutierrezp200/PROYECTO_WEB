@@ -9,6 +9,7 @@ import { IsakFrame } from "@/components/site/isak-frame";
 import { SmoothScroll } from "@/components/site/motion";
 import { getPublicData, getTheme, getSettings } from "@/lib/queries/public";
 import { str, safeUrl } from "@/lib/utils";
+import { normalizeLeymarCase } from "@/lib/utils/brand";
 import { getLocale } from "@/lib/locale-server";
 import { translate } from "@/lib/i18n";
 export const dynamic = "force-dynamic";
@@ -85,7 +86,7 @@ export default async function PublicLayout({
         <nav aria-label="Pie de página">
           {(footerItems.length ? footerItems : items).map((n, i) => (
             <Link href={safeUrl(n.url, "/")} key={i}>
-              {str(n.label)}
+              {normalizeLeymarCase(str(n.label))}
             </Link>
           ))}
         </nav>

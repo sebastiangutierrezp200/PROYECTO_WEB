@@ -363,7 +363,7 @@ export async function publishMediaToGalleryInternal(
       p_data: {
         title: "Historias en imágenes",
         slug: "galeria-oficial",
-        description: "<p>Galería oficial de fotografías de Leymar.</p>",
+        description: "<p>Galería oficial de fotografías de LEYMAR.</p>",
         cover_url: media.url,
       },
     });

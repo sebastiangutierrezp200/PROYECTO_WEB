@@ -1,3 +1,5 @@
+import { normalizeLeymarCase } from "@/lib/utils/brand";
+
 export type Locale = "es" | "en";
 export const english: Record<string, string> = {
   "Selecciona una opción o cierra esta ventana.":
@@ -9,7 +11,7 @@ export const english: Record<string, string> = {
   "No se pudo enviar. El servicio puede estar pendiente de configuración; inténtalo más tarde.":
     "Unable to send. The service may not be configured yet; please try again later.",
   Inicio: "Home",
-  Leymar: "Leymar",
+  LEYMAR: "LEYMAR",
   Música: "Music",
   Videos: "Videos",
   Conciertos: "Live shows",
@@ -31,12 +33,12 @@ export const english: Record<string, string> = {
   "Mi música": "My music",
   "Una nueva experiencia está tomando forma.":
     "A new experience is taking shape.",
-  "Contenido de demostración editable. Este espacio está preparado para los próximos anuncios oficiales de Leymar.":
-    "Editable demo content. This space is ready for Leymar's upcoming official announcements.",
+  "Contenido de demostración editable. Este espacio está preparado para los próximos anuncios oficiales de LEYMAR.":
+    "Editable demo content. This space is ready for LEYMAR's upcoming official announcements.",
   "El próximo capítulo musical.": "The next musical chapter.",
   "La voz.\nEl sentimiento.\nLa salsa.": "The voice.\nThe feeling.\nThe salsa.",
-  "Contenido de demostración editable: aquí podrás contar la historia de Leymar con sus palabras y fotografías oficiales.":
-    "Editable demo content: tell Leymar's story here with her own words and official photographs.",
+  "Contenido de demostración editable: aquí podrás contar la historia de LEYMAR con sus palabras y fotografías oficiales.":
+    "Editable demo content: tell LEYMAR's story here with her own words and official photographs.",
   "SALSA · SENTIMIENTO · LEYMAR · ": "SALSA · FEELING · LEYMAR · ",
   "La música se siente.": "Feel the music.",
   Discografía: "Discography",
@@ -55,8 +57,8 @@ export const english: Record<string, string> = {
   "Hablemos.": "Let's talk.",
   "Contacto y propuestas profesionales.": "Contact and professional inquiries.",
   CONTACTAR: "GET IN TOUCH",
-  "Biografía de demostración editable. Añade la historia oficial de Leymar desde Páginas.":
-    "Editable demo biography. Add Leymar's official story from Pages.",
+  "Biografía de demostración editable. Añade la historia oficial de LEYMAR desde Páginas.":
+    "Editable demo biography. Add LEYMAR's official story from Pages.",
   "Conectemos.": "Let's connect.",
   "Contrataciones, prensa y propuestas.": "Bookings, press and inquiries.",
   "Tu próximo lanzamiento": "Your next release",
@@ -131,7 +133,7 @@ export const english: Record<string, string> = {
   "Activar tema oscuro": "Switch to dark theme",
   "Volver arriba": "Back to top",
   "Perfil de la artista": "Artist profile",
-  "Retrato de Leymar": "Portrait of Leymar",
+  "Retrato de LEYMAR": "Portrait of LEYMAR",
   "Abrir menú": "Open menu",
   "Navegación principal": "Main navigation",
   "Navegación móvil": "Mobile navigation",
@@ -140,19 +142,23 @@ export const english: Record<string, string> = {
   Cerrar: "Close",
 };
 export function translate(value: string, locale: Locale): string {
-  if (locale === "es") return value;
-  if (english[value]) return english[value];
+  const normalized = normalizeLeymarCase(value);
+  if (locale === "es") return normalized;
+  if (english[normalized]) return normalizeLeymarCase(english[normalized]);
+  if (english[value]) return normalizeLeymarCase(english[value]);
   // Translate known sentences inside rich text while preserving markup.
-  if (value.includes("<"))
-    return value.replace(
-      />([^<]+)</g,
-      (_, text: string) => `>${english[text] || text}<`,
+  if (normalized.includes("<"))
+    return normalizeLeymarCase(
+      normalized.replace(
+        />([^<]+)</g,
+        (_, text: string) => `>${english[text] || text}<`,
+      ),
     );
-  if (value.endsWith(" · LEYMAR"))
-    return `${english[value.slice(0, -9)] || value.slice(0, -9)} · LEYMAR`;
-  if (value === "LEYMAR · La psicóloga de la salsa.")
+  if (normalized.endsWith(" · LEYMAR"))
+    return `${english[normalized.slice(0, -9)] || normalized.slice(0, -9)} · LEYMAR`;
+  if (normalized === "LEYMAR · La psicóloga de la salsa.")
     return "LEYMAR · The psychologist of salsa.";
-  return value;
+  return normalized;
 }
 export function localize<T>(value: T, locale: Locale): T {
   if (locale === "es") return value;

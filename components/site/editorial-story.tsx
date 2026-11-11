@@ -20,7 +20,9 @@ import {
 } from "lucide-react";
 import { cleanHtml } from "@/lib/utils/sanitize";
 import { str, safeUrl } from "@/lib/utils";
+import { normalizeLeymarCase } from "@/lib/utils/brand";
 import { T } from "./language";
+import { LeymarPhrase } from "./leymar-wordmark";
 
 interface ChapterMeta {
   tag: string;
@@ -110,9 +112,9 @@ const BIO_CHAPTER_META: Record<string, ChapterMeta> = {
 const DEFAULT_CHAPTERS: AccordionChapterItem[] = [
   {
     id: "biography-identity",
-    title: "Soy Ley Mar",
+    title: "Soy LEYMAR",
     bodyHtml:
-      "<p>Mi nombre es Leydi Marcela Satizabal Campo y mi nombre artístico es Ley Mar. “Ley” representa el orden y la justicia, un valor ético y moral que consiste en dar a cada persona lo que le corresponde o pertenece, buscando la equidad, la imparcialidad y el bien común. “Mar” representa esa gran masa de agua salada que cubre la mayor parte de la superficie de la Tierra: un símbolo de profundidad, amplitud, movimiento, libertad y vida.</p>",
+      "<p>Mi nombre es Leydi Marcela Satizabal Campo y mi nombre artístico es LEYMAR. “Ley” representa el orden y la justicia, un valor ético y moral que consiste en dar a cada persona lo que le corresponde o pertenece, buscando la equidad, la imparcialidad y el bien común. “Mar” representa esa gran masa de agua salada que cubre la mayor parte de la superficie de la Tierra: un símbolo de profundidad, amplitud, movimiento, libertad y vida.</p>",
   },
   {
     id: "biography-essence",
@@ -181,7 +183,7 @@ function splitParagraphs(html: string): {
   rest: string;
   extraCount: number;
 } {
-  const cleaned = cleanHtml(str(html)).trim();
+  const cleaned = cleanHtml(normalizeLeymarCase(str(html))).trim();
   if (!cleaned) return { lead: "", rest: "", extraCount: 0 };
   const matches = cleaned.match(/<p[\s\S]*?<\/p>/gi);
   if (matches && matches.length > 1) {
@@ -224,7 +226,11 @@ export function BiographyAccordionDeck({
   pageHeading?: boolean;
   actionSlot?: React.ReactNode;
 }) {
-  const chapters = items.length >= 2 ? items : DEFAULT_CHAPTERS;
+  const chapters = (items.length >= 2 ? items : DEFAULT_CHAPTERS).map((ch) => ({
+    ...ch,
+    title: normalizeLeymarCase(ch.title),
+    subtitle: ch.subtitle ? normalizeLeymarCase(ch.subtitle) : ch.subtitle,
+  }));
   const [activeIdx, setActiveIdx] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [expandedRest, setExpandedRest] = useState(false);
@@ -450,9 +456,13 @@ export function BiographyAccordionDeck({
                 </div>
 
                 {pageHeading && safeIdx === 0 ? (
-                  <h1 className="story-stage-title">{current.title}</h1>
+                  <h1 className="story-stage-title">
+                    <LeymarPhrase text={current.title} />
+                  </h1>
                 ) : (
-                  <h2 className="story-stage-title">{current.title}</h2>
+                  <h2 className="story-stage-title">
+                    <LeymarPhrase text={current.title} />
+                  </h2>
                 )}
 
                 {/* Staggered Bento Meaning Cards */}
@@ -617,7 +627,7 @@ export function EditorialStorySection({
       items={[
         {
           id: blockId,
-          title: title || "Ley Mar",
+          title: normalizeLeymarCase(title || "LEYMAR"),
           subtitle,
           bodyHtml,
           image,

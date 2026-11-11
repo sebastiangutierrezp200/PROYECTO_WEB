@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { LeymarWordmark } from "./leymar-wordmark";
 export function SiteEffects({
   cursor,
   loader,
@@ -41,7 +42,7 @@ export function SiteEffects({
       )}
       {loader && enabled && (
         <div className="brand-intro" aria-hidden="true">
-          LEYMAR
+          <LeymarWordmark />
         </div>
       )}
     </>

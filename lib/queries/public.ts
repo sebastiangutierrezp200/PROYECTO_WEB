@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { getLocale } from "@/lib/locale-server";
 import { localize } from "@/lib/i18n";
+import { normalizePublicBrandData } from "@/lib/utils/brand";
 import { createClient } from "@supabase/supabase-js";
 import { configured } from "@/lib/supabase/server";
 import { defaultTheme } from "@/lib/demo";
@@ -11,9 +12,11 @@ import type { RecordData, Theme, PageData } from "@/types/cms";
 export const getPublicData = cache(
   async (): Promise<Record<string, RecordData[]>> => {
     const locale = await getLocale();
+    const prepare = (raw: Record<string, RecordData[]>) =>
+      normalizePublicBrandData(localize(raw, locale));
     if (!configured()) {
       await syncRemoteStore();
-      return localize(getPublicContentFromStore(), locale);
+      return prepare(getPublicContentFromStore());
     }
     try {
       const db = createClient(
@@ -23,11 +26,11 @@ export const getPublicData = cache(
       );
       const { data, error } = await db.rpc("public_content");
       if (error || !data) {
-        return localize(getPublicContentFromStore(), locale);
+        return prepare(getPublicContentFromStore());
       }
-      return localize(data as Record<string, RecordData[]>, locale);
+      return prepare(data as Record<string, RecordData[]>);
     } catch {
-      return localize(getPublicContentFromStore(), locale);
+      return prepare(getPublicContentFromStore());
     }
   },
 );

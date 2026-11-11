@@ -33,7 +33,7 @@ export default function Login() {
       {/* ============ LEFT: LIVE STAGE ============ */}
       <section className="lx-stage">
         <header className="lx-stage-top">
-          <Link href="/" className="lx-logo" title="Ir a Leymar Oficial">
+          <Link href="/" className="lx-logo" title="Ir a LEYMAR Oficial">
             <Image
               src="/brand/leymar-logo.png"
               alt="LEYMAR"
@@ -75,7 +75,7 @@ export default function Login() {
               <span className="lx-vinyl-label">
                 <Image
                   src="/brand/leymar-portrait.png"
-                  alt="Leymar"
+                  alt="LEYMAR"
                   width={160}
                   height={160}
                   priority

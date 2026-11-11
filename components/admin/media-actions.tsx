@@ -173,8 +173,8 @@ export function MediaActions({
                   : isVideo
                     ? "Publica este video para que aparezca inmediatamente como una tarjeta en la sección de Videos Oficiales."
                     : isAudio
-                      ? "Publica este audio para que aparezca inmediatamente en la sección de Música de Leymar."
-                      : "Publica esta foto para que aparezca inmediatamente como una tarjeta en la Galería Oficial de Leymar."}
+                      ? "Publica este audio para que aparezca inmediatamente en la sección de Música de LEYMAR."
+                      : "Publica esta foto para que aparezca inmediatamente como una tarjeta en la Galería Oficial de LEYMAR."}
               </p>
             </div>
 

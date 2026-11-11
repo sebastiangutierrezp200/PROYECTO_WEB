@@ -86,7 +86,7 @@ export function normalizeReleases(records: RecordData[]): NormalizedSong[] {
       releaseId: str(r.id) || `release-${idx}`,
       trackId: str(firstTrack.id) || `track-${idx}`,
       title,
-      artist: "Ley Mar · La Psicóloga de la Salsa",
+      artist: "LEYMAR · La Psicóloga de la Salsa",
       albumTitle: str(r.title) || title,
       slug: str(r.slug) || "corazon-en-clave",
       releaseType: (str(r.release_type) || "SINGLE").toUpperCase(),
@@ -97,7 +97,7 @@ export function normalizeReleases(records: RecordData[]): NormalizedSong[] {
       lyricsHtml: str(firstTrack.lyrics),
       creditsText:
         str(firstTrack.credits_text) ||
-        "Voz Principal & Composición: Ley Mar · SATY PRODUCTIONS LLC",
+        "Voz Principal & Composición: LEYMAR · SATY PRODUCTIONS LLC",
       spotifyUrl: safeUrl(r.spotify_url),
       appleUrl: safeUrl(r.apple_music_url),
       youtubeUrl: safeUrl(r.youtube_url),

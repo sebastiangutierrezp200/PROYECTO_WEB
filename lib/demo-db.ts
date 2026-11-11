@@ -167,7 +167,7 @@ function initTables(): TableMap {
     url: String(item.url),
     storage_path: `images/demo/leymar-foto-${idx + 1}.jpeg`,
     title: String(item.caption || `Fotografía Oficial ${idx + 1}`),
-    alt_text: String(item.alt_text || item.caption || "Leymar"),
+    alt_text: String(item.alt_text || item.caption || "LEYMAR"),
     caption: String(item.caption || ""),
     file_size: 420000,
     created_at: new Date(Date.now() - idx * 3600_000).toISOString(),
@@ -258,7 +258,7 @@ function initTables(): TableMap {
         phone: "+57 300 123 4567",
         subject: "Contratación / Show en Vivo",
         message:
-          "Hola Leymar, nos encantaría contar contigo para nuestro próximo festival internacional de salsa.",
+          "Hola LEYMAR, nos encantaría contar contigo para nuestro próximo festival internacional de salsa.",
         status: "new",
         created_at: new Date().toISOString(),
       },
@@ -267,7 +267,7 @@ function initTables(): TableMap {
     profiles: [
       {
         id: DEMO_ADMIN_ID,
-        display_name: "Leymar · Super Admin",
+        display_name: "LEYMAR · Super Admin",
         avatar_url: "/brand/leymar-portrait.png",
         role: "super_admin",
         created_at: new Date().toISOString(),
@@ -414,7 +414,7 @@ export function getPublicContentFromStore(): Record<string, RecordData[]> {
             url: String(med.url),
             caption: String(gi.caption || med.caption || med.title || ""),
             alt_text: String(
-              med.alt_text || gi.caption || med.caption || med.title || "Leymar",
+              med.alt_text || gi.caption || med.caption || med.title || "LEYMAR",
             ),
             position: Number(gi.position ?? hydratedItems.length + 1),
           });

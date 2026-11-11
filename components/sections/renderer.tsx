@@ -7,7 +7,9 @@ import type { CSSProperties } from "react";
 import { Play, Disc3, Music2 } from "lucide-react";
 import type { Block, RecordData, Theme } from "@/types/cms";
 import { str, safeUrl } from "@/lib/utils";
+import { normalizeLeymarCase } from "@/lib/utils/brand";
 import { cleanHtml } from "@/lib/utils/sanitize";
+import { LeymarPhrase, LeymarWordmark } from "@/components/site/leymar-wordmark";
 import { Hero } from "@/components/site/hero";
 import { Reveal } from "@/components/site/motion";
 import { Embed } from "@/components/site/embed";
@@ -22,7 +24,9 @@ export function Rich({ html }: { html: unknown }) {
   return (
     <div
       className="rich-text"
-      dangerouslySetInnerHTML={{ __html: cleanHtml(str(html)) }}
+      dangerouslySetInnerHTML={{
+        __html: cleanHtml(normalizeLeymarCase(str(html))),
+      }}
     />
   );
 }
@@ -291,7 +295,7 @@ export function SectionRenderer({
                     </div>
                   ) : (
                     <div className="type-panel" aria-hidden="true">
-                      L<span>LEYMAR</span>
+                      <LeymarWordmark />
                     </div>
                   )}
                 </div>
@@ -507,12 +511,18 @@ export function SectionRenderer({
             >
               <Reveal enabled={theme.animations}>
                 <div className="section-heading">
-                  {c.subtitle && <p className="eyebrow">{c.subtitle}</p>}
+                  {c.subtitle && (
+                    <p className="eyebrow">{normalizeLeymarCase(c.subtitle)}</p>
+                  )}
                   {c.title &&
                     (pageHeading && index === 0 ? (
-                      <h1>{c.title}</h1>
+                      <h1>
+                        <LeymarPhrase text={c.title} />
+                      </h1>
                     ) : (
-                      <h2>{c.title}</h2>
+                      <h2>
+                        <LeymarPhrase text={c.title} />
+                      </h2>
                     ))}
                 </div>
                 {body}

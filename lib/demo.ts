@@ -9,7 +9,7 @@ import { homeBlockNames } from "@/lib/blocks";
 export const defaultTheme: Theme = {
   display_mode: "dark",
   sidebar_image: "/brand/leymar-portrait.png",
-  sidebar_image_alt: "Retrato de Leymar",
+  sidebar_image_alt: "Retrato de LEYMAR",
   sidebar_badge: "Salsa · Colombia",
   sidebar_eyebrow: "LA MÚSICA SE SIENTE",
   sidebar_description: "Salsa, pop y ritmos colombianos.",
@@ -45,7 +45,7 @@ export const defaultTheme: Theme = {
 };
 export const publicNav = [
   { label: "Inicio", url: "/" },
-  { label: "Leymar", url: "/leymar" },
+  { label: "LEYMAR", url: "/leymar" },
   { label: "Música", url: "/musica" },
   { label: "Videos", url: "/videos" },
   { label: "Conciertos", url: "/conciertos" },
@@ -97,7 +97,7 @@ export const homeSections: Block[] = [
     "rich_text",
     {
       title: "Una nueva experiencia está tomando forma.",
-      body: "<p>Contenido de demostración editable. Este espacio está preparado para los próximos anuncios oficiales de Leymar.</p>",
+      body: "<p>Contenido de demostración editable. Este espacio está preparado para los próximos anuncios oficiales de LEYMAR.</p>",
     },
     "announcement",
   ),
@@ -142,7 +142,7 @@ export const homeSections: Block[] = [
   ),
   block(
     "masonry_gallery",
-    { title: "Leymar stories", subtitle: "Galería" },
+    { title: "LEYMAR stories", subtitle: "Galería" },
     "gallery",
   ),
   block(
@@ -179,7 +179,7 @@ export const demoPages: PageData[] = publicNav.map((item, index) => ({
   seo_title: `${item.label} · LEYMAR`,
   seo_description: "LEYMAR · La psicóloga de la salsa.",
   ...(index === 1
-    ? { ...biographySeo, title: "Ley Mar", title_en: "Ley Mar" }
+    ? { ...biographySeo, title: "LEYMAR", title_en: "LEYMAR" }
     : {}),
   sections:
     index === 0
@@ -268,10 +268,10 @@ export const demoData: Record<string, RecordData[]> = {
   videos: [
     {
       id: "30000000-0000-4000-8000-000000000001",
-      title: "Vibra & Chocolate: Sesión Off The Wall con Leymar",
+      title: "Vibra & Chocolate: Sesión Off The Wall con LEYMAR",
       slug: "vibra-y-chocolate-sesion-off-the-wall",
       description:
-        "<p>Momento íntimo y divertido en el estudio: Leymar disfrutando un toque dulce de chocolate artesanal mientras baila al ritmo de los grandes vinilos clásicos de su colección personal.</p>",
+        "<p>Momento íntimo y divertido en el estudio: LEYMAR disfrutando un toque dulce de chocolate artesanal mientras baila al ritmo de los grandes vinilos clásicos de su colección personal.</p>",
       platform: "file",
       video_url: "/videos/WhatsApp%20Video%202026-11-05%20at%2012.05.05%20PM.mp4",
       thumbnail_url: "/fotos/WhatsApp%20Image%202026-11-05%20at%2012.04.54%20PM.jpeg",
@@ -284,7 +284,7 @@ export const demoData: Record<string, RecordData[]> = {
       title: "Puro Ritmo & Cariño: Bailando con Snoopy",
       slug: "puro-ritmo-y-carino-bailando-con-snoopy",
       description:
-        "<p>La alegría y el sabor de la salsa no se detienen: Leymar compartiendo un instante espontáneo y lleno de ritmo junto a su inseparable compañero Snoopy con su gorra de 'Support Musicians'.</p>",
+        "<p>La alegría y el sabor de la salsa no se detienen: LEYMAR compartiendo un instante espontáneo y lleno de ritmo junto a su inseparable compañero Snoopy con su gorra de 'Support Musicians'.</p>",
       platform: "file",
       video_url: "/videos/WhatsApp%20Video%202026-11-05%20at%2012.05.08%20PM.mp4",
       thumbnail_url: "/fotos/WhatsApp%20Image%202026-11-05%20at%2012.04.53%20PM.jpeg",
@@ -300,7 +300,7 @@ export const demoData: Record<string, RecordData[]> = {
       title: "Momentos, Conciertos & Sesiones en Estudio",
       slug: "galeria-demo",
       description:
-        "<p>Colección fotográfica oficial de Leymar: conciertos íntimos a la luz de las velas, homenajes al vinilo, sesiones de grabación y grandes hitos personales y profesionales.</p>",
+        "<p>Colección fotográfica oficial de LEYMAR: conciertos íntimos a la luz de las velas, homenajes al vinilo, sesiones de grabación y grandes hitos personales y profesionales.</p>",
       cover_url: "/fotos/WhatsApp%20Image%202026-11-05%20at%2012.05.15%20PM.jpeg",
       is_demo: false,
       status: "published",
@@ -309,84 +309,84 @@ export const demoData: Record<string, RecordData[]> = {
           id: "41000000-0000-4000-8000-000000000001",
           url: "/fotos/WhatsApp%20Image%202026-11-05%20at%2012.05.15%20PM.jpeg",
           caption: "Concierto a la Luz de las Velas: Romance & Clásicos",
-          alt_text: "Leymar en vestido de gala interpretando salsa romántica rodeada de cientos de velas cálidas",
+          alt_text: "LEYMAR en vestido de gala interpretando salsa romántica rodeada de cientos de velas cálidas",
           position: 1,
         },
         {
           id: "41000000-0000-4000-8000-000000000002",
           url: "/fotos/WhatsApp%20Image%202026-11-05%20at%2012.05.09%20PM.jpeg",
           caption: "Celebración de Ciudadanía: Nuevos Horizontes",
-          alt_text: "Leymar celebrando con su certificado de ciudadanía en la ceremonia oficial de USCIS",
+          alt_text: "LEYMAR celebrando con su certificado de ciudadanía en la ceremonia oficial de USCIS",
           position: 2,
         },
         {
           id: "41000000-0000-4000-8000-000000000003",
           url: "/fotos/WhatsApp%20Image%202026-11-05%20at%2012.05.10%20PM.jpeg",
           caption: "Orgullo & Determinación: Ciudadana del Mundo",
-          alt_text: "Leymar posando feliz con las banderas y documentos conmemorativos",
+          alt_text: "LEYMAR posando feliz con las banderas y documentos conmemorativos",
           position: 3,
         },
         {
           id: "41000000-0000-4000-8000-000000000004",
           url: "/fotos/WhatsApp%20Image%202026-11-05%20at%2012.05.11%20PM.jpeg",
           caption: "Gratitud & Sonrisas: Un Sueño Realizado",
-          alt_text: "Leymar sonriendo radiante con su carpeta oficial de naturalización",
+          alt_text: "LEYMAR sonriendo radiante con su carpeta oficial de naturalización",
           position: 4,
         },
         {
           id: "41000000-0000-4000-8000-000000000005",
           url: "/fotos/WhatsApp%20Image%202026-11-05%20at%2012.05.14%20PM.jpeg",
           caption: "Graduación & Reconocimiento en Sound Dojo Studio",
-          alt_text: "Marcela Satizabal (Leymar) recibiendo su certificación de excelencia musical en Sound Dojo Studio",
+          alt_text: "Marcela Satizabal (LEYMAR) recibiendo su certificación de excelencia musical en Sound Dojo Studio",
           position: 5,
         },
         {
           id: "41000000-0000-4000-8000-000000000006",
           url: "/fotos/WhatsApp%20Image%202026-11-05%20at%2012.04.52%20PM.jpeg",
           caption: "Sesión Vinilo: Apoyando a los Músicos",
-          alt_text: "Leymar con gorra 'Support Musicians' y el legendario vinilo Thriller de Michael Jackson junto a Snoopy",
+          alt_text: "LEYMAR con gorra 'Support Musicians' y el legendario vinilo Thriller de Michael Jackson junto a Snoopy",
           position: 6,
         },
         {
           id: "41000000-0000-4000-8000-000000000007",
           url: "/fotos/WhatsApp%20Image%202026-11-05%20at%2012.04.53%20PM.jpeg",
           caption: "Clásicos Eternos: Homenaje a Michael Jackson",
-          alt_text: "Leymar sosteniendo los álbumes en vinilo Off The Wall y Thriller 40",
+          alt_text: "LEYMAR sosteniendo los álbumes en vinilo Off The Wall y Thriller 40",
           position: 7,
         },
         {
           id: "41000000-0000-4000-8000-000000000008",
           url: "/fotos/WhatsApp%20Image%202026-11-05%20at%2012.04.54%20PM.jpeg",
           caption: "Vibra Creativa: Snoopy & Joyas del Pop",
-          alt_text: "Leymar en sesión relajada en casa compartiendo su colección de vinilos",
+          alt_text: "LEYMAR en sesión relajada en casa compartiendo su colección de vinilos",
           position: 8,
         },
         {
           id: "41000000-0000-4000-8000-000000000009",
           url: "/fotos/WhatsApp%20Image%202026-11-05%20at%2012.04.56%20PM.jpeg",
           caption: "Pasión Melómana: La Magia del Sonido Análogo",
-          alt_text: "Detalle de Leymar con la portada conmemorativa Thriller 40 y Snoopy",
+          alt_text: "Detalle de LEYMAR con la portada conmemorativa Thriller 40 y Snoopy",
           position: 9,
         },
         {
           id: "41000000-0000-4000-8000-000000000010",
           url: "/fotos/WhatsApp%20Image%202026-11-05%20at%2012.05.12%20PM.jpeg",
           caption: "Mirada al Horizonte: Naturaleza & Salsa",
-          alt_text: "Leymar al aire libre sosteniendo una cámara fotográfica con palmeras de fondo",
+          alt_text: "LEYMAR al aire libre sosteniendo una cámara fotográfica con palmeras de fondo",
           position: 10,
         },
         {
           id: "41000000-0000-4000-8000-000000000011",
           url: "/fotos/WhatsApp%20Image%202026-11-05%20at%2012.05.13%20PM.jpeg",
           caption: "Noche de Gala & Inspiración Bohemia",
-          alt_text: "Retrato nocturno de Leymar sonriente en camino al concierto",
+          alt_text: "Retrato nocturno de LEYMAR sonriente en camino al concierto",
           position: 11,
         },
         {
           id: "41000000-0000-4000-8000-000000000012",
           url: "/fotos/WhatsApp%20Image%202026-11-05%20at%2012.04.08%20PM.jpeg",
           caption: "Energía Diaria & Autenticidad",
-          alt_text: "Leymar con gorra The Home Depot sonriendo en jornada cotidiana",
+          alt_text: "LEYMAR con gorra The Home Depot sonriendo en jornada cotidiana",
           position: 12,
         },
         {
@@ -456,7 +456,7 @@ export const demoData: Record<string, RecordData[]> = {
           id: "41000000-0000-4000-8000-000000000022",
           url: "/fotos/WhatsApp%20Image%202026-11-05%20at%2012.04.51%20PM.jpeg",
           caption: "Paz, Aroma & Sonido: Orquídea Tropical",
-          alt_text: "Orquídea fresca iluminando el rincón de trabajo sonoro de Leymar",
+          alt_text: "Orquídea fresca iluminando el rincón de trabajo sonoro de LEYMAR",
           position: 22,
         },
         {

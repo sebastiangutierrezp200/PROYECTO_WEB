@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import type { Block, Theme } from "@/types/cms";
 import { safeUrl } from "@/lib/utils";
+import { normalizeLeymarCase } from "@/lib/utils/brand";
+import { LeymarPhrase } from "./leymar-wordmark";
 
 interface HeroSlide {
   id: string;
@@ -222,11 +224,11 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
         </div>
 
         <h1>
-          {theme.logo && c.title?.toUpperCase() === "LEYMAR" ? (
-            <HeroBrandLogo src={safeUrl(theme.logo)} alt={c.title} />
-          ) : (
-            c.title
-          )}
+          {theme.logo && normalizeLeymarCase(c.title || "") === "LEYMAR" ? (
+            <HeroBrandLogo src={safeUrl(theme.logo)} alt="LEYMAR" />
+          ) : c.title ? (
+            <LeymarPhrase text={c.title} />
+          ) : null}
         </h1>
 
         <div className="hero-slide-stage">

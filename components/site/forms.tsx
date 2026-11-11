@@ -41,7 +41,7 @@ const SUBJECT_CHIPS = [
   { id: "booking", label: "Contrataciones & Conciertos", icon: "🎤" },
   { id: "press", label: "Prensa & Entrevistas", icon: "📰" },
   { id: "collab", label: "Colaboración Musical", icon: "🎶" },
-  { id: "fan", label: "Mensaje para Ley Mar", icon: "💌" },
+  { id: "fan", label: "Mensaje para LEYMAR", icon: "💌" },
 ];
 
 interface SubmittedContact {
@@ -193,14 +193,14 @@ export function ContactForm({
             </div>
 
             <h3 className="flight-title">
-              <T text="¡Tu mensaje ya va volando hacia Ley Mar!" />
+              <T text="¡Tu mensaje ya va volando hacia LEYMAR!" />
             </h3>
 
             <p className="flight-description">
               <T
                 text={
                   success ||
-                  "¡Mensaje recibido con éxito! La propuesta aterrizará directamente en la bandeja oficial de Ley Mar y su equipo de producción. Te responderemos a la mayor brevedad."
+                  "¡Mensaje recibido con éxito! La propuesta aterrizará directamente en la bandeja oficial de LEYMAR y su equipo de producción. Te responderemos a la mayor brevedad."
                 }
               />
             </p>
@@ -211,7 +211,7 @@ export function ContactForm({
               <div className="ticket-header">
                 <div className="ticket-logo-mark">
                   <Music size={16} />
-                  <span>LEY MAR · SATY PRODUCTIONS</span>
+                  <span>LEYMAR · SATY PRODUCTIONS</span>
                 </div>
                 <div className="ticket-status-pill">
                   <CheckCircle2 size={13} />
@@ -444,7 +444,7 @@ export function ContactForm({
                 id="contact-message"
                 rows={5}
                 placeholder={t(
-                  "Escribe aquí los detalles de tu evento, fecha estimada, ciudad o propuesta para Ley Mar...",
+                  "Escribe aquí los detalles de tu evento, fecha estimada, ciudad o propuesta para LEYMAR...",
                 )}
                 className={`console-textarea ${errors.message ? "has-error" : ""}`}
                 {...register("message")}
@@ -557,7 +557,7 @@ export function NewsletterForm({
           <div className="newsletter-badge">
             <CheckCircle2 size={24} className="text-accent" />
           </div>
-          <h4><T text="¡Bienvenido a la Familia de Ley Mar!" /></h4>
+          <h4><T text="¡Bienvenido a la Familia de LEYMAR!" /></h4>
           <p>
             <T
               text={
@@ -635,7 +635,7 @@ export function NewsletterForm({
               <Check size={12} className="check-mark-icon" />
             </span>
             <span className="consent-text">
-              <T text="Quiero recibir novedades musicales de Ley Mar y autorizo guardar mi correo." />
+              <T text="Quiero recibir novedades musicales de LEYMAR y autorizo guardar mi correo." />
             </span>
           </label>
 

@@ -4,10 +4,10 @@ import type { Block } from "@/types/cms";
 const chapters = [
   [
     "identity",
-    "Soy Ley Mar",
-    "I am Ley Mar",
-    `Mi nombre es Leydi Marcela Satizabal Campo y mi nombre artístico es Ley Mar. “Ley” representa el orden y la justicia, un valor ético y moral que consiste en dar a cada persona lo que le corresponde o pertenece, buscando la equidad, la imparcialidad y el bien común. “Mar” representa esa gran masa de agua salada que cubre la mayor parte de la superficie de la Tierra: un símbolo de profundidad, amplitud, movimiento, libertad y vida.`,
-    `My name is Leydi Marcela Satizabal Campo, and my artistic name is Ley Mar. “Ley,” the Spanish word for law, represents order and justice: an ethical and moral value that means giving each person what is rightfully theirs, seeking fairness, impartiality and the common good. “Mar,” the Spanish word for sea, represents the great body of salt water that covers most of the Earth: a symbol of depth, vastness, movement, freedom and life.`,
+    "Soy LEYMAR",
+    "I am LEYMAR",
+    `Mi nombre es Leydi Marcela Satizabal Campo y mi nombre artístico es LEYMAR. “Ley” representa el orden y la justicia, un valor ético y moral que consiste en dar a cada persona lo que le corresponde o pertenece, buscando la equidad, la imparcialidad y el bien común. “Mar” representa esa gran masa de agua salada que cubre la mayor parte de la superficie de la Tierra: un símbolo de profundidad, amplitud, movimiento, libertad y vida.`,
+    `My name is Leydi Marcela Satizabal Campo, and my artistic name is LEYMAR. “Ley,” the Spanish word for law, represents order and justice: an ethical and moral value that means giving each person what is rightfully theirs, seeking fairness, impartiality and the common good. “Mar,” the Spanish word for sea, represents the great body of salt water that covers most of the Earth: a symbol of depth, vastness, movement, freedom and life.`,
   ],
   [
     "essence",
@@ -41,8 +41,8 @@ const chapters = [
     "saty",
     "De Saty a SATY PRODUCTIONS",
     "From Saty to SATY PRODUCTIONS",
-    `Me gustan las finanzas. De niña era algo dispersa, conversadora y disfrutaba compartir con mis compañeras. Ellas me llamaban “Saty” por mi apellido paterno. Ese apodo forma parte de mi historia y hoy da nombre a mi empresa: SATY PRODUCTIONS LLC, Texas, USA.\n\nQuiero que mi historia muestre a una mujer que sigue aprendiendo, que encuentra fuerza en su fe y que desea emprender, crear y servir sin perder su esencia. Como Ley Mar, deseo unir el significado de la justicia y la inmensidad del mar: vivir con orden, defender la equidad, actuar con integridad y mantener un corazón amplio, profundo y dispuesto a servir.`,
-    `I like finance. As a child, I was a little easily distracted and talkative, and I enjoyed spending time with my classmates. They called me “Saty” after my paternal surname. That nickname is part of my story and now gives its name to my company: SATY PRODUCTIONS LLC, Texas, USA.\n\nI want my story to show a woman who keeps learning, finds strength in her faith and wants to build, create and serve without losing her essence. As Ley Mar, I want to bring together the meaning of justice and the vastness of the sea: to live with order, stand for fairness, act with integrity and keep a heart that is open, deep and ready to serve.`,
+    `Me gustan las finanzas. De niña era algo dispersa, conversadora y disfrutaba compartir con mis compañeras. Ellas me llamaban “Saty” por mi apellido paterno. Ese apodo forma parte de mi historia y hoy da nombre a mi empresa: SATY PRODUCTIONS LLC, Texas, USA.\n\nQuiero que mi historia muestre a una mujer que sigue aprendiendo, que encuentra fuerza en su fe y que desea emprender, crear y servir sin perder su esencia. Como LEYMAR, deseo unir el significado de la justicia y la inmensidad del mar: vivir con orden, defender la equidad, actuar con integridad y mantener un corazón amplio, profundo y dispuesto a servir.`,
+    `I like finance. As a child, I was a little easily distracted and talkative, and I enjoyed spending time with my classmates. They called me “Saty” after my paternal surname. That nickname is part of my story and now gives its name to my company: SATY PRODUCTIONS LLC, Texas, USA.\n\nI want my story to show a woman who keeps learning, finds strength in her faith and wants to build, create and serve without losing her essence. As LEYMAR, I want to bring together the meaning of justice and the vastness of the sea: to live with order, stand for fairness, act with integrity and keep a heart that is open, deep and ready to serve.`,
   ],
 ];
 const paragraphs = (text: string) =>
@@ -68,13 +68,13 @@ export const biographySections: Block[] = chapters.map(
 export const biographyIntro = {
   title: "Música, fe y un corazón dispuesto a servir.",
   title_en: "Music, faith and a heart ready to serve.",
-  eyebrow: "LEY MAR",
-  body: "<p>Soy Leydi Marcela Satizabal Campo, Ley Mar. Soy una mujer de fe, emprendedora y auténtica. Me gusta cantar, bailar, ser DJ y compartir la alegría de la música.</p><p>Mi historia une la justicia de la ley con la profundidad y la libertad del mar. Quiero crear, emprender y servir sin perder mi esencia.</p>",
+  eyebrow: "LEYMAR",
+  body: "<p>Soy Leydi Marcela Satizabal Campo, LEYMAR. Soy una mujer de fe, emprendedora y auténtica. Me gusta cantar, bailar, ser DJ y compartir la alegría de la música.</p><p>Mi historia une la justicia de la ley con la profundidad y la libertad del mar. Quiero crear, emprender y servir sin perder mi esencia.</p>",
   body_en:
-    "<p>I am Leydi Marcela Satizabal Campo, Ley Mar. I am a woman of faith, an entrepreneur and an authentic person. I love singing, dancing, being a DJ and sharing the joy of music.</p><p>My story brings together the justice of law and the depth and freedom of the sea. I want to create, build and serve without losing my essence.</p>",
+    "<p>I am Leydi Marcela Satizabal Campo, LEYMAR. I am a woman of faith, an entrepreneur and an authentic person. I love singing, dancing, being a DJ and sharing the joy of music.</p><p>My story brings together the justice of law and the depth and freedom of the sea. I want to create, build and serve without losing my essence.</p>",
   image: "/brand/leymar-portrait.png",
-  alt: "Ley Mar con su micrófono",
-  alt_en: "Ley Mar holding her microphone",
+  alt: "LEYMAR con su micrófono",
+  alt_en: "LEYMAR holding her microphone",
   cta_label: "CONOCE MI HISTORIA",
   cta_label_en: "READ MY STORY",
   cta_url: "/leymar",
@@ -82,14 +82,14 @@ export const biographyIntro = {
 export const biographyQuote = {
   title: "Tómate tu tiempo",
   title_en: "Take your time",
-  subtitle: "Ley Mar · Disfruta el aquí y el ahora.",
-  subtitle_en: "Ley Mar · Enjoy the here and now.",
+  subtitle: "LEYMAR · Disfruta el aquí y el ahora.",
+  subtitle_en: "LEYMAR · Enjoy the here and now.",
 };
 export const biographySeo = {
-  seo_title: "Ley Mar · Mi historia",
-  seo_title_en: "Ley Mar · My story",
+  seo_title: "LEYMAR · Mi historia",
+  seo_title_en: "LEYMAR · My story",
   seo_description:
-    "Conoce a Leydi Marcela Satizabal Campo: Ley Mar. Música, fe, emprendimiento y una vida guiada por la justicia, la autenticidad y el servicio.",
+    "Conoce a Leydi Marcela Satizabal Campo: LEYMAR. Música, fe, emprendimiento y una vida guiada por la justicia, la autenticidad y el servicio.",
   seo_description_en:
-    "Meet Leydi Marcela Satizabal Campo: Ley Mar. Music, faith, entrepreneurship and a life guided by justice, authenticity and service.",
+    "Meet Leydi Marcela Satizabal Campo: LEYMAR. Music, faith, entrepreneurship and a life guided by justice, authenticity and service.",
 };

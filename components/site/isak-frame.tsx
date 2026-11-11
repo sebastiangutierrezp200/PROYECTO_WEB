@@ -6,7 +6,9 @@ import { usePathname } from "next/navigation";
 import { ArrowUp, ArrowUpRight, Disc3, Sun, Moon } from "lucide-react";
 import type { Theme, RecordData } from "@/types/cms";
 import { safeUrl, str } from "@/lib/utils";
+import { normalizeLeymarCase } from "@/lib/utils/brand";
 import { LanguageContext, LanguageSwitch } from "./language";
+import { LeymarPhrase } from "./leymar-wordmark";
 import { FloatingVinylBackground } from "./floating-vinyl";
 import { translate, type Locale } from "@/lib/i18n";
 
@@ -29,7 +31,7 @@ export function IsakFrame({
   const [mode, setMode] = useState(theme.display_mode || "dark");
   const pathname = usePathname();
   const isHome = pathname === "/";
-  const name = str(settings.name) || "LEYMAR";
+  const name = normalizeLeymarCase(str(settings.name) || "LEYMAR");
   const photo = safeUrl(theme.sidebar_image || theme.hero_poster);
   const t = (text: string) => translate(text, locale);
   return (
@@ -47,7 +49,13 @@ export function IsakFrame({
             <div className="isak-record">
               <Disc3 strokeWidth={0.5} />
             </div>
-            <span className="isak-art-letter">L</span>
+            <span className="isak-art-letter">
+              <img
+                src="/brand/leymar-l.png"
+                alt=""
+                className="isak-art-letter-img"
+              />
+            </span>
           </div>
           {photo && (
             <div className="isak-portrait-layer">
@@ -87,7 +95,11 @@ export function IsakFrame({
               </span>
             ) : (
               <span>
-                {name.slice(0, 1)}
+                <img
+                  src="/brand/leymar-l.png"
+                  alt={name}
+                  className="isak-monogram-l"
+                />
                 <b>®</b>
               </span>
             )}
@@ -115,7 +127,9 @@ export function IsakFrame({
           </span>
           <div className="isak-profile-copy">
             <span className="isak-small-label">{theme.sidebar_eyebrow}</span>
-            <h2>{name}</h2>
+            <h2>
+              <LeymarPhrase text={name} />
+            </h2>
             <p>{str(settings.tagline)}</p>
             {theme.sidebar_description && (
               <p className="isak-profile-description">
