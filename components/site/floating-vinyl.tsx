@@ -23,6 +23,7 @@ export function FloatingVinylBackground() {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     if (reduced.matches) return;
 
+    const finePointer = matchMedia("(pointer: fine)").matches;
     let raf = 0;
     let currentScrollY = window.scrollY;
     let lastY = currentScrollY;
@@ -30,97 +31,139 @@ export function FloatingVinylBackground() {
     let vw = window.innerWidth;
     let vh = window.innerHeight;
     let maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
-    let angle = 0; // accumulated rotation (deg)
-    let velocity = 0; // smoothed px/ms
-    let tiltX = 0;
-    let tiltY = 0;
+    let angle = (currentScrollY * 0.18) % 360;
+    let velocity = 0;
+    let tiltX = 20;
+    let tiltY = -16;
     let pointerX = 0;
     let pointerY = 0;
-    let curX = 0;
-    let curY = 0;
-    let curScale = 1;
-    let curOpacity = 1;
+    let settledFrames = 0;
+
+    const computeTargets = (y: number) => {
+      const p = Math.min(1, Math.max(0, y / maxScroll));
+      const heroP = Math.min(1, y / Math.max(1, vh * 0.9));
+      const mobile = vw < 1100;
+      const amp = mobile ? 0.14 : 0.15;
+      const targetX =
+        0.14 * (1 - heroP) * vw + Math.sin(p * Math.PI * 3.5) * amp * vw * heroP;
+      const targetY =
+        (-0.04 + 0.12 * heroP) * vh + Math.cos(p * Math.PI * 4) * 0.1 * vh * heroP;
+      const targetScale = 1.04 - heroP * 0.14 + Math.sin(p * Math.PI * 2) * 0.08;
+      const targetOpacity = mobile ? 0.24 - heroP * 0.06 : 0.44 - heroP * 0.1;
+      return { p, targetX, targetY, targetScale, targetOpacity, mobile };
+    };
+
+    const init = computeTargets(currentScrollY);
+    let curX = init.targetX;
+    let curY = init.targetY;
+    let curScale = init.targetScale;
+    let curOpacity = init.targetOpacity;
+
+    const applyVisuals = (mobile: boolean) => {
+      rig.style.transform = `translate3d(calc(-50% + ${curX.toFixed(1)}px), calc(-50% + ${curY.toFixed(1)}px), 0) scale(${curScale.toFixed(3)})`;
+      rig.style.opacity = curOpacity.toFixed(3);
+      if (mobile || !finePointer) {
+        disc.style.transform = `rotate(${(angle % 360).toFixed(2)}deg)`;
+      } else {
+        disc.style.transform = `perspective(1200px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) rotateZ(${(angle % 360).toFixed(2)}deg)`;
+      }
+      const energy = Math.min(1, Math.abs(velocity) * 0.9);
+      glow.style.opacity = (0.52 + energy * 0.4).toFixed(3);
+      if (!mobile && finePointer) {
+        glow.style.transform = `scale(${(1 + energy * 0.16).toFixed(3)})`;
+      }
+    };
+
+    const scheduleFrame = () => {
+      if (raf || document.hidden) return;
+      lastT = performance.now();
+      settledFrames = 0;
+      raf = requestAnimationFrame(frame);
+    };
+
+    const frame = (now: number) => {
+      raf = 0;
+      const dt = Math.min(48, now - lastT) || 16;
+      lastT = now;
+
+      const y = currentScrollY;
+      const { p, targetX, targetY, targetScale, targetOpacity, mobile } =
+        computeTargets(y);
+
+      const instant = (y - lastY) / dt;
+      lastY = y;
+      velocity += (instant - velocity) * 0.18;
+      angle += velocity * dt * 0.45 + Math.abs(instant) * dt * 0.04;
+
+      const dx = targetX - curX;
+      const dy = targetY - curY;
+      const ds = targetScale - curScale;
+      const dop = targetOpacity - curOpacity;
+
+      curX += dx * 0.16;
+      curY += dy * 0.16;
+      curScale += ds * 0.16;
+      curOpacity += dop * 0.16;
+
+      if (finePointer && !mobile) {
+        const vTilt = Math.max(-1, Math.min(1, velocity * 0.7));
+        tiltX +=
+          (pointerY * -10 + vTilt * 18 + 20 + Math.sin(p * Math.PI * 3) * 8 - tiltX) *
+          0.14;
+        tiltY += (pointerX * 12 - 16 + Math.cos(p * Math.PI * 3) * 12 - tiltY) * 0.14;
+      }
+
+      applyVisuals(mobile);
+
+      const settled =
+        Math.abs(dx) < 0.25 &&
+        Math.abs(dy) < 0.25 &&
+        Math.abs(ds) < 0.002 &&
+        Math.abs(dop) < 0.002 &&
+        Math.abs(velocity) < 0.005;
+
+      if (settled) {
+        settledFrames += 1;
+      } else {
+        settledFrames = 0;
+      }
+
+      if (settledFrames < 10 && !document.hidden) {
+        raf = requestAnimationFrame(frame);
+      }
+    };
 
     const onScroll = () => {
       currentScrollY = window.scrollY;
+      scheduleFrame();
     };
 
     const onResize = () => {
       vw = window.innerWidth;
       vh = window.innerHeight;
       maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+      scheduleFrame();
     };
 
     const onPointer = (e: PointerEvent) => {
       pointerX = (e.clientX / vw - 0.5) * 2;
       pointerY = (e.clientY / vh - 0.5) * 2;
+      scheduleFrame();
     };
 
-    const frame = (now: number) => {
-      const dt = Math.min(64, now - lastT) || 16;
-      lastT = now;
-
-      const y = currentScrollY;
-      const p = Math.min(1, Math.max(0, y / maxScroll)); // page progress 0..1
-      const heroP = Math.min(1, y / (vh * 0.9)); // hero exit progress 0..1
-
-      // Scroll velocity (smoothed) → turntable spin boost + tilt
-      const instant = (y - lastY) / dt;
-      lastY = y;
-      velocity += (instant - velocity) * 0.12;
-
-      // Idle spin 33⅓ rpm-ish + scroll-driven turntable spin boost
-      angle += dt * 0.025 + velocity * dt * 0.48;
-
-      const mobile = vw < 1100;
-      const amp = mobile ? 0.18 : 0.15; // horizontal travel (fraction of vw)
-
-      // Gentle continuous levitation bob + scroll-driven figure-8 path along the page
-      const floatBobY = Math.sin(now * 0.0018) * 14;
-      const floatBobX = Math.cos(now * 0.0013) * 10;
-
-      const targetX =
-        (mobile ? 0.14 : 0.14) * (1 - heroP) * vw +
-        Math.sin(p * Math.PI * 3.5) * amp * vw * heroP +
-        floatBobX;
-      const targetY =
-        (-0.04 + 0.12 * heroP) * vh +
-        Math.cos(p * Math.PI * 4) * 0.1 * vh * heroP +
-        floatBobY;
-      const targetScale = 1.04 - heroP * 0.14 + Math.sin(p * Math.PI * 2) * 0.1;
-      const targetOpacity = mobile
-        ? 0.34 - heroP * 0.08
-        : 0.46 - heroP * 0.1;
-
-      curX += (targetX - curX) * 0.08;
-      curY += (targetY - curY) * 0.08;
-      curScale += (targetScale - curScale) * 0.08;
-      curOpacity += (targetOpacity - curOpacity) * 0.1;
-
-      const vTilt = Math.max(-1, Math.min(1, velocity * 0.7));
-      tiltX += (pointerY * -10 + vTilt * 18 + 20 + Math.sin(p * Math.PI * 3) * 8 - tiltX) * 0.07;
-      tiltY += (pointerX * 12 - 16 + Math.cos(p * Math.PI * 3) * 12 - tiltY) * 0.07;
-
-      rig.style.transform = `translate3d(calc(-50% + ${curX.toFixed(1)}px), calc(-50% + ${curY.toFixed(1)}px), 0) scale(${curScale.toFixed(3)})`;
-      rig.style.opacity = curOpacity.toFixed(3);
-      disc.style.transform = `perspective(1200px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) rotateZ(${(angle % 360).toFixed(2)}deg)`;
-
-      const energy = Math.min(1, Math.abs(velocity) * 0.9);
-      glow.style.opacity = (0.55 + energy * 0.45).toFixed(3);
-      glow.style.transform = `scale(${(1 + energy * 0.18).toFixed(3)})`;
-
-      raf = requestAnimationFrame(frame);
-    };
-
+    applyVisuals(init.mobile);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
-    window.addEventListener("pointermove", onPointer, { passive: true });
-    raf = requestAnimationFrame(frame);
+    if (finePointer) {
+      window.addEventListener("pointermove", onPointer, { passive: true });
+    }
     return () => {
-      cancelAnimationFrame(raf);
+      if (raf) cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
-      window.removeEventListener("pointermove", onPointer);
+      if (finePointer) {
+        window.removeEventListener("pointermove", onPointer);
+      }
     };
   }, []);
 

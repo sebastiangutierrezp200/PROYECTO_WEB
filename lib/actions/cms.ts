@@ -1,6 +1,7 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { requireUser } from "@/lib/auth";
+import { invalidateSyncCache } from "@/lib/demo-db";
 import { entities } from "@/lib/registry";
 import { validateEntity } from "@/lib/validators";
 import { cleanHtml } from "@/lib/utils/sanitize";
@@ -20,6 +21,8 @@ function extractYouTubeId(url: string): string | null {
 }
 
 export async function revalidateAllPublicPaths() {
+  invalidateSyncCache();
+  revalidateTag("cms-store", { expire: 0 });
   revalidatePath("/", "layout");
   revalidatePath("/");
   revalidatePath("/musica");

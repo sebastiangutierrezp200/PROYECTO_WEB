@@ -68,7 +68,7 @@ export default async function PublicLayout({
       <main id="main">{children}</main>
       <footer className="site-footer">
         <div className="footer-top">
-          <Link href="/" className="footer-brand">
+          <Link href="/" prefetch={true} className="footer-brand">
             {safeUrl(theme.alternate_logo) ? (
               <Image
                 src={safeUrl(theme.alternate_logo)}
@@ -85,7 +85,7 @@ export default async function PublicLayout({
         </div>
         <nav aria-label="Pie de página">
           {(footerItems.length ? footerItems : items).map((n, i) => (
-            <Link href={safeUrl(n.url, "/")} key={i}>
+            <Link href={safeUrl(n.url, "/")} prefetch={true} key={i}>
               {normalizeLeymarCase(str(n.label))}
             </Link>
           ))}

@@ -98,6 +98,12 @@ function persistStoreToDisk(store: TableMap) {
 }
 
 let lastSyncTimestamp = 0;
+let inFlightSync: Promise<TableMap> | null = null;
+const SYNC_TTL_MS = 15_000;
+
+export function invalidateSyncCache(): void {
+  lastSyncTimestamp = 0;
+}
 
 export async function persistStore(store: TableMap): Promise<void> {
   gState.__leymarCmsStore = store;
@@ -126,28 +132,38 @@ export async function syncRemoteStore(): Promise<TableMap> {
     return store;
   }
   const now = Date.now();
-  if (now - lastSyncTimestamp < 3000) {
+  if (now - lastSyncTimestamp < SYNC_TTL_MS) {
     return store;
   }
-  lastSyncTimestamp = now;
-
-  try {
-    const res = await fetch(remoteUrl, {
-      cache: "no-store",
-      headers: { "Cache-Control": "no-cache" },
-    });
-    if (res.ok) {
-      const remote = (await res.json()) as TableMap;
-      if (remote && typeof remote === "object" && Array.isArray(remote.pages)) {
-        gState.__leymarCmsStore = remote;
-        persistStoreToDisk(remote);
-        return remote;
-      }
-    }
-  } catch {
-    // Keep local store if network fails
+  if (inFlightSync) {
+    return inFlightSync;
   }
-  return store;
+
+  inFlightSync = (async () => {
+    try {
+      const res = await fetch(remoteUrl, {
+        next: { revalidate: 60, tags: ["cms-store"] },
+        signal: AbortSignal.timeout(2500),
+      });
+      if (res.ok) {
+        const remote = (await res.json()) as TableMap;
+        if (remote && typeof remote === "object" && Array.isArray(remote.pages)) {
+          gState.__leymarCmsStore = remote;
+          lastSyncTimestamp = Date.now();
+          persistStoreToDisk(remote);
+          return remote;
+        }
+      }
+    } catch {
+      // Keep local store if network fails or times out
+    } finally {
+      inFlightSync = null;
+    }
+    lastSyncTimestamp = Date.now();
+    return store;
+  })();
+
+  return inFlightSync;
 }
 
 function initTables(): TableMap {

@@ -535,7 +535,7 @@ export function SectionRenderer({
 }
 function Action({ content: c }: { content: Record<string, string> }) {
   return c.cta_label && safeUrl(c.cta_url) ? (
-    <Link className="button" href={safeUrl(c.cta_url)}>
+    <Link className="button" href={safeUrl(c.cta_url)} prefetch={true}>
       {c.cta_label}
     </Link>
   ) : null;

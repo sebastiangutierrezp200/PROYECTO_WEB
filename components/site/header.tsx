@@ -2,7 +2,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import type { CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import {
   Home,
   UserRound,
@@ -33,6 +33,20 @@ export function Header({
 }) {
   const t = useTranslation();
   const pathname = usePathname();
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const normalizedPathname = (pathname || "/").toLowerCase();
+
+  useEffect(() => {
+    setPendingHref(null);
+  }, [pathname]);
+
+  const activePath = (pendingHref || normalizedPathname).toLowerCase();
+  const isNavActive = (rawUrl: unknown) => {
+    const url = safeUrl(rawUrl, "/").toLowerCase();
+    if (url === "/") return activePath === "/";
+    return activePath === url || activePath.startsWith(`${url}/`);
+  };
+
   const links = items.filter((n) => !n.parent_id);
   const brandName = normalizeLeymarCase(name);
   const icons: Record<string, typeof Home> = {
@@ -52,6 +66,8 @@ export function Header({
         <Link
           className="brand"
           href="/"
+          prefetch={true}
+          onClick={() => setPendingHref("/")}
           aria-label={`${brandName}, inicio`}
           style={
             logo
@@ -105,13 +121,19 @@ export function Header({
             ) : (
               <Link
                 key={str(n.id) || i}
-                className={pathname === n.url ? "active" : ""}
+                prefetch={true}
+                className={isNavActive(n.url) ? "active" : ""}
                 aria-label={label}
-                aria-current={pathname === n.url ? "page" : undefined}
+                aria-current={isNavActive(n.url) ? "page" : undefined}
                 title={label}
                 href={safeUrl(n.url, "/")}
                 target={str(n.target) || undefined}
                 rel={n.target === "_blank" ? "noopener noreferrer" : undefined}
+                onClick={() => {
+                  if (n.target !== "_blank") {
+                    setPendingHref(safeUrl(n.url, "/"));
+                  }
+                }}
               >
                 {(() => {
                   const Icon = icons[str(n.url)] || Link2;

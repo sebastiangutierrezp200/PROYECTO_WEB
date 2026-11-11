@@ -72,6 +72,7 @@ export function IsakFrame({
           <div className="isak-profile-shade" />
           <Link
             href="/"
+            prefetch={true}
             className="isak-monogram"
             aria-label={`${name}, inicio`}
             style={
@@ -140,6 +141,7 @@ export function IsakFrame({
               {safeUrl(theme.sidebar_cta_url) && (
                 <Link
                   href={safeUrl(theme.sidebar_cta_url)}
+                  prefetch={true}
                   className="isak-pill"
                 >
                   <ArrowUpRight size={18} />
@@ -149,6 +151,7 @@ export function IsakFrame({
               {safeUrl(theme.sidebar_secondary_url) && (
                 <Link
                   href={safeUrl(theme.sidebar_secondary_url)}
+                  prefetch={true}
                   className="isak-secondary"
                 >
                   {theme.sidebar_secondary_label}

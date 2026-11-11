@@ -4,6 +4,12 @@ const storageOrigin = supabase ? new URL(supabase) : null;
 const localStorage = storageOrigin?.origin === "http://127.0.0.1:56321";
 const config: NextConfig = {
   devIndicators: false,
+  experimental: {
+    staleTimes: {
+      dynamic: 60,
+      static: 300,
+    },
+  },
   images: {
     dangerouslyAllowLocalIP: localStorage,
     maximumRedirects: 0,

@@ -168,11 +168,11 @@
   }
 }
 :root {
-  --primary: #071a3d;
-  --yellow: #ffd21f;
-  --bg: #030a18;
+  --primary: #282829;
+  --yellow: #fe2cfe;
+  --bg: #101012;
   --ink: #fff;
-  --accent: #3178ff;
+  --accent: #f5a1ff;
   --radius: 4px;
   --space: 96px;
   --heading-font: Arial;
@@ -183,7 +183,7 @@
   box-sizing: border-box;
 }
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
 }
 body {
   margin: 0;
@@ -8349,6 +8349,20 @@ select.input option {
 
 .step-fill.is-running {
   transition: none;
+  animation: heroStepFill 9s linear forwards;
+}
+
+.hero-slider.is-paused .step-fill.is-running {
+  animation-play-state: paused;
+}
+
+@keyframes heroStepFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 .hero-slider-step.done .step-fill {
@@ -12386,4 +12400,115 @@ select.input option {
   vertical-align: -0.08em;
   margin-right: 0.08em;
   object-fit: contain;
+}
+
+/* Instant route loading skeleton & themed 404 inside public shell */
+.route-loading-skeleton {
+  min-height: 62vh;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 48px;
+}
+
+.route-skeleton-bar,
+.route-skeleton-card {
+  border-radius: 12px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(254, 44, 254, 0.1) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonSweep 1.1s linear infinite;
+}
+
+.route-skeleton-bar.is-eyebrow {
+  width: 140px;
+  height: 14px;
+}
+
+.route-skeleton-bar.is-title {
+  width: min(440px, 78%);
+  height: 44px;
+}
+
+.route-skeleton-bar.is-subtitle {
+  width: min(560px, 88%);
+  height: 20px;
+}
+
+.route-skeleton-card {
+  width: 100%;
+  min-height: 260px;
+  margin-top: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+@keyframes skeletonSweep {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.public-not-found {
+  min-height: 55vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* Mobile & touch GPU performance optimizations without altering the floating dock layout */
+.isak-tools,
+.floating-rail-wrapper,
+.vinyl-scroll-rig {
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+@media (max-width: 1099px), (hover: none) and (pointer: coarse) {
+  .vinyl-scroll-glow {
+    filter: none !important;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--yellow) 26%, transparent) 0%,
+      transparent 68%
+    );
+  }
+
+  .vinyl-scroll-waves span {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  .hero-logo-backlight {
+    filter: none !important;
+    animation: none !important;
+    opacity: 0.72;
+  }
+
+  .hero-logo-echo {
+    display: none;
+  }
+
+  .hero-logo-tilt,
+  .brand-logo-fx,
+  .brand-logo-sheen,
+  .hero-logo-shimmer {
+    animation: none !important;
+  }
+
+  .hero-slider,
+  .story-hero-card,
+  .sp-card,
+  .isak-tools .isak-round,
+  .isak-tools .language-switch {
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+  }
 }

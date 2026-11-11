@@ -8,6 +8,7 @@ import { Embed } from "@/components/site/embed";
 import { GalleryShowcase } from "@/components/site/showcase";
 import { SpotifyVinylShowcase } from "@/components/site/music-player";
 import { pageMetadata, jsonLd } from "@/lib/seo";
+import { resolvePublicRoute } from "@/lib/routing";
 import { str, safeUrl } from "@/lib/utils";
 import { configured } from "@/lib/supabase/server";
 import type { PageData, RecordData } from "@/types/cms";
@@ -15,32 +16,21 @@ export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ path: string[] }> };
 async function find(path: string[]) {
   const data = await getPublicData();
-  const table =
-    path.length === 1
-      ? "pages"
-      : (
-          {
-            musica: "releases",
-            conciertos: "events",
-            galeria: "galleries",
-          } as Record<string, string>
-        )[path[0]];
-  const record =
-    path.length <= 2
-      ? data[table]?.find((r) => r.slug === path[path.length - 1])
-      : undefined;
-  return { data, table, record };
+  const resolved = resolvePublicRoute(path, data);
+  return { data, ...resolved };
 }
 export async function generateMetadata({ params }: Props) {
   const { path } = await params;
-  const { record } = await find(path);
-  return pageMetadata(record, "/" + path.join("/"));
+  const { record, canonicalPath } = await find(path);
+  return pageMetadata(record, canonicalPath);
 }
 export default async function PublicPage({ params }: Props) {
   const { path } = await params;
-  const { data, table, record } = await find(path);
+  const { data, table, record, canonicalPath } = await find(path);
   const route = "/" + path.join("/");
-  const rule = data.redirects?.find((r) => r.source_path === route);
+  const rule = data.redirects?.find(
+    (r) => r.source_path === route || r.source_path === canonicalPath,
+  );
   if (rule) {
     const destination = safeUrl(rule.destination_path);
     if (destination && destination !== route) {

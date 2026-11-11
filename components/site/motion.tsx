@@ -1,5 +1,4 @@
 "use client";
-import { useEffect } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 export function Reveal({
   children,
@@ -11,30 +10,16 @@ export function Reveal({
   const reduced = useReducedMotion();
   return (
     <motion.div
-      initial={{ y: enabled && !reduced ? 18 : 0 }}
+      initial={{ y: enabled && !reduced ? 6 : 0 }}
       whileInView={enabled && !reduced ? { opacity: 1, y: 0 } : undefined}
-      transition={{ duration: 0.65 }}
-      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once: true, amount: 0.04 }}
     >
       {children}
     </motion.div>
   );
 }
-export function SmoothScroll({ enabled }: { enabled: boolean }) {
-  useEffect(() => {
-    if (!enabled || matchMedia("(prefers-reduced-motion: reduce)").matches)
-      return;
-    let dispose = () => {};
-    let cancelled = false;
-    import("lenis").then(({ default: Lenis }) => {
-      if (cancelled) return;
-      const lenis = new Lenis({ autoRaf: true, anchors: true, duration: 1 });
-      dispose = () => lenis.destroy();
-    });
-    return () => {
-      cancelled = true;
-      dispose();
-    };
-  }, [enabled]);
+export function SmoothScroll({ enabled: _enabled }: { enabled: boolean }) {
+  // Native scrolling avoids Lenis wheel/touch input latency across mobile & desktop navigation.
   return null;
 }

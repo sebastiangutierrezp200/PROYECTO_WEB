@@ -98,15 +98,12 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [paused, setPaused] = useState(false);
-  const progressRef = useRef(0);
-  const activeFillRef = useRef<HTMLSpanElement | null>(null);
   const slide = slides[index];
 
   const go = useCallback(
     (next: number, dir?: 1 | -1) => {
       const normalized = ((next % slides.length) + slides.length) % slides.length;
       if (normalized === index) return;
-      progressRef.current = 0;
       setDirection(dir ?? (normalized > index ? 1 : -1));
       setIndex(normalized);
     },
@@ -115,22 +112,8 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
 
   useEffect(() => {
     if (paused || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const start = performance.now() - (progressRef.current / 100) * SLIDE_MS;
-    let raf = 0;
-    const tick = (now: number) => {
-      const pct = ((now - start) / SLIDE_MS) * 100;
-      if (pct >= 100) {
-        go(index + 1, 1);
-        return;
-      }
-      progressRef.current = pct;
-      if (activeFillRef.current) {
-        activeFillRef.current.style.transform = `scaleX(${(pct / 100).toFixed(3)})`;
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    const timer = window.setTimeout(() => go(index + 1, 1), SLIDE_MS);
+    return () => window.clearTimeout(timer);
   }, [paused, index, go]);
 
   const touchX = useRef<number | null>(null);
@@ -308,6 +291,7 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
                 <Link
                   className="button hero-cta-btn"
                   href={safeUrl(slide.cta_url)}
+                  prefetch={true}
                 >
                   <span className="btn-shimmer-sweep" aria-hidden="true" />
                   <Play size={16} fill="currentColor" />
@@ -318,6 +302,7 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
                 <Link
                   className="text-link hero-secondary-link"
                   href={safeUrl(slide.secondary_url)}
+                  prefetch={true}
                 >
                   {slide.secondary_label}
                   <span className="arrow-hover" aria-hidden="true">
@@ -331,7 +316,7 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
 
         {/* Compact slide navigator with smooth gliding active pill */}
         <div
-          className="hero-slider"
+          className={`hero-slider ${paused ? "is-paused" : ""}`}
           role="group"
           aria-label={t("Historias destacadas")}
           onMouseEnter={() => setPaused(true)}
@@ -375,11 +360,13 @@ export function Hero({ block, theme }: { block: Block; theme: Theme }) {
                   </span>
                   <span className="step-track">
                     <span
-                      ref={isActive ? activeFillRef : undefined}
+                      key={`${s.id}-${isActive ? index : isDone ? "done" : "idle"}`}
                       className={`step-fill ${isActive ? "is-running" : ""}`}
-                      style={{
-                        transform: `scaleX(${isActive ? 0 : isDone ? 1 : 0})`,
-                      }}
+                      style={
+                        isActive
+                          ? undefined
+                          : { transform: `scaleX(${isDone ? 1 : 0})` }
+                      }
                     />
                   </span>
                 </button>
@@ -486,9 +473,9 @@ function HeroBrandLogo({ src, alt }: { src: string; alt: string }) {
       className="hero-logo-stage"
       onPointerMove={handleMove}
       onPointerLeave={handleLeave}
-      initial={{ opacity: 0, scale: 0.9, y: 16, filter: "blur(12px)" }}
-      animate={{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }}
-      transition={{ duration: 1.05, ease: SMOOTH_EASE }}
+      initial={{ opacity: 0, scale: 0.96, y: 10 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{ duration: 0.45, ease: SMOOTH_EASE }}
       style={
         {
           "--logo-mask": `url("${src}")`,

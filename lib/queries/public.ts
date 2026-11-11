@@ -3,6 +3,7 @@ import { cache } from "react";
 import { getLocale } from "@/lib/locale-server";
 import { localize } from "@/lib/i18n";
 import { normalizePublicBrandData } from "@/lib/utils/brand";
+import { findPageBySlug } from "@/lib/routing";
 import { createClient } from "@supabase/supabase-js";
 import { configured } from "@/lib/supabase/server";
 import { defaultTheme } from "@/lib/demo";
@@ -50,7 +51,7 @@ export async function getSettings(): Promise<Record<string, unknown>> {
 }
 
 export async function getPage(slug: string) {
-  return (await getPublicData()).pages?.find((p) => p.slug === slug) as
+  return findPageBySlug((await getPublicData()).pages, slug) as
     | PageData
     | undefined;
 }
