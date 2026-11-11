@@ -94,59 +94,40 @@ export function MediaLibrary({
   }
 
   async function upload(files: FileList | null) {
-    if (!files || busy) return;
+    if (!files || files.length === 0 || busy) return;
     setBusy(true);
     let count = 0;
     try {
-      const client = supabaseBrowser();
       for (const file of Array.from(files)) {
         showToast(`Subiendo ${file.name}…`);
-        const metadata = { name: file.name, mime: file.type, size: file.size };
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("name", file.name);
+
         const response = await fetch("/api/media", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ step: "sign", ...metadata }),
+          body: formData,
         });
-        const signed = await response.json();
-        if (!response.ok) throw new Error(signed.error);
-        const { error } = await client.storage
-          .from(signed.bucket)
-          .uploadToSignedUrl(signed.path, signed.token, file, {
-            contentType: file.type,
-          });
-        if (error) throw error;
-        const complete = await fetch("/api/media", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            step: "complete",
-            path: signed.path,
-            ...metadata,
-          }),
-        });
-        const result = await complete.json();
-        if (!complete.ok) throw new Error(result.error);
+        const result = await response.json();
+        if (!response.ok || !result.id) {
+          throw new Error(result.error || `Error al procesar ${file.name}`);
+        }
 
         // Optimistically add the uploaded item immediately so it shows without waiting
-        if (result.id && result.url) {
-          const newItem: RecordData = {
-            id: result.id,
-            title: file.name.replace(/\.[^.]+$/, ""),
-            original_name: file.name,
-            mime_type: file.type,
-            url: result.url,
-            file_size: file.size,
-            created_at: new Date().toISOString(),
-          };
-          setItems((prev) => [newItem, ...prev.filter((p) => p.id !== result.id)]);
-        }
+        const newItem: RecordData = {
+          id: result.id,
+          title: file.name.replace(/\.[^.]+$/, ""),
+          original_name: file.name,
+          mime_type: file.type || "image/jpeg",
+          url: result.url,
+          file_size: file.size,
+          created_at: new Date().toISOString(),
+        };
+        setItems((prev) => [newItem, ...prev.filter((p) => p.id !== result.id)]);
 
         // Auto-publish to official web if option enabled
         if (
           autoPublishGallery &&
-          (file.type.startsWith("image/") ||
-            file.type.startsWith("video/") ||
-            file.type.startsWith("audio/")) &&
           result.id
         ) {
           await publishMediaToGallery(result.id);
@@ -161,7 +142,7 @@ export function MediaLibrary({
           : `¡${count} archivo(s) guardados con éxito en la biblioteca!`
       );
     } catch (e) {
-      showToast(`${count} archivos guardados. ${(e as Error).message}`, "error");
+      showToast(`${count > 0 ? `${count} guardados. ` : ""}${(e as Error).message}`, "error");
     } finally {
       setBusy(false);
       router.refresh();
@@ -226,9 +207,13 @@ export function MediaLibrary({
         ref={picker}
         type="file"
         multiple
-        hidden
-        accept="image/jpeg,image/png,image/webp,image/avif,image/gif,video/mp4,video/webm,audio/mpeg,audio/wav,audio/ogg,application/pdf"
-        onChange={(e) => void upload(e.target.files)}
+        style={{ display: "none" }}
+        accept="image/*,video/*,audio/*,.pdf,.jpg,.jpeg,.png,.webp,.gif,.mp4,.wav,.mp3"
+        onChange={(e) => {
+          if (e.target.files && e.target.files.length > 0) {
+            void upload(e.target.files);
+          }
+        }}
       />
 
       {/* Interactive Drag & Drop Zone */}

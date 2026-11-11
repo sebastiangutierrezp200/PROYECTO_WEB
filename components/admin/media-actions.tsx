@@ -113,28 +113,15 @@ export function MediaActions({
     if (!file) return;
     setBusy(true);
     try {
-      const payload = { id: record.id, mime: file.type, size: file.size };
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("id", String(record.id));
       const response = await fetch("/api/media/replace", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...payload, step: "sign" }),
+        body: formData,
       });
-      const signed = await response.json();
-      if (!response.ok) throw new Error(signed.error);
-      const db = supabaseBrowser();
-      const { error } = await db.storage
-        .from(signed.bucket)
-        .uploadToSignedUrl(signed.path, signed.token, file, {
-          contentType: file.type,
-        });
-      if (error) throw error;
-      const complete = await fetch("/api/media/replace", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...payload, step: "complete" }),
-      });
-      const result = await complete.json();
-      if (!complete.ok) throw new Error(result.error);
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "No se pudo reemplazar el archivo");
       showNotice(
         "Archivo reemplazado. Se actualizará en la web automáticamente.",
         "success"
@@ -311,10 +298,14 @@ export function MediaActions({
               <>
                 <input
                   type="file"
-                  hidden
+                  style={{ display: "none" }}
                   ref={input}
-                  accept={str(record.mime_type)}
-                  onChange={(e) => void replace(e.target.files?.[0])}
+                  accept="image/*,video/*,audio/*,.pdf,.jpg,.jpeg,.png,.webp,.gif,.mp4,.wav,.mp3"
+                  onChange={(e) => {
+                    if (e.target.files && e.target.files[0]) {
+                      void replace(e.target.files[0]);
+                    }
+                  }}
                 />
                 <Button
                   variant="outline"

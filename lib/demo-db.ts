@@ -30,6 +30,31 @@ const memoryBlobs =
     { buffer: Buffer; mime: string }
   >());
 
+function getBlobToken(): string | undefined {
+  return process.env.BLOB_READ_WRITE_TOKEN || undefined;
+}
+
+function getBlobBaseUrl(): string | null {
+  if (process.env.BLOB_BASE_URL) {
+    return process.env.BLOB_BASE_URL.replace(/\/+$/, "");
+  }
+  if (process.env.NEXT_PUBLIC_BLOB_BASE_URL) {
+    return process.env.NEXT_PUBLIC_BLOB_BASE_URL.replace(/\/+$/, "");
+  }
+  const token = getBlobToken();
+  // Vercel Blob RW tokens follow the format: vercel_blob_rw_<storeId>_<secret>
+  const match = token?.match(/^vercel_blob_rw_([a-zA-Z0-9]+)_/);
+  if (match?.[1]) {
+    return `https://${match[1].toLowerCase()}.public.blob.vercel-storage.com`;
+  }
+  return null;
+}
+
+export function getRemoteStoreUrl(): string | null {
+  const base = getBlobBaseUrl();
+  return base ? `${base}/state/cms-store.json` : null;
+}
+
 function getStoreFilePaths(): string[] {
   const paths: string[] = [];
   if (!process.env.VERCEL) {
@@ -70,6 +95,59 @@ function persistStoreToDisk(store: TableMap) {
       // Try next writable location (/tmp on Vercel)
     }
   }
+}
+
+let lastSyncTimestamp = 0;
+
+export async function persistStore(store: TableMap): Promise<void> {
+  gState.__leymarCmsStore = store;
+  lastSyncTimestamp = Date.now();
+  persistStoreToDisk(store);
+  const token = getBlobToken();
+  if (token) {
+    try {
+      const { put } = await import("@vercel/blob");
+      await put("state/cms-store.json", JSON.stringify(store), {
+        access: "public",
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        token,
+      });
+    } catch (e) {
+      console.warn("No se pudo sincronizar el estado del CMS con Vercel Blob:", e);
+    }
+  }
+}
+
+export async function syncRemoteStore(): Promise<TableMap> {
+  const store = getStore();
+  const remoteUrl = getRemoteStoreUrl();
+  if (!remoteUrl) {
+    return store;
+  }
+  const now = Date.now();
+  if (now - lastSyncTimestamp < 3000) {
+    return store;
+  }
+  lastSyncTimestamp = now;
+
+  try {
+    const res = await fetch(remoteUrl, {
+      cache: "no-store",
+      headers: { "Cache-Control": "no-cache" },
+    });
+    if (res.ok) {
+      const remote = (await res.json()) as TableMap;
+      if (remote && typeof remote === "object" && Array.isArray(remote.pages)) {
+        gState.__leymarCmsStore = remote;
+        persistStoreToDisk(remote);
+        return remote;
+      }
+    }
+  } catch {
+    // Keep local store if network fails
+  }
+  return store;
 }
 
 function initTables(): TableMap {
@@ -460,6 +538,66 @@ export function saveUploadedBlob(
   };
 }
 
+export async function saveUploadedBlobAsync(
+  bucket: string,
+  objectPath: string,
+  buffer: Buffer,
+  mime: string,
+): Promise<{ url: string; size: number }> {
+  const safeRelPath = `${bucket}/${objectPath}`.replace(/\.\./g, "");
+  memoryBlobs.set(safeRelPath, { buffer, mime });
+  signedUploads.set(objectPath, { mime, size: buffer.byteLength });
+
+  const token = getBlobToken();
+  if (token) {
+    try {
+      const { put } = await import("@vercel/blob");
+      const cleanPath = `media/${safeRelPath}`;
+      const blob = await put(cleanPath, buffer, {
+        access: "public",
+        contentType: mime,
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        token,
+      });
+      return {
+        url: blob.url,
+        size: buffer.byteLength,
+      };
+    } catch (e) {
+      console.warn("Vercel Blob upload failed, falling back to local storage:", e);
+    }
+  }
+
+  return saveUploadedBlob(bucket, objectPath, buffer, mime);
+}
+
+export async function readUploadedBlobAsync(
+  safeRelPath: string,
+): Promise<{ buffer: Buffer; mime: string } | null> {
+  const local = readUploadedBlob(safeRelPath);
+  if (local) return local;
+
+  const clean = safeRelPath.replace(/\.\./g, "");
+  const baseUrl = getBlobBaseUrl();
+  if (baseUrl) {
+    try {
+      const res = await fetch(`${baseUrl}/media/${clean}`, {
+        cache: "force-cache",
+      });
+      if (res.ok) {
+        const buffer = Buffer.from(await res.arrayBuffer());
+        const mime = res.headers.get("content-type") || "application/octet-stream";
+        memoryBlobs.set(clean, { buffer, mime });
+        return { buffer, mime };
+      }
+    } catch {
+      // Ignore network error and fall back
+    }
+  }
+  return null;
+}
+
 export function readUploadedBlob(
   safeRelPath: string,
 ): { buffer: Buffer; mime: string } | null {
@@ -632,7 +770,7 @@ export function createDemoDb(): any {
           };
           if (idx >= 0) store[table][idx] = next;
           else store[table].unshift(next);
-          persistStoreToDisk(store);
+          await persistStore(store);
           return { data: next, error: null };
         },
         then(
@@ -683,7 +821,7 @@ export function createDemoDb(): any {
             );
           }
           store[table] = store[table].filter((r) => String(r.id) !== targetId);
-          persistStoreToDisk(store);
+          await persistStore(store);
           return { data: targetId, error: null };
         }
 
@@ -723,7 +861,7 @@ export function createDemoDb(): any {
           });
         }
 
-        persistStoreToDisk(store);
+        await persistStore(store);
         return { data: targetId, error: null };
       }
       return { data: null, error: null };
@@ -757,6 +895,14 @@ export function createDemoDb(): any {
           },
           getPublicUrl(objectPath: string) {
             const safeRel = `${bucket}/${objectPath}`.replace(/\.\./g, "");
+            const baseUrl = getBlobBaseUrl();
+            if (baseUrl) {
+              return {
+                data: {
+                  publicUrl: `${baseUrl}/media/${safeRel}`,
+                },
+              };
+            }
             return {
               data: {
                 publicUrl: `/api/media?file=${encodeURIComponent(safeRel)}`,
@@ -764,9 +910,19 @@ export function createDemoDb(): any {
             };
           },
           async remove(paths: string[]) {
+            const token = getBlobToken();
+            const baseUrl = getBlobBaseUrl();
             for (const p of paths) {
               const safeRel = `${bucket}/${p}`.replace(/\.\./g, "");
               memoryBlobs.delete(safeRel);
+              if (token && baseUrl) {
+                try {
+                  const { del } = await import("@vercel/blob");
+                  await del(`${baseUrl}/media/${safeRel}`, { token });
+                } catch {
+                  // Ignore if blob doesn't exist in Vercel Blob
+                }
+              }
               try {
                 const pub = path.join(
                   process.cwd(),

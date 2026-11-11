@@ -165,10 +165,10 @@ export function FieldControl({
 
   const acceptMime =
     type === "image"
-      ? "image/jpeg,image/png,image/webp,image/avif,image/gif"
+      ? "image/*,.jpg,.jpeg,.png,.webp,.gif,.avif"
       : type === "video"
-        ? "video/mp4,video/webm"
-        : "audio/mpeg,audio/wav,audio/ogg,audio/mp4";
+        ? "video/*,.mp4,.webm,.mov"
+        : "audio/*,.mp3,.wav,.ogg,.m4a";
 
   async function handleDirectUpload(fileList: FileList | null) {
     const file = fileList?.[0];
@@ -176,51 +176,32 @@ export function FieldControl({
     setUploading(true);
     setUploadMsg(`Subiendo ${file.name}…`);
     try {
-      const { supabaseBrowser } = await import("@/lib/supabase/browser");
-      const client = supabaseBrowser();
-      const metadata = { name: file.name, mime: file.type, size: file.size };
-      const signRes = await fetch("/api/media", {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("name", file.name);
+
+      const response = await fetch("/api/media", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ step: "sign", ...metadata }),
+        body: formData,
       });
-      const signed = await signRes.json();
-      if (!signRes.ok) throw new Error(signed.error || "No se pudo firmar la subida");
-
-      const { error } = await client.storage
-        .from(signed.bucket)
-        .uploadToSignedUrl(signed.path, signed.token, file, {
-          contentType: file.type,
-        });
-      if (error) throw error;
-
-      const completeRes = await fetch("/api/media", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          step: "complete",
-          path: signed.path,
-          ...metadata,
-        }),
-      });
-      const result = await completeRes.json();
-      if (!completeRes.ok) throw new Error(result.error || "Error al registrar archivo");
-
-      if (result.url) {
-        onChange(result.url);
-        setLocalMedia((prev) => [
-          {
-            id: result.id || crypto.randomUUID(),
-            title: file.name.replace(/\.[^.]+$/, ""),
-            original_name: file.name,
-            url: result.url,
-            mime_type: file.type,
-          },
-          ...prev,
-        ]);
-        setUploadMsg("¡Archivo cargado y listo!");
-        setTimeout(() => setUploadMsg(null), 3500);
+      const result = await response.json();
+      if (!response.ok || !result.url) {
+        throw new Error(result.error || "Error al registrar archivo");
       }
+
+      onChange(result.url);
+      setLocalMedia((prev) => [
+        {
+          id: result.id || crypto.randomUUID(),
+          title: file.name.replace(/\.[^.]+$/, ""),
+          original_name: file.name,
+          url: result.url,
+          mime_type: file.type || (type === "image" ? "image/jpeg" : "video/mp4"),
+        },
+        ...prev,
+      ]);
+      setUploadMsg("¡Archivo cargado y listo!");
+      setTimeout(() => setUploadMsg(null), 3500);
     } catch (err) {
       setUploadMsg(`Error: ${(err as Error).message}`);
       setTimeout(() => setUploadMsg(null), 5000);
@@ -244,9 +225,13 @@ export function FieldControl({
         <input
           ref={fileInputRef}
           type="file"
-          hidden
+          style={{ display: "none" }}
           accept={acceptMime}
-          onChange={(e) => void handleDirectUpload(e.target.files)}
+          onChange={(e) => {
+            if (e.target.files && e.target.files.length > 0) {
+              void handleDirectUpload(e.target.files);
+            }
+          }}
         />
       )}
 

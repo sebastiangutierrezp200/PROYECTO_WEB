@@ -5,6 +5,7 @@ import { configured, supabaseServer } from "@/lib/supabase/server";
 import { can } from "@/lib/permissions";
 import {
   createDemoDb,
+  syncRemoteStore,
   DEMO_ADMIN_COOKIE,
   DEMO_ADMIN_ID,
   DEMO_ADMIN_TOKEN,
@@ -21,6 +22,7 @@ export async function requireUser(category = "content", action = "read") {
     if (!can(role, category, action)) {
       throw new Error("Tu rol no tiene permiso para esta acción.");
     }
+    await syncRemoteStore();
     const db = createDemoDb() as unknown as Awaited<
       ReturnType<typeof supabaseServer>
     >;

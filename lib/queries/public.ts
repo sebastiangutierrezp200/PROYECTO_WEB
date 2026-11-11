@@ -5,13 +5,14 @@ import { localize } from "@/lib/i18n";
 import { createClient } from "@supabase/supabase-js";
 import { configured } from "@/lib/supabase/server";
 import { defaultTheme } from "@/lib/demo";
-import { getPublicContentFromStore } from "@/lib/demo-db";
+import { getPublicContentFromStore, syncRemoteStore } from "@/lib/demo-db";
 import type { RecordData, Theme, PageData } from "@/types/cms";
 
 export const getPublicData = cache(
   async (): Promise<Record<string, RecordData[]>> => {
     const locale = await getLocale();
     if (!configured()) {
+      await syncRemoteStore();
       return localize(getPublicContentFromStore(), locale);
     }
     try {

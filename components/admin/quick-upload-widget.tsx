@@ -25,41 +25,26 @@ export function QuickUploadWidget() {
     setBusy(true);
     let uploaded = 0;
     try {
-      const client = supabaseBrowser();
       for (const file of Array.from(files)) {
         setStatus(`Subiendo y publicando "${file.name}"…`);
-        const metadata = { name: file.name, mime: file.type, size: file.size };
-        const signRes = await fetch("/api/media", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ step: "sign", ...metadata }),
-        });
-        const signed = await signRes.json();
-        if (!signRes.ok) throw new Error(signed.error);
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("name", file.name);
 
-        const { error } = await client.storage
-          .from(signed.bucket)
-          .uploadToSignedUrl(signed.path, signed.token, file, {
-            contentType: file.type,
-          });
-        if (error) throw error;
-
-        const completeRes = await fetch("/api/media", {
+        const response = await fetch("/api/media", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            step: "complete",
-            path: signed.path,
-            ...metadata,
-          }),
+          body: formData,
         });
-        const result = await completeRes.json();
-        if (!completeRes.ok) throw new Error(result.error);
+        const result = await response.json();
+        if (!response.ok || !result.id) {
+          throw new Error(result.error || `Error al subir ${file.name}`);
+        }
 
         if (
           (file.type.startsWith("image/") ||
             file.type.startsWith("video/") ||
-            file.type.startsWith("audio/")) &&
+            file.type.startsWith("audio/") ||
+            /\.(jpg|jpeg|png|webp|gif|mp4|webm|mp3|wav|ogg)$/i.test(file.name)) &&
           result.id
         ) {
           await publishMediaToGallery(result.id);
@@ -100,9 +85,13 @@ export function QuickUploadWidget() {
         ref={inputRef}
         type="file"
         multiple
-        hidden
-        accept="image/jpeg,image/png,image/webp,image/avif,image/gif,video/mp4,video/webm,audio/mpeg,audio/wav"
-        onChange={(e) => void handleFiles(e.target.files)}
+        style={{ display: "none" }}
+        accept="image/*,video/*,audio/*,.pdf,.jpg,.jpeg,.png,.webp,.gif,.mp4,.wav,.mp3"
+        onChange={(e) => {
+          if (e.target.files && e.target.files.length > 0) {
+            void handleFiles(e.target.files);
+          }
+        }}
       />
 
       <div className="express-drop-left">
