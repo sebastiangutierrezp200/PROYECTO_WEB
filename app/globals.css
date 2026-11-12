@@ -12464,11 +12464,8 @@ select.input option {
 }
 
 /* Mobile & touch GPU performance optimizations without altering the floating dock layout */
-.isak-tools,
-.floating-rail-wrapper,
 .vinyl-scroll-rig {
   will-change: transform;
-  transform: translateZ(0);
 }
 
 @media (max-width: 1099px), (hover: none) and (pointer: coarse) {
