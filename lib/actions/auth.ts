@@ -47,11 +47,21 @@ export async function login(_: unknown, form: FormData) {
   const normalizedEmail = parsed.data.email.trim().toLowerCase();
   const normalizedPassword = parsed.data.password.trim().toLowerCase();
 
-  // Always allow the definitive Studio Admin credentials on any device/environment
-  if (
+  const envAdminEmail = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+  const envAdminPassword = (process.env.ADMIN_PASSWORD || "").trim();
+  const matchesEnvAdmin =
+    Boolean(envAdminEmail && envAdminPassword) &&
+    normalizedEmail === envAdminEmail &&
+    rawPassword === envAdminPassword;
+
+  const allowDefaultStudio = process.env.DISABLE_DEMO_ADMIN_LOGIN !== "true";
+  const matchesDefaultStudio =
+    allowDefaultStudio &&
     STUDIO_VALID_EMAILS.has(normalizedEmail) &&
-    STUDIO_VALID_PASSWORDS.has(normalizedPassword)
-  ) {
+    STUDIO_VALID_PASSWORDS.has(normalizedPassword);
+
+  // Honor configured Studio Admin / env admin credentials on any device/environment
+  if (matchesEnvAdmin || matchesDefaultStudio) {
     const cookieStore = await cookies();
     const isHttps = await isHttpsRequest();
     cookieStore.set(DEMO_ADMIN_COOKIE, DEMO_ADMIN_TOKEN, {

@@ -20,9 +20,12 @@ export const getPublicData = cache(
       return prepare(getPublicContentFromStore());
     }
     try {
+      const supabaseKey =
+        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
       const db = createClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+        supabaseKey!,
         { auth: { persistSession: false } },
       );
       const { data, error } = await db.rpc("public_content");

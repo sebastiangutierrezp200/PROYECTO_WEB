@@ -55,8 +55,9 @@ Abre en tu navegador:
 El acceso de Studio Admin viene preconfigurado para pruebas y operación inmediata:
 
 - **URL:** `/admin/login`
-- **Correo:** `admin@leymar.com` (también acepta `admin@leymar.local`, `leymar@studio.com`, `leymar@oficial.com`)
-- **Contraseña:** `LeymarAdmin2026!`
+- **Correo por defecto:** `admin@leymar.com` (también acepta `admin@leymar.local`, `leymar@studio.com`, `leymar@oficial.com`)
+- **Contraseña por defecto:** `LeymarAdmin2026!`
+- **Credenciales propias (recomendado en producción):** define `ADMIN_EMAIL` y `ADMIN_PASSWORD` en `.env.local` o en las variables de entorno de Vercel (y opcionalmente `DISABLE_DEMO_ADMIN_LOGIN=true` para desactivar el acceso de demostración).
 
 Desde `/admin` y `/admin/media` puedes:
 - Subir imágenes, audios, videos y documentos.
@@ -80,7 +81,7 @@ El adaptador de datos (`lib/demo-db.ts`) selecciona automáticamente el backend 
 - Opcionalmente puedes indicar `BLOB_BASE_URL` o `NEXT_PUBLIC_BLOB_BASE_URL`; si se omiten, la URL pública del CDN se deriva automáticamente del identificador contenido en `BLOB_READ_WRITE_TOKEN`.
 
 ### 3. Modo Supabase (opcional)
-- Si defines `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY`, puedes conectar PostgreSQL, Auth y Storage de Supabase.
+- Si defines `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (o `NEXT_PUBLIC_SUPABASE_ANON_KEY`) y `SUPABASE_SERVICE_ROLE_KEY`, puedes conectar PostgreSQL, Auth y Storage de Supabase.
 - Consulta [docs/SUPABASE.md](docs/SUPABASE.md) para ver el esquema SQL y la configuración de políticas/buckets.
 
 ---

@@ -34,18 +34,37 @@ En **Project Settings -> Environment Variables** asegúrate de tener:
 | Variable | Requerida | Descripción |
 | :--- | :---: | :--- |
 | `BLOB_READ_WRITE_TOKEN` | Sí (para persistencia en producción) | Generada automáticamente al conectar Vercel Blob. Permite leer/escribir `state/cms-store.json` y los archivos multimedia de `/admin/media`. |
-| `NEXT_PUBLIC_SITE_URL` | Recomendada | URL pública final del sitio en producción (por ejemplo `https://tu-proyecto.vercel.app`). |
+| `NEXT_PUBLIC_SITE_URL` | Recomendada | URL pública final del sitio en producción (por ejemplo `https://tu-proyecto.vercel.app` o tu dominio personalizado, sin `/` final). |
 | `RATE_LIMIT_SECRET` | Recomendada | Cadena aleatoria segura para proteger el rate limiting en rutas sensibles. |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Recomendada en producción | Credenciales propias del administrador para `/admin/login`. Opcional: define `DISABLE_DEMO_ADMIN_LOGIN=true` para desactivar los accesos de demostración. |
 | `BLOB_BASE_URL` | Opcional | URL base explícita del CDN de Vercel Blob si no se desea derivarla del token. |
 
-> Si además deseas conectar PostgreSQL, Auth y Storage de **Supabase**, agrega `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` siguiendo [docs/SUPABASE.md](SUPABASE.md). No es necesario para que el sitio y el panel admin funcionen con Vercel Blob.
+> Si además deseas conectar PostgreSQL, Auth y Storage de **Supabase**, agrega `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (o `NEXT_PUBLIC_SUPABASE_ANON_KEY`) y `SUPABASE_SERVICE_ROLE_KEY` siguiendo [docs/SUPABASE.md](SUPABASE.md). No es necesario para que el sitio y el panel admin funcionen con Vercel Blob.
 
 ---
 
-## 4. Desplegar y verificar
+## 4. Desplegar como propietario en Vercel (si el último commit es de otro colaborador)
 
-1. Inicia un deploy desde Git o con Vercel CLI (`vercel --prod`).
-2. Una vez publicado:
-   - Visita `/` para comprobar el sitio público.
-   - Entra a `/admin/login` con `admin@leymar.com` y `LeymarAdmin2026!`.
-   - Prueba subir, publicar y eliminar un archivo en `/admin/media` para confirmar que `BLOB_READ_WRITE_TOKEN` tiene permisos de lectura y escritura correctos.
+Por seguridad, cuando un proyecto en Vercel (como `leymarweb-admin`) está conectado a GitHub y el último commit en `main` pertenece a un colaborador que no forma parte del equipo de Vercel del propietario, Vercel bloquea el despliegue automático hasta confirmar permisos:
+
+- **Si el propietario (`Fabiansttok`) quiere desplegar directamente con su cuenta de administrador (sin dar acceso de deploy a terceros):**
+  1. Actualiza tu copia local con los cambios actuales:
+     ```bash
+     git checkout main
+     git pull origin main
+     ```
+  2. Crea un nuevo commit en `main` con tu propia cuenta autorizada y súbelo (o despliega directo desde el dashboard de Vercel / `npx vercel --prod`):
+     ```bash
+     git commit --allow-empty -m "Despliegue de producción autorizado"
+     git push origin main
+     ```
+  3. Vercel detectará el nuevo commit autorizado y desplegará automáticamente la versión actual en producción.
+- **Si otro colaborador sí debe poder disparar deploys:** el propietario debe invitar su cuenta al equipo de Vercel desde **Team / Project Settings → Members** con permiso de despliegue (y el colaborador vincular su cuenta de GitHub en Vercel). Nunca se debe suplantar el autor de un commit para evitar el bloqueo.
+
+---
+
+## 5. Verificar en producción
+
+1. Visita `/` y `/leymar` para comprobar el sitio público.
+2. Entra a `/admin/login` con `ADMIN_EMAIL` / `ADMIN_PASSWORD` (o por defecto `admin@leymar.com` y `LeymarAdmin2026!` si no definiste variables propias).
+3. Prueba subir, publicar y eliminar un archivo en `/admin/media` para confirmar que `BLOB_READ_WRITE_TOKEN` tiene permisos de lectura y escritura correctos.
